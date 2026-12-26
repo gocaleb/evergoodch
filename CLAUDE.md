@@ -1,0 +1,129 @@
+# CLAUDE.md — 대한예수교장로회 늘좋은교회 홈페이지 (`evergoodch`)
+
+이 문서는 Claude(및 후속 작업자)가 이 저장소의 제작 방향, 디자인 원칙, 데이터 구조, 자동화 파이프라인, 그리고 향후 사진 교체 작업을 일관성 있게 이어갈 수 있도록 정리한 프로젝트 가이드입니다.
+
+---
+
+## 1. 프로젝트 개요 및 핵심 원칙
+
+- **대상 교회:** 대한예수교장로회 늘좋은교회 (`Ever Good Presbyterian Church`)
+  - 소속 교단: 한국기독교총연합회(한기총) 회원교단 대한예수교장로회 총회(개혁)
+  - 창립일: 2000년 7월 14일
+  - 위임목사: 김완식 (`Pastor Kim Wan-Sik`) / 부목사: 윤종혁
+  - 시무장로: 김장철, 정순자, 장우성, 강해열, 김용녀, 박성준, 조미영
+  - 파송 선교사: 장주하(요르단), 아론 디아스(페루) / 협력 선교지: 다니엘 목사(네팔), 킨다이 목사(에티오피아)
+  - 주소: `06270 서울시 강남구 남부순환로365길 34` (3호선·신분당선 양재역 4번 출구 도보 약 10~12분, 770m)
+- **호스팅 환경:** **Cloudflare Pages** (무빌드 정적 호스팅)
+  - Framework preset: `None`
+  - Build command: *(비워둠)*
+  - Build output directory: `/`
+- **기술 스택 원칙:** **순수 HTML / CSS / Vanilla JS**
+  - React, Vite, Next.js, TailwindCSS 등 무거운 프레임워크·번들러를 추가하지 마세요.
+  - HTML과 데이터를 완전히 분리해 `data/*.json` 갱신만으로 홈페이지가 자동 업데이트되는 구조를 유지하세요.
+
+---
+
+## 2. 디자인 · UX 및 콘텐츠 공개 원칙 (필수 준수)
+
+### 디자인 & UX
+- **톤앤매너:** 깔끔하고 따뜻한 미니멀리즘 교회 웹사이트 (베이직교회·삼일교회·분당우리교회 스타일 지향)
+- **색상 토큰 (`css/style.css`):**
+  - 배경: `#faf8f4` (따뜻한 아이보리) / `#f3eee5` (샌드)
+  - 포인트: `#2c493e` (딥 올리브 그린) / `#8c6a43` (앤티크 오크 브라운)
+  - 본문 잉크: `#201e1b` / 보조 `#504a42`
+- **모바일 최우선(Mobile-First):**
+  - 본문 글꼴 `clamp(1rem, 0.96rem + 0.22vw, 1.09375rem)` (16px~17.5px), `word-break: keep-all`
+  - 버튼·카드·메뉴 터치 영역 최소 `48px` 이상 유지
+- **절대 금지 사항:**
+  - 구식 게시판 리스트(40개 나열 등) 금지
+  - `Views`, `Vote`, `Play` 같은 불필요한 메타데이터 노출 금지
+  - 팝업창, 과한 장식, 어지러운 슬라이더 금지
+
+### 연락처 및 헌금 계좌 공개 정책 (사용자 명시 확정)
+> **중요:** 초기 기획서에는 비공개였으나, **사용자가 명시적으로 공개 노출을 확정**했습니다. 절대로 삭제하거나 마스킹 처리하지 마세요.
+- **온라인 헌금 계좌 (원격 성도님 헌금 지원용 — 1-tap 복사 버튼 유지):**
+  - 일반 헌금: **우리은행 `1005-300-980860`** / 예금주: **늘좋은교회**
+  - 건축 헌금: **농협은행 `301-0391-5582-61`** / 예금주: **늘좋은교회**
+- **교회 및 목회자 연락처 (성도님 긴급·심방 연락용):**
+  - 교역자실: `(02)487-8691` / 팩스: `(02)488-3394`
+  - 목양실: `(02)487-8591` (바로구원)
+  - 휴대폰: `010-3545-2142`
+  - 이메일: `ws2020@hanmail.net`
+
+---
+
+## 3. 메뉴 구조 및 파일 맵
+
+상단 내비게이션은 5개 항목 이내로 간결하게 유지합니다 (`홈`, `교회소개`, `예배·말씀`, `교회소식`, `앨범·새가족` 드롭다운).
+
+```text
+/
+├── index.html                   # 메인 (히어로 → 4대 빠른메뉴 → 주일 1·2·3부 설교 → 매일 1분 언약·선교지 기도 → 소식·일정 → 앨범 → 온라인 헌금 → 푸터)
+├── about.html                   # 교회소개 (2027 표어·3대 미션, 연혁, 섬기는 분들, 연락처, 양재역 오시는 길·버스정류장)
+├── sermons.html                 # 예배·말씀 (실제 예배시간표, 최신 주일 1·2·3부 말씀 미리읽기, 지난 주 메시지 아카이브)
+├── news.html                    # 교회소식 (주보 PDF 원본 보기, 온라인 헌금 계좌, 주간 광고, 목회자 동향 일정표 + .ics/구글캘린더, 다음 주 봉사자)
+├── gallery.html                 # 늘좋은 앨범 (구글 포토 공유 앨범 링크 카드)
+├── welcome.html                 # 새가족 안내 (방문 3단계, 복음 메시지 '첫 번째 만남', 영접기도, 5대 확신 성경구절)
+├── css/style.css                # 통합 반응형 디자인 시스템
+├── js/main.js                   # JSON 렌더링, Popover 내비게이션, 요일별 기도 순환(KST), 복사 버튼
+├── images/                      # 교회 대표 이미지 (현재 임시 이미지 → 추후 실제 사진 교체 예정, images/README.md 참고)
+├── bulletins/                   # 주간 주보 PDF 업로드 폴더 (현재 2026-12-27.pdf 반영)
+├── data/
+│   ├── sermons.json             # 1·2·3부 주일 말씀 + YouTube RSS 자동 동기화 아카이브
+│   ├── news.json                # 주보 PDF 경로, 온라인 헌금 계좌, 주간 광고, 다음 주 봉사자
+│   ├── events.json              # 목회자 동향 및 주요 일정
+│   ├── evergoodch.ics           # 자동 생성 RFC 5545 캘린더 피드 (Asia/Seoul)
+│   ├── prayers.json             # 2027 언약기도 6항목 + 네팔·에티오피아·요르단·페루 선교지 기도제목
+│   └── albums.json              # 구글 포토 공유 앨범 목록
+├── scripts/
+│   ├── sync_youtube.py          # @EverGoodChurch YouTube RSS 수집기 (API 키 불필요)
+│   ├── parse_bulletin.py        # 주보 PDF 파싱 (헌금 계좌 추출, 연락처 보존, 동일 날짜 중복 덮어쓰기 방지)
+│   ├── generate_calendar.py     # 구글 캘린더 병합 및 data/evergoodch.ics 생성기
+│   └── test_automation.py       # 자동화 단위·통합 테스트
+└── .github/workflows/
+    ├── sync-youtube.yml         # YouTube RSS 정기/수동 동기화 (YOUTUBE_CHANNEL_ID=UCNGH64ZQv0BFFgNmJsFX-qQ 설정 완료)
+    ├── parse-bulletin.yml       # bulletins/**/*.pdf 푸시 시 자동 실행
+    └── sync-calendar.yml        # data/events.json 변경 및 매일 자동 .ics 갱신
+```
+
+---
+
+## 4. 현재 남은 작업 (TODO — 사진 및 외부 링크 교체)
+
+### ① 실제 교회 사진 교체 (최우선 예정 작업)
+현재 `images/` 폴더의 5개 JPG는 **임시 생성 이미지**입니다. 사용자가 실제 교회 사진을 전달하면 **파일명을 그대로 덮어쓰기**만 하면 모든 HTML·JSON에 즉시 반영됩니다. 상세 매핑은 [`images/README.md`](images/README.md)를 참고하세요.
+
+| 파일 경로 | 사용 위치 | 권장 비율 / 크기 | 비고 |
+| --- | --- | --- | --- |
+| `images/sanctuary-hero.jpg` | `index.html` 히어로 배경 | 16:9 가로 (1600×900 권장) | `fetchpriority="high"` 유지 |
+| `images/worship-word.jpg` | `about.html` 교회소개, `data/albums.json` 4번 | 4:3 가로 (1200×900 권장) | 본당 예배·성찬·말씀 사진 권장 |
+| `images/fellowship-community.jpg` | `welcome.html` 새가족, `data/albums.json` 3번 | 4:3 가로 (1200×900 권장) | 전교인 단체·환영 친교 사진 권장 |
+| `images/album-outdoor-retreat.jpg` | `data/albums.json` 1번 카드 | 4:3 가로 (1200×900 권장) | 야외 친교·가족캠프 사진 권장 |
+| `images/album-praise-night.jpg` | `data/albums.json` 2번 카드 | 4:3 가로 (1200×900 권장) | 렘넌트 특송·찬양 기도회 사진 권장 |
+
+- **주의:** 기존 워드프레스(`evergoodch.cafe24.com`)는 Cafe24 봇 방지 JS 쿠키(`cupid.js`)가 걸려 있으므로 **외부 URL을 `<img src>`로 직접 핫링크하지 마세요.** 반드시 로컬 `images/` 폴더에 JPG/WebP 파일로 저장해 커밋해야 합니다.
+
+### ② 구글 포토 공유 앨범 링크 교체
+- `data/albums.json`의 각 항목 `googlePhotosUrl`은 현재 `https://photos.google.com/` 임시 링크입니다. 실제 구글 포토 공유 앨범 URL(`https://photos.app.goo.gl/...`)을 받으면 `data/albums.json`만 수정하면 됩니다.
+
+---
+
+## 5. 코드 수정 시 기술적 주의사항
+
+1. **공통 헤더/푸터 동기화:** 정적 HTML 6개 파일(`index.html`, `about.html`, `sermons.html`, `news.html`, `gallery.html`, `welcome.html`)에 헤더와 푸터 마크업이 공통으로 들어 있습니다. 메뉴나 연락처·푸터를 수정할 때는 **6개 HTML 모두 동일하게 반영**하고, 각 페이지의 `aria-current="page"` 위치를 유지하세요.
+2. **내비게이션 구현 (`js/main.js` `initNavbar`):**
+   - 네이티브 Popover API(`popover="auto"`) + `ResizeObserver` 기반 `is-wide` 전환 방식입니다.
+   - `popover` 속성은 폴리필 호환을 위해 반드시 `setAttribute()`/`removeAttribute()`로 조작하세요.
+3. **아코디언 & 반응형 표:**
+   - 주일 말씀 미리 읽기는 네이티브 `<details class="scripture-accordion">` + `<summary>`를 사용합니다(`<summary>` 안에 `<h3>` 등 헤딩 태그를 넣지 마세요).
+   - 표(`.table-wrapper > table.data-table`)는 CSS Container Query(`@container (width < 600px)`)로 모바일 카드형 전환되며, 각 `<td>`의 `data-label` 속성이 모바일 라벨로 사용됩니다.
+4. **XSS 방지:** `js/main.js`에서 JSON 데이터를 `innerHTML`로 렌더링할 때는 반드시 `escapeHtml()`을 거치세요.
+5. **YouTube RSS 동기화 (`scripts/sync_youtube.py`):**
+   - `@EverGoodChurch` 채널의 제목 없는 `늘좋은교회 실시간방송`과 비설교 영상(율동·전야축제 등)은 자동 제외됩니다.
+   - 다가오는 주보 주일(`currentSunday.date`)보다 이전 날짜 영상은 `currentSunday`를 덮어쓰지 않고 `archive`로 병합됩니다.
+6. **검증 명령어 (수정 후 반드시 실행):**
+   ```bash
+   python3 scripts/test_automation.py
+   node --check js/main.js
+   for f in data/*.json; do jq empty "$f"; done
+   ```

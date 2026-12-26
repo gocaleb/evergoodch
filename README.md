@@ -40,6 +40,8 @@ Cloudflare Pages 정적 호스팅을 위해 **순수 HTML / CSS / Vanilla JS**�
 - **Build command:** *(비워둠)*
 - **Build output directory:** `/`
 
-## Step 2 자동화 운영 방법
+## 운영 및 협업 문서
 
-상세 설정 방법은 [`AUTOMATION.md`](AUTOMATION.md)를 참고해 주세요.
+- 전체 제작 방향 · 디자인/콘텐츠 원칙 · 코드 수정 주의사항: [`CLAUDE.md`](CLAUDE.md)
+- 임시 이미지 → 실제 교회 사진 교체 가이드: [`images/README.md`](images/README.md)
+- Step 2 자동화(YouTube RSS · 주보 PDF · 캘린더 `.ics`) 운영 가이드: [`AUTOMATION.md`](AUTOMATION.md)
