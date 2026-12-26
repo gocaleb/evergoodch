@@ -45,11 +45,6 @@ BIBLE_BOOKS = (
 SCRIPTURE_RE = re.compile(
     rf"({BIBLE_BOOKS})\s*(\d{{1,3}})\s*(?:장|:)\s*(\d{{1,3}})?(?:\s*[-~–]\s*(\d{{1,3}}))?(?:\s*절)?"
 )
-MOBILE_RE = re.compile(r"01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}")
-ACCOUNT_RE = re.compile(
-    r"(?:국민|신한|우리|하나|농협|기업|카카오뱅크|토스뱅크|새마을|우체국|수협|신협|계좌)\s*[:：]?\s*[\d-]{8,}"
-)
-
 PART_INFO = {
     1: ("sun-1", "주일 1부 예배", "주일 오전 09:00"),
     2: ("sun-2", "주일 2부 예배", "주일 오전 11:00"),
@@ -58,9 +53,7 @@ PART_INFO = {
 
 
 def sanitize_text(text: str) -> str:
-    cleaned = MOBILE_RE.sub("", text or "")
-    cleaned = ACCOUNT_RE.sub("", cleaned)
-    cleaned = re.sub(r"https?://\S+", "", cleaned)
+    cleaned = re.sub(r"https?://\S+", "", text or "")
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     return cleaned
 

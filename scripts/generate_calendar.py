@@ -25,17 +25,11 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_EVENTS_JSON = ROOT_DIR / "data" / "events.json"
 DEFAULT_ICS_OUTPUT = ROOT_DIR / "data" / "evergoodch.ics"
 
-MOBILE_RE = re.compile(r"01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}")
-ACCOUNT_RE = re.compile(
-    r"(?:국민|신한|우리|하나|농협|기업|카카오뱅크|토스뱅크|새마을|우체국|계좌)\s*[:：]?\s*[\d-]{8,}"
-)
 WEEKDAY_KO = ("월", "화", "수", "목", "금", "토", "일")
 
 
 def sanitize_text(text: str) -> str:
-    cleaned = MOBILE_RE.sub("", text or "")
-    cleaned = ACCOUNT_RE.sub("", cleaned)
-    return re.sub(r"\s+", " ", cleaned).strip()
+    return re.sub(r"\s+", " ", text or "").strip()
 
 
 def escape_ics(text: str) -> str:

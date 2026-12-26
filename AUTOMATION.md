@@ -10,17 +10,19 @@ API 키 없이 YouTube 공식 RSS 피드만으로 최신 설교를 가져옵니�
 2. **New repository variable**을 클릭해 아래 변수를 등록합니다.
    - Name: `YOUTUBE_CHANNEL_ID`
    - Value: 교회 유튜브 채널 ID (`UC...` 로 시작하는 24자리 문자열)
-3. 이후 매주 주일 오후(13시·16시·19시 KST) 및 매일 오전 10시에 자동 수집되며, **Actions → Sync YouTube Sermons (RSS) → Run workflow** 버튼으로 수동 실행도 가능합니다.
+3. 매주 주일 오후(13시·16시·19시 KST) 및 매일 오전 10시에 자동 수집되며, **Actions → Sync YouTube Sermons (RSS) → Run workflow** 버튼으로 수동 실행도 가능합니다.
 4. 주일 본문 미리 읽기(`previewVerses`)와 묵상 글(`meditation`)은 기존에 작성해 둔 내용이 있으면 자동으로 보존됩니다.
 
 ## 2. 주보 PDF 업로드 & 자동 파싱 (`parse-bulletin.yml`)
 
 1. GitHub 웹(또는 모바일 앱)에서 `bulletins/` 폴더로 들어가 **`YYYY-MM-DD.pdf`** (예: `2027-01-03.pdf`) 파일을 업로드하고 `main`에 커밋합니다.
 2. `Parse Weekly Bulletin PDF` 워크플로우가 자동 실행되어 `data/news.json`을 갱신합니다.
-3. **개인정보 자동 보호 규칙:**
-   - 개인 휴대폰 번호(`010-XXXX-XXXX`)는 교역자실 대표번호 안내로 자동 치환됩니다.
-   - 은행 계좌번호 및 헌금계좌 안내 줄은 자동 제거됩니다.
-   - 다음 주 섬김이 성함은 `김*수 장로` 형태로 자동 마스킹됩니다.
+3. **자동 추출 항목:**
+   - 주보 PDF 원본 열람 링크 (`bulletins/YYYY-MM-DD.pdf`)
+   - 주간 교회소식·광고
+   - 온라인 헌금 계좌 안내 (성도님들의 원격 헌금을 돕기 위해 은행·계좌번호·예금주를 그대로 추출·표시)
+   - 교회 및 목회자 연락처 보존
+   - 다음 주 봉사자 목록 (성함 마스킹이 필요할 경우 `--mask-names` 옵션 선택 가능)
 
 ## 3. 구글 캘린더 동기화 & `.ics` 일정 구독 (`sync-calendar.yml`)
 

@@ -350,7 +350,12 @@ async function initDailyPrayer() {
             <span class="prayer-ref">${escapeHtml(item.reference)}</span>
           </div>
 
-          <p class="prayer-text">${escapeHtml(item.prayer)}</p>
+          <div class="prayer-text">
+            ${escapeHtml(item.prayer)
+              .split('\n')
+              .map((line) => `<p>${line}</p>`)
+              .join('')}
+          </div>
         </div>
       `;
 
@@ -369,8 +374,68 @@ async function initDailyPrayer() {
 }
 
 /* ==========================================================================
-   News, Bulletin PDF, Pastoral Events & Next Week Volunteers
+   News, Bulletin PDF, Offering Accounts, Pastoral Events & Volunteers
    ========================================================================== */
+function renderOfferingCards(containers, offering) {
+  if (!containers.length || !offering?.accounts?.length) return;
+
+  const html = `
+    <div class="offering-box">
+      <div>
+        <p class="eyebrow">Online Offering</p>
+        <h2 style="font-size: 1.35rem; margin-top: 0.3rem;">온라인 헌금 계좌 안내</h2>
+        <p class="section-lead" style="margin-top: 0.35rem;">${escapeHtml(offering.guide || '')}</p>
+      </div>
+      <div class="offering-grid">
+        ${offering.accounts
+          .map(
+            (acc, idx) => `
+          <div class="offering-card">
+            <span class="offering-purpose">${escapeHtml(acc.purpose)}</span>
+            <p class="offering-number">${escapeHtml(acc.bank)} ${escapeHtml(acc.accountNumber)}</p>
+            <div class="offering-meta">
+              <span>예금주: ${escapeHtml(acc.holder)}</span>
+              <button
+                type="button"
+                class="btn btn--outline btn--sm"
+                data-copy-account="${escapeHtml(acc.bank)} ${escapeHtml(acc.accountNumber)}"
+                data-copy-feedback-id="offering-copy-status-${idx}"
+              >
+                계좌번호 복사
+              </button>
+            </div>
+            <span id="offering-copy-status-${idx}" class="copy-status" role="status" aria-live="polite"></span>
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+    </div>
+  `;
+
+  containers.forEach((container) => {
+    container.innerHTML = html;
+    container.querySelectorAll('[data-copy-account]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const value = btn.getAttribute('data-copy-account');
+        const statusEl = container.querySelector(`#${btn.getAttribute('data-copy-feedback-id')}`);
+        if (!value) return;
+        try {
+          await navigator.clipboard.writeText(value);
+          if (statusEl) {
+            statusEl.textContent = '계좌번호가 복사되었습니다.';
+            setTimeout(() => {
+              statusEl.textContent = '';
+            }, 2600);
+          }
+        } catch {
+          if (statusEl) statusEl.textContent = value;
+        }
+      });
+    });
+  });
+}
+
 async function initNewsAndEvents() {
   const homeNewsList = document.getElementById('home-news-list');
   const homeEventsList = document.getElementById('home-events-list');
@@ -379,6 +444,7 @@ async function initNewsAndEvents() {
   const eventsTableBody = document.getElementById('events-table-body');
   const volunteersBody = document.getElementById('volunteers-table-body');
   const volunteersMeta = document.getElementById('volunteers-meta');
+  const offeringContainers = Array.from(document.querySelectorAll('[data-offering-root]'));
 
   if (
     !homeNewsList &&
@@ -386,15 +452,20 @@ async function initNewsAndEvents() {
     !bulletinCard &&
     !fullNewsList &&
     !eventsTableBody &&
-    !volunteersBody
+    !volunteersBody &&
+    !offeringContainers.length
   ) {
     return;
   }
 
   try {
-    if (homeNewsList || bulletinCard || fullNewsList || volunteersBody) {
+    if (homeNewsList || bulletinCard || fullNewsList || volunteersBody || offeringContainers.length) {
       const newsData = await fetchJson('./data/news.json');
       const announcements = newsData.announcements || [];
+
+      if (offeringContainers.length && newsData.offering) {
+        renderOfferingCards(offeringContainers, newsData.offering);
+      }
 
       if (homeNewsList) {
         homeNewsList.innerHTML = announcements
@@ -458,7 +529,7 @@ async function initNewsAndEvents() {
             (row) => `
             <tr>
               <th scope="row">${escapeHtml(row.role)}</th>
-              <td data-label="섬김이">${escapeHtml(row.people)}</td>
+              <td data-label="봉사자">${escapeHtml(row.people)}</td>
             </tr>
           `
           )

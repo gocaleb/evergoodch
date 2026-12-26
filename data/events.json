@@ -1,72 +1,74 @@
 {
   "updatedAt": "2026-12-27",
+  "icsUrl": "data/evergoodch.ics",
   "pastoralSchedule": [
     {
-      "id": "evt-1",
+      "id": "evt-20261231",
       "date": "2026-12-31",
       "dateLabel": "12월 31일 (목)",
       "timeLabel": "오후 11:00",
       "category": "전교인 예배",
-      "title": "2026 송구영신 예배",
+      "title": "송구영신 예배",
       "location": "본당 예배실",
-      "note": "새해 언약 말씀 뽑기 및 축복기도",
-      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+2026+%EC%86%A1%EA%B5%AC%EC%98%81%EC%8B%A0+%EC%98%88%EB%B0%B0&dates=20261231T230000%2F20270101T003000&ctz=Asia%2FSeoul&location=%EB%B3%B8%EB%8B%B9+%EC%98%88%EB%B0%B0%EC%8B%A4&details=%EC%83%88%ED%95%B4+%EC%96%B8%EC%95%BD+%EB%A7%90%EC%94%80+%EB%BD%91%EA%B8%B0+%EB%B0%8F+%EC%B6%95%EB%B3%B5%EA%B8%B0%EB%8F%84"
+      "note": "내년 기도제목 제출 및 새해 말씀",
+      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+%EC%86%A1%EA%B5%AC%EC%98%81%EC%8B%A0+%EC%98%88%EB%B0%B0&dates=20261231T230000%2F20270101T003000&ctz=Asia%2FSeoul&location=%EB%B3%B8%EB%8B%B9+%EC%98%88%EB%B0%B0%EC%8B%A4&details=%EB%82%B4%EB%85%84+%EA%B8%B0%EB%8F%84%EC%A0%9C%EB%AA%A9+%EC%A0%9C%EC%B6%9C+%EB%B0%8F+%EC%83%88%ED%95%B4+%EB%A7%90%EC%94%80"
     },
     {
-      "id": "evt-2",
+      "id": "evt-20270103",
       "date": "2027-01-03",
-      "dateLabel": "1월 3일 (주일)",
-      "timeLabel": "오전 09:00 · 11:00 · 오후 02:00",
+      "dateLabel": "2027년 1월 3일 (주일)",
+      "timeLabel": "오전 11:00",
       "category": "주일예배",
-      "title": "2027 신년감사주일 예배 및 성찬식",
+      "title": "신년감사예배",
       "location": "본당 예배실",
-      "note": "2027년 표어 선포",
-      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+2027+%EC%8B%A0%EB%85%84%EA%B0%90%EC%82%AC%EC%A3%BC%EC%9D%BC+%EC%98%88%EB%B0%B0+%EB%B0%8F+%EC%84%B1%EC%B0%AC%EC%8B%9D&dates=20270103T090000%2F20270103T103000&ctz=Asia%2FSeoul&location=%EB%B3%B8%EB%8B%B9+%EC%98%88%EB%B0%B0%EC%8B%A4&details=2027%EB%85%84+%ED%91%9C%EC%96%B4+%EC%84%A0%ED%8F%AC"
+      "note": "2부 예배(11시) 신년 감사예배",
+      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+%EC%8B%A0%EB%85%84%EA%B0%90%EC%82%AC%EC%98%88%EB%B0%B0&dates=20270103T110000%2F20270103T123000&ctz=Asia%2FSeoul&location=%EB%B3%B8%EB%8B%B9+%EC%98%88%EB%B0%B0%EC%8B%A4&details=2%EB%B6%80+%EC%98%88%EB%B0%B0%2811%EC%8B%9C%29+%EC%8B%A0%EB%85%84+%EA%B0%90%EC%82%AC%EC%98%88%EB%B0%B0"
     },
     {
-      "id": "evt-3",
-      "date": "2027-01-04",
-      "dateLabel": "1월 4일 (월) – 8일 (금)",
-      "timeLabel": "오전 05:30",
-      "category": "특별기도회",
-      "title": "신년 특별새벽기도회",
-      "location": "본당 · 온라인 생방송",
-      "note": "매일 말씀 묵상 및 가정 축복기도",
-      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+%EC%8B%A0%EB%85%84+%ED%8A%B9%EB%B3%84%EC%83%88%EB%B2%BD%EA%B8%B0%EB%8F%84%ED%9A%8C&dates=20270104T053000%2F20270104T070000&ctz=Asia%2FSeoul&location=%EB%B3%B8%EB%8B%B9+%C2%B7+%EC%98%A8%EB%9D%BC%EC%9D%B8+%EC%83%9D%EB%B0%A9%EC%86%A1&details=%EB%A7%A4%EC%9D%BC+%EB%A7%90%EC%94%80+%EB%AC%B5%EC%83%81+%EB%B0%8F+%EA%B0%80%EC%A0%95+%EC%B6%95%EB%B3%B5%EA%B8%B0%EB%8F%84"
-    },
-    {
-      "id": "evt-4",
-      "date": "2027-01-10",
-      "dateLabel": "1월 10일 (주일)",
-      "timeLabel": "오후 01:00",
-      "category": "공동체 모임",
-      "title": "제직회 및 2027 사역부서 오리엔테이션",
-      "location": "본당 예배실",
-      "note": "2부 예배 및 점심 친교 후 진행",
-      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+%EC%A0%9C%EC%A7%81%ED%9A%8C+%EB%B0%8F+2027+%EC%82%AC%EC%97%AD%EB%B6%80%EC%84%9C+%EC%98%A4%EB%A6%AC%EC%97%94%ED%85%8C%EC%9D%B4%EC%85%98&dates=20270110T130000%2F20270110T143000&ctz=Asia%2FSeoul&location=%EB%B3%B8%EB%8B%B9+%EC%98%88%EB%B0%B0%EC%8B%A4&details=2%EB%B6%80+%EC%98%88%EB%B0%B0+%EB%B0%8F+%EC%A0%90%EC%8B%AC+%EC%B9%9C%EA%B5%90+%ED%9B%84+%EC%A7%84%ED%96%89"
-    },
-    {
-      "id": "evt-5",
-      "date": "2027-01-16",
-      "dateLabel": "1월 16일 (토)",
-      "timeLabel": "오전 10:00",
+      "id": "evt-20270106",
+      "date": "2027-01-06",
+      "endDate": "2027-01-07",
+      "dateLabel": "1월 6일 (수) – 7일 (목)",
+      "timeLabel": "종일 일정",
       "category": "목회자 동향",
-      "title": "노회 신년 목회자 세미나 참석",
-      "location": "노회 회관",
-      "note": "담임목사 참석 (심방 문의는 교역자실)",
-      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+%EB%85%B8%ED%9A%8C+%EC%8B%A0%EB%85%84+%EB%AA%A9%ED%9A%8C%EC%9E%90+%EC%84%B8%EB%AF%B8%EB%82%98+%EC%B0%B8%EC%84%9D&dates=20270116T100000%2F20270116T113000&ctz=Asia%2FSeoul&location=%EB%85%B8%ED%9A%8C+%ED%9A%8C%EA%B4%80&details=%EB%8B%B4%EC%9E%84%EB%AA%A9%EC%82%AC+%EC%B0%B8%EC%84%9D+%28%EC%8B%AC%EB%B0%A9+%EB%AC%B8%EC%9D%98%EB%8A%94+%EA%B5%90%EC%97%AD%EC%9E%90%EC%8B%A4%29"
+      "title": "목회사모원 (겨울학기)",
+      "location": "교단 사모원",
+      "note": "1월 목회자 동향",
+      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+%EB%AA%A9%ED%9A%8C%EC%82%AC%EB%AA%A8%EC%9B%90+%28%EA%B2%A8%EC%9A%B8%ED%95%99%EA%B8%B0%29&dates=20270106T100000%2F20270107T110000&ctz=Asia%2FSeoul&location=%EA%B5%90%EB%8B%A8+%EC%82%AC%EB%AA%A8%EC%9B%90&details=1%EC%9B%94+%EB%AA%A9%ED%9A%8C%EC%9E%90+%EB%8F%99%ED%96%A5"
     },
     {
-      "id": "evt-6",
-      "date": "2027-01-24",
-      "dateLabel": "1월 24일 (주일)",
-      "timeLabel": "오후 03:30",
-      "category": "선교",
-      "title": "선교위원회 정기 기도모임",
-      "location": "교육관 소예배실",
-      "note": "네팔·에티오피아·요르단·페루 선교 보고",
-      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+%EC%84%A0%EA%B5%90%EC%9C%84%EC%9B%90%ED%9A%8C+%EC%A0%95%EA%B8%B0+%EA%B8%B0%EB%8F%84%EB%AA%A8%EC%9E%84&dates=20270124T153000%2F20270124T170000&ctz=Asia%2FSeoul&location=%EA%B5%90%EC%9C%A1%EA%B4%80+%EC%86%8C%EC%98%88%EB%B0%B0%EC%8B%A4&details=%EB%84%A4%ED%8C%94%C2%B7%EC%97%90%ED%8B%B0%EC%98%A4%ED%94%BC%EC%95%84%C2%B7%EC%9A%94%EB%A5%B4%EB%8B%A8%C2%B7%ED%8E%98%EB%A3%A8+%EC%84%A0%EA%B5%90+%EB%B3%B4%EA%B3%A0"
+      "id": "evt-20270118",
+      "date": "2027-01-18",
+      "endDate": "2027-01-22",
+      "dateLabel": "1월 18일 (월) – 22일 (금)",
+      "timeLabel": "4박 5일",
+      "category": "다음세대 · 수련회",
+      "title": "세계 청소년 수련회",
+      "location": "수련회 장소",
+      "note": "청소년·렘넌트 수련회",
+      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+%EC%84%B8%EA%B3%84+%EC%B2%AD%EC%86%8C%EB%85%84+%EC%88%98%EB%A0%A8%ED%9A%8C&dates=20270118T100000%2F20270122T110000&ctz=Asia%2FSeoul&location=%EC%88%98%EB%A0%A8%ED%9A%8C+%EC%9E%A5%EC%86%8C&details=%EC%B2%AD%EC%86%8C%EB%85%84%C2%B7%EB%A0%98%EB%84%8C%ED%8A%B8+%EC%88%98%EB%A0%A8%ED%9A%8C"
+    },
+    {
+      "id": "evt-20270123",
+      "date": "2027-01-23",
+      "dateLabel": "1월 23일 (토)",
+      "timeLabel": "오전 10:00",
+      "category": "다음세대",
+      "title": "렘넌트 데이",
+      "location": "본당 · 교육관",
+      "note": "다음세대 연합 모임",
+      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+%EB%A0%98%EB%84%8C%ED%8A%B8+%EB%8D%B0%EC%9D%B4&dates=20270123T100000%2F20270123T113000&ctz=Asia%2FSeoul&location=%EB%B3%B8%EB%8B%B9+%C2%B7+%EA%B5%90%EC%9C%A1%EA%B4%80&details=%EB%8B%A4%EC%9D%8C%EC%84%B8%EB%8C%80+%EC%97%B0%ED%95%A9+%EB%AA%A8%EC%9E%84"
+    },
+    {
+      "id": "evt-20270126",
+      "date": "2027-01-26",
+      "dateLabel": "1월 26일 (화)",
+      "timeLabel": "오전 10:00",
+      "category": "훈련 · 제자",
+      "title": "237 화요제자훈련",
+      "location": "훈련 현장",
+      "note": "1월 목회자 동향 및 제자훈련",
+      "googleCalendarUrl": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%5B%EB%8A%98%EC%A2%8B%EC%9D%80%EA%B5%90%ED%9A%8C%5D+237+%ED%99%94%EC%9A%94%EC%A0%9C%EC%9E%90%ED%9B%88%EB%A0%A8&dates=20270126T100000%2F20270126T113000&ctz=Asia%2FSeoul&location=%ED%9B%88%EB%A0%A8+%ED%98%84%EC%9E%A5&details=1%EC%9B%94+%EB%AA%A9%ED%9A%8C%EC%9E%90+%EB%8F%99%ED%96%A5+%EB%B0%8F+%EC%A0%9C%EC%9E%90%ED%9B%88%EB%A0%A8"
     }
-  ],
-  "icsUrl": "data/evergoodch.ics"
+  ]
 }
