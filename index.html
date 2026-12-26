@@ -3,27 +3,294 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>늘좋은교회 | 말씀 안에서 쉬고 사랑으로 함께 걷는 공동체</title>
+    <title>대한예수교장로회 늘좋은교회 | 하나님 나라의 여정을 따라 영원한 작품을 남기자</title>
     <meta
       name="description"
-      content="늘좋은교회 공식 홈페이지입니다. 주일 예배 안내, 최근 설교 말씀, 다음세대와 사역 소개, 교회 소식 및 오시는 길을 확인하실 수 있습니다."
+      content="대한예수교장로회 늘좋은교회 공식 홈페이지입니다. 2027년 표어, 주일 1·2·3부 예배 및 말씀 미리 읽기, 매일 1분 언약기도와 선교지 기도, 주보와 교회 소식을 확인하세요."
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="늘좋은교회 | Evergood Church" />
-    <meta
-      property="og:description"
-      content="말씀 안에서 쉬고 사랑으로 함께 걷는 공동체, 늘좋은교회에 오신 것을 환영합니다."
-    />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="site-logo" href="index.html" aria-label="늘좋은교회 홈">
+          <svg class="site-logo-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+            <rect width="40" height="40" rx="8" fill="#2C493E" />
+            <path d="M20 9V31M13.5 16.5H26.5" stroke="#FAF8F4" stroke-width="2.3" stroke-linecap="round" />
+          </svg>
+          <span class="site-logo-text">
+            <span class="site-logo-ko">늘좋은교회</span>
+            <span class="site-logo-en">EVERGOOD CHURCH</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="주 메뉴">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            <span>메뉴</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="index.html" aria-current="page">홈</a></li>
+            <li><a href="about.html">교회소개</a></li>
+            <li><a href="sermons.html">예배·말씀</a></li>
+            <li><a href="news.html">교회소식</a></li>
+            <li class="nav-dropdown">
+              <button
+                class="dropdown-trigger"
+                type="button"
+                aria-expanded="false"
+                aria-controls="family-menu"
+                popovertarget="family-menu"
+              >
+                <span>앨범·새가족</span>
+                <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <ul id="family-menu" class="dropdown-list">
+                <li><a href="gallery.html">늘좋은 앨범</a></li>
+                <li><a href="welcome.html">새가족 안내</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- 1. 히어로 영역 -->
+      <section class="hero" aria-label="2027년 교회 표어 및 예배 바로가기">
+        <div class="hero-media">
+          <img
+            src="images/sanctuary-hero.jpg"
+            alt="아침 햇살이 비추는 대한예수교장로회 늘좋은교회 본당 예배실"
+            width="1408"
+            height="768"
+            fetchpriority="high"
+          />
+          <div class="hero-scrim" aria-hidden="true"></div>
+        </div>
+
+        <div class="container hero-content">
+          <div class="hero-copy">
+            <p class="hero-kicker">2027년 늘좋은교회 표어 · 대한예수교장로회 총회(개혁)</p>
+            <h1 class="hero-title">하나님 나라의 여정을 따라<br />영원한 작품을 남기자!</h1>
+            <p class="hero-verse">사도행전 20장 24절 · 은혜의 복음을 증언하는 건강한 공동체</p>
+            <div class="hero-actions">
+              <a
+                id="hero-youtube-btn"
+                class="btn btn--primary"
+                href="https://www.youtube.com/@evergoodch"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                예배 생방송 / 유튜브 ↗
+              </a>
+              <a id="hero-visit-btn" class="btn btn--outline-light" href="about.html#location">
+                예배시간 · 오시는 길
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 4대 핵심 빠른 메뉴 -->
+      <section class="quick-menu-section" aria-label="핵심 빠른 메뉴">
+        <div class="container">
+          <div class="quick-grid">
+            <a class="quick-card" href="news.html#bulletin">
+              <span class="quick-card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6M8 13h8M8 17h5" />
+                </svg>
+              </span>
+              <span>
+                <span class="quick-card-title">금주의 주보</span>
+                <span class="quick-card-sub">주보 PDF · 주간 광고</span>
+              </span>
+            </a>
+
+            <a class="quick-card" href="#weekly-sermons">
+              <span class="quick-card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+              </span>
+              <span>
+                <span class="quick-card-title">주일 말씀 미리보기</span>
+                <span class="quick-card-sub">1·2·3부 본문 묵상</span>
+              </span>
+            </a>
+
+            <a class="quick-card" href="gallery.html">
+              <span class="quick-card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                </svg>
+              </span>
+              <span>
+                <span class="quick-card-title">교회 앨범</span>
+                <span class="quick-card-sub">구글 포토 공유 앨범</span>
+              </span>
+            </a>
+
+            <a class="quick-card" href="welcome.html">
+              <span class="quick-card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z" />
+                </svg>
+              </span>
+              <span>
+                <span class="quick-card-title">새가족 안내</span>
+                <span class="quick-card-sub">첫 번째 만남 · 방문 안내</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 금주의 설교 & 말씀 미리 읽기 -->
+      <section id="weekly-sermons" class="section reveal" aria-labelledby="weekly-sermons-heading">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head-copy">
+              <p class="eyebrow">Sunday Sermons</p>
+              <h2 id="weekly-sermons-heading" class="section-title">금주의 설교 &amp; 말씀 미리 읽기</h2>
+              <p id="sermons-sunday-label" class="section-lead">
+                주일 1·2·3부 예배 제목과 성경 본문을 먼저 읽고 기도로 예배를 준비해 보세요.
+              </p>
+            </div>
+            <a class="more-link" href="sermons.html">예배·말씀 전체 보기 →</a>
+          </div>
+
+          <div id="home-sermons" class="sermon-cards" aria-live="polite">
+            <p class="section-lead">주일 말씀을 불러오는 중입니다...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 매일 1분 언약기도 & 선교지 기도 -->
+      <section class="section section--subtle reveal" aria-labelledby="daily-prayer-heading">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head-copy">
+              <p class="eyebrow">Daily 1-Minute Prayer</p>
+              <h2 id="daily-prayer-heading" class="section-title">매일 1분 언약기도 &amp; 선교지 기도</h2>
+              <p class="section-lead">
+                2027년 언약기도와 협력 선교지(네팔·에티오피아·요르단·페루)를 위해 요일별로 마음을 모아 기도합니다.
+              </p>
+            </div>
+          </div>
+
+          <div id="daily-prayer-root" aria-live="polite">
+            <p class="section-lead">오늘의 기도 말씀을 불러오는 중입니다...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 금주의 교회소식 & 다가오는 일정 -->
+      <section class="section reveal" aria-labelledby="news-events-heading">
+        <div class="container">
+          <h2 id="news-events-heading" class="eyebrow" style="margin-bottom: 1.25rem;">
+            Church News &amp; Schedule
+          </h2>
+          <div class="split-grid">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2>금주의 교회소식</h2>
+                <a class="more-link" href="news.html#announcements">더보기 →</a>
+              </div>
+              <ul id="home-news-list" class="compact-list" aria-live="polite">
+                <li class="compact-item"><span class="compact-desc">교회소식을 불러오는 중입니다...</span></li>
+              </ul>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2>다가오는 일정 · 목회자 동향</h2>
+                <a class="more-link" href="news.html#schedule">더보기 →</a>
+              </div>
+              <ul id="home-events-list" class="compact-list" aria-live="polite">
+                <li class="compact-item"><span class="compact-desc">일정을 불러오는 중입니다...</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 늘좋은 앨범 미리보기 -->
+      <section class="section section--subtle reveal" aria-labelledby="home-albums-heading">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head-copy">
+              <p class="eyebrow">Church Albums</p>
+              <h2 id="home-albums-heading" class="section-title">늘좋은 앨범</h2>
+              <p class="section-lead">
+                카드를 누르면 별도 앱 설치나 로그인 없이 구글 포토 공유 앨범이 새 창으로 열립니다.
+              </p>
+            </div>
+            <a class="more-link" href="gallery.html">앨범 전체 보기 →</a>
+          </div>
+
+          <div id="home-albums-grid" class="album-grid album-grid--four" aria-live="polite">
+            <p class="section-lead">앨범을 불러오는 중입니다...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 7. 푸터 -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <h2>대한예수교장로회 늘좋은교회</h2>
+            <p>
+              교단: 대한예수교장로회 총회(개혁)<br />
+              주소: 06270 서울시 강남구 남부순환로365길 34 (양재역 4번 출구 도보 10분)<br />
+              전화: <a href="tel:02-487-8691">(02)487-8691</a> (교역자실)
+            </p>
+          </div>
+
+          <ul class="footer-nav" aria-label="하단 메뉴">
+            <li><a href="index.html">홈</a></li>
+            <li><a href="about.html">교회소개</a></li>
+            <li><a href="sermons.html">예배·말씀</a></li>
+            <li><a href="news.html">교회소식</a></li>
+            <li><a href="gallery.html">늘좋은 앨범</a></li>
+            <li><a href="welcome.html">새가족 안내</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026–2027 대한예수교장로회 늘좋은교회. All rights reserved.</span>
+          <span>개인정보 보호를 위해 개인 연락처 및 계좌 정보는 웹에 게시하지 않습니다.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
   </body>
 </html>

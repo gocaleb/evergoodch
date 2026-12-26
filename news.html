@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>교회소식 | 대한예수교장로회 늘좋은교회</title>
+    <meta
+      name="description"
+      content="늘좋은교회 금주의 주보 PDF, 주간 교회소식 및 광고, 목회자 동향 일정표, 다음 주 섬김이 안내를 확인하실 수 있습니다."
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="site-logo" href="index.html" aria-label="늘좋은교회 홈">
+          <svg class="site-logo-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+            <rect width="40" height="40" rx="8" fill="#2C493E" />
+            <path d="M20 9V31M13.5 16.5H26.5" stroke="#FAF8F4" stroke-width="2.3" stroke-linecap="round" />
+          </svg>
+          <span class="site-logo-text">
+            <span class="site-logo-ko">늘좋은교회</span>
+            <span class="site-logo-en">EVERGOOD CHURCH</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="주 메뉴">
+          <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            <span>메뉴</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="index.html">홈</a></li>
+            <li><a href="about.html">교회소개</a></li>
+            <li><a href="sermons.html">예배·말씀</a></li>
+            <li><a href="news.html" aria-current="page">교회소식</a></li>
+            <li class="nav-dropdown">
+              <button class="dropdown-trigger" type="button" aria-expanded="false" aria-controls="family-menu" popovertarget="family-menu">
+                <span>앨범·새가족</span>
+                <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <ul id="family-menu" class="dropdown-list">
+                <li><a href="gallery.html">늘좋은 앨범</a></li>
+                <li><a href="welcome.html">새가족 안내</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="page-hero">
+        <div class="container page-hero-inner">
+          <p class="eyebrow">News &amp; Bulletin</p>
+          <h1>교회소식 · 주보</h1>
+          <p>
+            금주의 주보 PDF, 주간 광고, 목회자 동향 일정표와 다음 주 섬김이 명단을 간결하게
+            안내해 드립니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- 주보 PDF 원본 보기 -->
+      <section id="bulletin" class="section">
+        <div class="container">
+          <div id="bulletin-card" class="bulletin-banner" aria-live="polite">
+            <p class="section-lead">주보 정보를 불러오는 중입니다...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 주간 광고 -->
+      <section id="announcements" class="section section--subtle" aria-labelledby="announcements-heading">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head-copy">
+              <p class="eyebrow">Weekly Notice</p>
+              <h2 id="announcements-heading" class="section-title">주간 교회소식 · 광고</h2>
+            </div>
+          </div>
+
+          <ul id="news-full-list" class="archive-list" aria-live="polite">
+            <li class="archive-item"><p class="compact-desc">주간 광고를 불러오는 중입니다...</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 목회자 동향 및 주요 일정표 -->
+      <section id="schedule" class="section" aria-labelledby="schedule-heading">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head-copy">
+              <p class="eyebrow">Pastoral Schedule</p>
+              <h2 id="schedule-heading" class="section-title">목회자 동향 및 주요 일정표</h2>
+            </div>
+          </div>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="events-caption">
+            <table class="data-table">
+              <caption id="events-caption">늘좋은교회 목회자 동향 및 주요 일정</caption>
+              <thead>
+                <tr>
+                  <th scope="col">날짜</th>
+                  <th scope="col">시간</th>
+                  <th scope="col">일정</th>
+                  <th scope="col">장소 · 비고</th>
+                </tr>
+              </thead>
+              <tbody id="events-table-body">
+                <tr>
+                  <td colspan="4">일정을 불러오는 중입니다...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 다음 주 섬김이 -->
+      <section id="volunteers" class="section section--subtle" aria-labelledby="volunteers-heading">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head-copy">
+              <p class="eyebrow">Next Sunday Service</p>
+              <h2 id="volunteers-heading" class="section-title">다음 주 섬김이</h2>
+              <p id="volunteers-meta" class="section-lead">개인정보 보호를 위해 성함 일부를 가려 안내합니다.</p>
+            </div>
+          </div>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="volunteers-caption">
+            <table class="data-table">
+              <caption id="volunteers-caption">다음 주일 예배 섬김이 명단</caption>
+              <thead>
+                <tr>
+                  <th scope="col">섬김 분야</th>
+                  <th scope="col">섬김이</th>
+                </tr>
+              </thead>
+              <tbody id="volunteers-table-body">
+                <tr>
+                  <td colspan="2">섬김이 명단을 불러오는 중입니다...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <h2>대한예수교장로회 늘좋은교회</h2>
+            <p>
+              교단: 대한예수교장로회 총회(개혁)<br />
+              주소: 06270 서울시 강남구 남부순환로365길 34 (양재역 4번 출구 도보 10분)<br />
+              전화: <a href="tel:02-487-8691">(02)487-8691</a> (교역자실)
+            </p>
+          </div>
+          <ul class="footer-nav" aria-label="하단 메뉴">
+            <li><a href="index.html">홈</a></li>
+            <li><a href="about.html">교회소개</a></li>
+            <li><a href="sermons.html">예배·말씀</a></li>
+            <li><a href="news.html">교회소식</a></li>
+            <li><a href="gallery.html">늘좋은 앨범</a></li>
+            <li><a href="welcome.html">새가족 안내</a></li>
+          </ul>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026–2027 대한예수교장로회 늘좋은교회. All rights reserved.</span>
+          <span>개인정보 보호를 위해 개인 연락처 및 계좌 정보는 웹에 게시하지 않습니다.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

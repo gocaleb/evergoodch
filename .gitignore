@@ -1,18 +1,8 @@
-# Dependencies
-node_modules/
-
-# Build outputs
-dist/
-build/
-
-# Environment variables
-.env
-.env.*
-!.env.example
-
-# Editor & OS files
+# OS & editor files
 .DS_Store
 Thumbs.db
 *.log
 .vscode/*
 !.vscode/extensions.json
+.env
+.env.*

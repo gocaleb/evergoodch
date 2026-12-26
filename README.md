@@ -1,30 +1,42 @@
-# 늘좋은교회 홈페이지 (`evergoodch`)
+# 대한예수교장로회 늘좋은교회 홈페이지 (`evergoodch`)
 
-React + Vite 기반으로 구축된 교회 공식 홈페이지 프로젝트입니다.
+Cloudflare Pages 정적 호스팅을 위해 **순수 HTML / CSS / Vanilla JS**로 구축한 모바일 최우선(Mobile-First) 반응형 교회 홈페이지입니다. (Step 1)
 
-## 주요 구성
+## 폴더 구조
 
-- **교회 소개 및 비전**: 담임목사 환영 인사, 교회 핵심 가치
-- **예배 안내**: 주일 및 주중 예배 시간표(모바일 반응형 카드 전환 지원), 새가족 방문 안내
-- **말씀과 설교**: 예배별 설교 필터 및 말씀 요약 상세 보기 모달
-- **다음세대 · 사역**: 부서 및 소그룹 사역 탭 안내
-- **교회 소식 · 주보**: 공지 및 행사 아코디언 목록
-- **오시는 길**: 주소 복사 기능, 대중교통·주차 안내, 사무실 연락처
+```text
+/
+├── index.html          # 메인 페이지 (히어로, 4대 빠른메뉴, 설교 미리읽기, 매일 1분 언약기도, 소식·일정, 앨범)
+├── about.html          # 교회소개 (2027 표어, 비전, 연혁, 섬기는 분들, 오시는 길)
+├── sermons.html        # 예배·말씀 (예배시간 안내, 최신 주일설교 1·2·3부, 말씀 미리읽기, 지난 설교 아카이브)
+├── news.html           # 교회소식 (주보 PDF 원본 보기, 주간 광고, 목회자 동향 일정표, 다음 주 섬김이)
+├── gallery.html        # 늘좋은 앨범 (구글 포토 공유 앨범 링크 카드)
+├── welcome.html        # 새가족 안내 (환영 인사, 복음 메시지 '첫 번째 만남', 영접기도)
+├── css/style.css       # 통합 반응형 디자인 시스템
+├── js/main.js          # JSON 데이터 렌더링 및 네비게이션·아코디언·요일별 기도 로테이션
+├── images/             # 교회 예배당 및 앨범 대표 이미지
+└── data/
+    ├── sermons.json    # 최신 설교 및 1·2·3부 본문 미리보기
+    ├── news.json       # 주간 교회소식, 주보 PDF 링크, 다음 주 봉사자 (개인정보 마스킹)
+    ├── events.json     # 목회자 동향 및 주요 일정
+    ├── prayers.json    # 2027 언약기도 및 선교지(네팔·에티오피아·요르단·페루) 기도제목
+    └── albums.json     # 구글 포토 공유 앨범 목록
+```
 
-## 콘텐츠 수정 방법
+## Cloudflare Pages 배포 설정
 
-교회명, 예배 시간, 설교 목록, 소식, 주소 등 모든 기본 텍스트 데이터는 [`src/data/churchData.js`](src/data/churchData.js) 한 파일에 정리되어 있습니다. 실제 교회 정보에 맞게 해당 파일만 수정하면 화면에 즉시 반영됩니다.
+- **Framework preset:** None
+- **Build command:** (비워둠)
+- **Build output directory:** `/`
 
-## 로컬 실행 방법
+## 로컬 미리보기
 
 ```bash
-# 패키지 설치
-bun install   # 또는 npm install
-
-# 개발 서버 실행
-bun run dev   # 또는 npm run dev
-
-# 프로덕션 빌드 및 실행
-bun run build
-bun run start
+python3 -m http.server 8080
 ```
+
+## 다음 단계 (Step 2 이후 예정)
+
+- GitHub Actions 기반 YouTube RSS 자동 수집 → `data/sermons.json` 갱신
+- 주보 PDF 파싱 자동화 → `data/news.json` / `data/sermons.json` 갱신
+- 구글 캘린더 / `.ics` 일정 연동 → `data/events.json` 갱신

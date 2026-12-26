@@ -1,0 +1,601 @@
+/**
+ * 대한예수교장로회 늘좋은교회 홈페이지 메인 스크립트 (Step 1)
+ * - 반응형 Popover 내비게이션 및 중첩 드롭다운 동기화
+ * - data/*.json 비동기 로드 및 페이지별 자동 렌더링
+ * - 요일별 '매일 1분 언약기도 & 선교지 기도' 자동 순환 (KST 기준)
+ */
+
+// 1. Popover API 조건부 폴리필 로드 (네이티브 미지원 구형 브라우저 대응)
+if (typeof HTMLElement !== 'undefined' && !Object.hasOwn(HTMLElement.prototype, 'popover')) {
+  import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js');
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+async function fetchJson(path) {
+  const response = await fetch(path, { cache: 'no-cache' });
+  if (!response.ok) {
+    throw new Error(`Failed to load ${path} (${response.status})`);
+  }
+  return response.json();
+}
+
+function getKoreaWeekdayIndex() {
+  const weekdayName = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Seoul',
+    weekday: 'short',
+  }).format(new Date());
+  const map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return map[weekdayName] ?? new Date().getDay();
+}
+
+/* ==========================================================================
+   Responsive Navbar + Nested '앨범·새가족' Dropdown
+   ========================================================================== */
+function initNavbar() {
+  const header = document.querySelector('.site-header');
+  const inner = header?.querySelector('.header-inner');
+  const menu = header?.querySelector('.site-menu');
+  const dropdownItem = header?.querySelector('.nav-dropdown');
+  const dropdownTrigger = dropdownItem?.querySelector('.dropdown-trigger');
+  const dropdownList = dropdownItem?.querySelector('.dropdown-list');
+
+  if (!header || !inner || !menu) return;
+
+  let lastWidth = 0;
+  let hoverPreviewing = false;
+
+  const positionFallbackSubmenu = () => {
+    if (!dropdownTrigger || !dropdownList) return;
+    if (CSS.supports('position-area', 'block-end')) return;
+    const triggerRect = dropdownTrigger.getBoundingClientRect();
+    const listRect = dropdownList.getBoundingClientRect();
+    let top = triggerRect.bottom + 8;
+    if (top + listRect.height > window.innerHeight - 12) {
+      top = Math.max(12, triggerRect.top - listRect.height - 8);
+    }
+    const left = Math.min(
+      Math.max(12, triggerRect.left),
+      Math.max(12, window.innerWidth - listRect.width - 12)
+    );
+    dropdownList.style.top = `${top}px`;
+    dropdownList.style.left = `${left}px`;
+  };
+
+  const syncLayout = (force = false) => {
+    const currentWidth = header.clientWidth;
+    const wasWide = header.classList.contains('is-wide');
+    if (!force && !wasWide && currentWidth <= lastWidth) {
+      lastWidth = currentWidth;
+      return;
+    }
+    lastWidth = currentWidth;
+
+    const wasMenuOpen = !wasWide && menu.matches(':popover-open');
+    header.classList.add('is-measuring');
+    header.classList.add('is-wide');
+    menu.removeAttribute('popover');
+
+    if (dropdownList) {
+      dropdownList.setAttribute('popover', 'auto');
+      dropdownList.hidden = false;
+    }
+
+    const fits = inner.scrollWidth <= inner.clientWidth + 1;
+
+    if (fits) {
+      header.classList.add('is-wide');
+      menu.removeAttribute('popover');
+      if (dropdownList && dropdownTrigger) {
+        dropdownList.setAttribute('popover', 'auto');
+        dropdownList.hidden = false;
+        dropdownTrigger.setAttribute('aria-expanded', 'false');
+      }
+    } else {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (dropdownList && dropdownTrigger) {
+        dropdownList.removeAttribute('popover');
+        dropdownList.hidden = true;
+        dropdownTrigger.setAttribute('aria-expanded', 'false');
+      }
+      if (wasMenuOpen && typeof menu.showPopover === 'function') {
+        try {
+          menu.showPopover();
+        } catch {
+          // Ignore if polyfill is still initializing
+        }
+      }
+    }
+
+    requestAnimationFrame(() => {
+      header.classList.remove('is-measuring');
+    });
+  };
+
+  syncLayout(true);
+
+  const observer = new ResizeObserver(() => syncLayout(false));
+  observer.observe(header);
+  observer.observe(menu);
+
+  if (dropdownItem && dropdownTrigger && dropdownList) {
+    dropdownTrigger.addEventListener('click', (event) => {
+      const isWide = header.classList.contains('is-wide');
+      if (!isWide) {
+        event.preventDefault();
+        const nextHidden = !dropdownList.hidden;
+        dropdownList.hidden = nextHidden;
+        dropdownTrigger.setAttribute('aria-expanded', String(!nextHidden));
+        return;
+      }
+
+      if (hoverPreviewing) {
+        hoverPreviewing = false;
+        event.preventDefault();
+      }
+    });
+
+    dropdownList.addEventListener('toggle', (event) => {
+      const isOpen = event.newState === 'open';
+      dropdownTrigger.setAttribute('aria-expanded', String(isOpen));
+      if (!isOpen) hoverPreviewing = false;
+      if (isOpen) positionFallbackSubmenu();
+    });
+
+    dropdownItem.addEventListener('pointerenter', (event) => {
+      if (!header.classList.contains('is-wide')) return;
+      if (!matchMedia('(hover: hover)').matches || event.pointerType === 'touch') return;
+      if (typeof dropdownList.showPopover === 'function' && !dropdownList.matches(':popover-open')) {
+        try {
+          dropdownList.showPopover({ source: dropdownTrigger });
+          hoverPreviewing = true;
+        } catch {
+          // Ignore
+        }
+      }
+    });
+
+    dropdownItem.addEventListener('pointerleave', () => {
+      if (!header.classList.contains('is-wide')) return;
+      if (hoverPreviewing && typeof dropdownList.hidePopover === 'function') {
+        try {
+          dropdownList.hidePopover();
+        } catch {
+          // Ignore
+        }
+        hoverPreviewing = false;
+      }
+    });
+
+    dropdownItem.addEventListener('focusout', (event) => {
+      if (!header.classList.contains('is-wide')) return;
+      if (event.relatedTarget && !dropdownItem.contains(event.relatedTarget)) {
+        if (dropdownList.matches(':popover-open') && typeof dropdownList.hidePopover === 'function') {
+          try {
+            dropdownList.hidePopover();
+          } catch {
+            // Ignore
+          }
+        }
+      }
+    });
+  }
+}
+
+/* ==========================================================================
+   Sermons Renderer (Home & sermons.html)
+   ========================================================================== */
+function renderSundaySermonCards(container, data) {
+  const services = data.currentSunday?.services || [];
+  if (!services.length) return;
+
+  container.innerHTML = services
+    .map(
+      (service) => `
+      <article class="sermon-card">
+        <div class="sermon-part">
+          <span>${escapeHtml(service.part)}</span>
+          <span class="sermon-time">${escapeHtml(service.time)}</span>
+        </div>
+        <h3>${escapeHtml(service.title)}</h3>
+        <p class="sermon-scripture">${escapeHtml(service.scripture)}</p>
+
+        <details class="scripture-accordion">
+          <summary>주일 말씀 미리 읽기</summary>
+          <div class="scripture-body">
+            ${(service.previewVerses || [])
+              .map((verse) => `<p>${escapeHtml(verse)}</p>`)
+              .join('')}
+            ${
+              service.meditation
+                ? `<p class="scripture-meditation">${escapeHtml(service.meditation)}</p>`
+                : ''
+            }
+          </div>
+        </details>
+
+        <div class="sermon-card-actions">
+          <span>${escapeHtml(service.preacher)}</span>
+          <a
+            class="youtube-link"
+            href="${escapeHtml(service.youtubeUrl || data.youtubeChannelUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            유튜브 설교 보기 ↗
+          </a>
+        </div>
+      </article>
+    `
+    )
+    .join('');
+}
+
+async function initSermons() {
+  const homeContainer = document.getElementById('home-sermons');
+  const pageSundayContainer = document.getElementById('sermons-sunday-list');
+  const pageArchiveContainer = document.getElementById('sermons-archive-list');
+  const sundayDateLabel = document.getElementById('sermons-sunday-label');
+
+  if (!homeContainer && !pageSundayContainer && !pageArchiveContainer) return;
+
+  try {
+    const data = await fetchJson('./data/sermons.json');
+
+    if (sundayDateLabel && data.currentSunday?.sundayLabel) {
+      sundayDateLabel.textContent = data.currentSunday.sundayLabel;
+    }
+
+    if (homeContainer) {
+      renderSundaySermonCards(homeContainer, data);
+    }
+
+    if (pageSundayContainer) {
+      renderSundaySermonCards(pageSundayContainer, data);
+    }
+
+    if (pageArchiveContainer) {
+      const archive = data.archive || [];
+      pageArchiveContainer.innerHTML = archive
+        .map(
+          (item) => `
+          <li class="archive-item">
+            <div class="archive-top">
+              <div class="compact-meta">
+                <span>${escapeHtml(item.part)}</span>
+                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
+                <span>${escapeHtml(item.scripture)}</span>
+              </div>
+              <a
+                class="youtube-link"
+                href="${escapeHtml(item.youtubeUrl || data.youtubeChannelUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                YouTube 영상 보기 ↗
+              </a>
+            </div>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p class="compact-desc">${escapeHtml(item.summary)}</p>
+          </li>
+        `
+        )
+        .join('');
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/* ==========================================================================
+   Daily 1-Minute Covenant & Mission Prayer Card (index.html)
+   ========================================================================== */
+async function initDailyPrayer() {
+  const root = document.getElementById('daily-prayer-root');
+  if (!root) return;
+
+  try {
+    const data = await fetchJson('./data/prayers.json');
+    const items = data.dailyItems || [];
+    if (!items.length) return;
+
+    const todayIdx = getKoreaWeekdayIndex();
+    let selectedIdx = items.some((i) => i.dayIndex === todayIdx) ? todayIdx : 0;
+
+    const render = () => {
+      const item = items.find((i) => i.dayIndex === selectedIdx) || items[0];
+      const isToday = item.dayIndex === todayIdx;
+
+      root.innerHTML = `
+        <div class="prayer-card">
+          <div class="prayer-top">
+            <span class="prayer-badge">
+              ${escapeHtml(item.dayLabel)}${isToday ? ' · 오늘의 기도' : ''} · ${escapeHtml(item.category)}
+            </span>
+            <div class="day-selector" role="group" aria-label="요일별 언약기도 및 선교지 기도 선택">
+              ${items
+                .map(
+                  (d) => `
+                  <button
+                    type="button"
+                    class="day-btn"
+                    data-day-index="${d.dayIndex}"
+                    aria-pressed="${d.dayIndex === selectedIdx}"
+                  >
+                    ${escapeHtml(d.dayLabel.slice(0, 1))}
+                  </button>
+                `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <h3 class="prayer-title">${escapeHtml(item.title)}</h3>
+
+          <div class="prayer-verse-box">
+            <p class="prayer-verse">“${escapeHtml(item.verse)}”</p>
+            <span class="prayer-ref">${escapeHtml(item.reference)}</span>
+          </div>
+
+          <p class="prayer-text">${escapeHtml(item.prayer)}</p>
+        </div>
+      `;
+
+      root.querySelectorAll('.day-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedIdx = Number(btn.dataset.dayIndex);
+          render();
+        });
+      });
+    };
+
+    render();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/* ==========================================================================
+   News, Bulletin PDF, Pastoral Events & Next Week Volunteers
+   ========================================================================== */
+async function initNewsAndEvents() {
+  const homeNewsList = document.getElementById('home-news-list');
+  const homeEventsList = document.getElementById('home-events-list');
+  const bulletinCard = document.getElementById('bulletin-card');
+  const fullNewsList = document.getElementById('news-full-list');
+  const eventsTableBody = document.getElementById('events-table-body');
+  const volunteersBody = document.getElementById('volunteers-table-body');
+  const volunteersMeta = document.getElementById('volunteers-meta');
+
+  if (
+    !homeNewsList &&
+    !homeEventsList &&
+    !bulletinCard &&
+    !fullNewsList &&
+    !eventsTableBody &&
+    !volunteersBody
+  ) {
+    return;
+  }
+
+  try {
+    if (homeNewsList || bulletinCard || fullNewsList || volunteersBody) {
+      const newsData = await fetchJson('./data/news.json');
+      const announcements = newsData.announcements || [];
+
+      if (homeNewsList) {
+        homeNewsList.innerHTML = announcements
+          .slice(0, 4)
+          .map(
+            (item) => `
+            <li class="compact-item">
+              <div class="compact-meta">
+                <span class="tag-pill">${escapeHtml(item.category)}</span>
+                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
+              </div>
+              <span class="compact-title">${escapeHtml(item.title)}</span>
+              <p class="compact-desc">${escapeHtml(item.summary)}</p>
+            </li>
+          `
+          )
+          .join('');
+      }
+
+      if (bulletinCard && newsData.bulletin) {
+        const b = newsData.bulletin;
+        const actionHtml = b.pdfUrl
+          ? `<a class="btn btn--primary" href="${escapeHtml(b.pdfUrl)}" target="_blank" rel="noopener noreferrer">주보 PDF 원본 보기 ↗</a>`
+          : `<span class="btn btn--outline" aria-disabled="true">PDF 자동 연동 준비 중 (Step 2)</span>`;
+
+        bulletinCard.innerHTML = `
+          <div>
+            <p class="eyebrow">${escapeHtml(newsData.weekLabel || '금주의 주보')}</p>
+            <h2 style="font-size: 1.4rem; margin-top: 0.35rem;">${escapeHtml(b.title)}</h2>
+            <p class="section-lead" style="margin-top: 0.35rem;">${escapeHtml(b.statusNote || '')}</p>
+          </div>
+          <div>${actionHtml}</div>
+        `;
+      }
+
+      if (fullNewsList) {
+        fullNewsList.innerHTML = announcements
+          .map(
+            (item) => `
+            <li class="archive-item">
+              <div class="compact-meta">
+                <span class="tag-pill">${escapeHtml(item.category)}</span>
+                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
+              </div>
+              <h3>${escapeHtml(item.title)}</h3>
+              <p class="compact-desc">${escapeHtml(item.summary)}</p>
+              ${item.detail ? `<p class="compact-desc">${escapeHtml(item.detail)}</p>` : ''}
+            </li>
+          `
+          )
+          .join('');
+      }
+
+      if (volunteersBody && newsData.nextWeekVolunteers) {
+        const v = newsData.nextWeekVolunteers;
+        if (volunteersMeta) {
+          volunteersMeta.textContent = `${v.serviceDate} · ${v.privacyNote}`;
+        }
+        volunteersBody.innerHTML = (v.roles || [])
+          .map(
+            (row) => `
+            <tr>
+              <th scope="row">${escapeHtml(row.role)}</th>
+              <td data-label="섬김이">${escapeHtml(row.people)}</td>
+            </tr>
+          `
+          )
+          .join('');
+      }
+    }
+
+    if (homeEventsList || eventsTableBody) {
+      const eventsData = await fetchJson('./data/events.json');
+      const schedule = eventsData.pastoralSchedule || [];
+
+      if (homeEventsList) {
+        homeEventsList.innerHTML = schedule
+          .slice(0, 3)
+          .map(
+            (evt) => `
+            <li class="compact-item">
+              <div class="compact-meta">
+                <span class="tag-pill">${escapeHtml(evt.dateLabel)}</span>
+                <span>${escapeHtml(evt.timeLabel)}</span>
+              </div>
+              <span class="compact-title">${escapeHtml(evt.title)}</span>
+              <p class="compact-desc">${escapeHtml(evt.location)} · ${escapeHtml(evt.note)}</p>
+            </li>
+          `
+          )
+          .join('');
+      }
+
+      if (eventsTableBody) {
+        eventsTableBody.innerHTML = schedule
+          .map(
+            (evt) => `
+            <tr>
+              <th scope="row">${escapeHtml(evt.dateLabel)}</th>
+              <td data-label="시간"><span class="time-accent">${escapeHtml(evt.timeLabel)}</span></td>
+              <td data-label="일정">${escapeHtml(evt.title)}</td>
+              <td data-label="장소 · 비고">${escapeHtml(evt.location)} (${escapeHtml(evt.note)})</td>
+            </tr>
+          `
+          )
+          .join('');
+      }
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/* ==========================================================================
+   Google Photos Shared Albums (index.html & gallery.html)
+   ========================================================================== */
+async function initAlbums() {
+  const homeAlbums = document.getElementById('home-albums-grid');
+  const galleryAlbums = document.getElementById('gallery-albums-grid');
+  const galleryNote = document.getElementById('gallery-note');
+
+  if (!homeAlbums && !galleryAlbums) return;
+
+  try {
+    const data = await fetchJson('./data/albums.json');
+    const albums = data.albums || [];
+
+    if (galleryNote && data.note) {
+      galleryNote.textContent = data.note;
+    }
+
+    const renderCards = (items, showDesc) =>
+      items
+        .map(
+          (album) => `
+          <a
+            class="album-card"
+            href="${escapeHtml(album.googlePhotosUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="album-thumb-wrap">
+              <img
+                src="${escapeHtml(album.thumbnail)}"
+                alt="${escapeHtml(album.alt)}"
+                width="800"
+                height="600"
+                loading="lazy"
+              />
+            </div>
+            <div class="album-body">
+              <div class="album-meta">
+                <span>${escapeHtml(album.category)}</span>
+                <time datetime="${escapeHtml(album.date.replaceAll('.', '-'))}">${escapeHtml(album.date)}</time>
+              </div>
+              <h3 class="album-title">${escapeHtml(album.title)}</h3>
+              ${showDesc && album.description ? `<p class="compact-desc">${escapeHtml(album.description)}</p>` : ''}
+              <span class="album-ext">구글 포토 앨범 보기 ↗</span>
+            </div>
+          </a>
+        `
+        )
+        .join('');
+
+    if (homeAlbums) {
+      homeAlbums.innerHTML = renderCards(albums.slice(0, 4), false);
+    }
+
+    if (galleryAlbums) {
+      galleryAlbums.innerHTML = renderCards(albums, true);
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/* ==========================================================================
+   Copy Address Helper (about.html)
+   ========================================================================== */
+function initCopyAddress() {
+  const button = document.querySelector('[data-copy-address]');
+  const status = document.getElementById('copy-address-status');
+  if (!button) return;
+
+  button.addEventListener('click', async () => {
+    const text = button.getAttribute('data-copy-address');
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (status) {
+        status.textContent = '교회 주소가 복사되었습니다.';
+        setTimeout(() => {
+          status.textContent = '';
+        }, 2800);
+      }
+    } catch {
+      if (status) status.textContent = text;
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initNavbar();
+  initSermons();
+  initDailyPrayer();
+  initNewsAndEvents();
+  initAlbums();
+  initCopyAddress();
+});
