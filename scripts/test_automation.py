@@ -26,29 +26,37 @@ SAMPLE_YOUTUBE_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"
       xmlns:media="http://search.yahoo.com/mrss/"
       xmlns="http://www.w3.org/2005/Atom">
-  <title>늘좋은교회</title>
+  <title>EverGood Church (늘좋은교회)</title>
   <entry>
-    <yt:videoId>vidSun01AAA</yt:videoId>
-    <title>[2026.12.27] 주일 1부 예배 - 평생 누려야 할 기도의 비밀! (행 1:12-14) | 늘좋은교회</title>
-    <published>2026-12-27T01:30:00+00:00</published>
+    <yt:videoId>skipLive001</yt:videoId>
+    <title>늘좋은교회 실시간방송</title>
+    <published>2026-12-25T05:00:00+00:00</published>
     <media:group>
-      <media:description>사도행전 1:12-14 말씀입니다. 문의 010-3545-2142</media:description>
+      <media:description>#늘좋은교회 http://goodch.tv</media:description>
     </media:group>
   </entry>
   <entry>
-    <yt:videoId>vidSun02BBB</yt:videoId>
-    <title>2026.12.27 주일 2부 예배 | 은혜의 보좌 앞에서 시작되는 새로운 여정! (히브리서 4장 14-16절)</title>
-    <published>2026-12-27T03:00:00+00:00</published>
+    <yt:videoId>iR02wYziqhA</yt:videoId>
+    <title>2026년 12월 25일 늘좋은교회 성탄감사예배</title>
+    <published>2026-12-25T03:00:00+00:00</published>
     <media:group>
-      <media:description>김완식 위임목사 주일 2부 설교입니다.</media:description>
+      <media:description>"만군의 여호와의 열심으로 오신 예수 그리스도!" (이사야 9:1~7) #늘좋은교회 #김완식목사 http://goodch.tv</media:description>
     </media:group>
   </entry>
   <entry>
-    <yt:videoId>vidOld03CCC</yt:videoId>
-    <title>[주일 2부] 하나님의 참된 안식을 누릴 오직의 믿음 (히 4:1-13)</title>
-    <published>2026-12-20T03:00:00+00:00</published>
+    <yt:videoId>WFGOnt0sRrs</yt:videoId>
+    <title>매일 참된 안식을 누리는 방법 [2026년 12월 20일 늘좋은교회 주일 2부 예배 - 하나님의 참된 안식을 누릴 오직의 믿음! (히브리서 4:1~13)]</title>
+    <published>2026-12-23T03:00:00+00:00</published>
     <media:group>
-      <media:description>지난 주일 설교 영상입니다.</media:description>
+      <media:description>하나님의 인도하심을 확신하며 오늘의 말씀과 기도, 전도를 실천하는 법을 확인해 보세요.</media:description>
+    </media:group>
+  </entry>
+  <entry>
+    <yt:videoId>Q4OT0ai3xq8</yt:videoId>
+    <title>20261225 늘좋은교회 새벽예배 | 히브리서 4:12~13</title>
+    <published>2026-12-24T21:00:00+00:00</published>
+    <media:group>
+      <media:description>#늘좋은교회 #새벽예배 말씀 : 히브리서 4:12~13 설교 : 윤종혁 목사 http://goodch.tv</media:description>
     </media:group>
   </entry>
 </feed>
@@ -89,19 +97,25 @@ END:VCALENDAR
 class AutomationTests(unittest.TestCase):
     def test_youtube_rss_parsing_and_merge(self) -> None:
         entries = sync_youtube.parse_rss_entries(SAMPLE_YOUTUBE_XML)
+        # '늘좋은교회 실시간방송'은 자동 제외되어 3건만 파싱됨
         self.assertEqual(len(entries), 3)
-        self.assertEqual(entries[0]["date"], "2026-12-27")
-        self.assertEqual(entries[0]["partNum"], 1)
-        self.assertIn("1장 12–14절", entries[0]["scripture"])
-        self.assertIn("010-3545-2142", entries[0]["summary"])
+
+        by_id = {e["videoId"]: e for e in entries}
+        self.assertEqual(by_id["iR02wYziqhA"]["title"], "만군의 여호와의 열심으로 오신 예수 그리스도!")
+        self.assertEqual(by_id["iR02wYziqhA"]["scripture"], "이사야 9장 1–7절")
+        self.assertEqual(by_id["WFGOnt0sRrs"]["date"], "2026-12-20")
+        self.assertEqual(by_id["WFGOnt0sRrs"]["partNum"], 2)
+        self.assertEqual(by_id["Q4OT0ai3xq8"]["preacher"], "윤종혁 부목사")
 
         existing = json.loads((ROOT_DIR / "data" / "sermons.json").read_text(encoding="utf-8"))
-        merged = sync_youtube.merge_sermons_data(existing, entries, "UC_TEST_CHANNEL_12345678")
+        merged = sync_youtube.merge_sermons_data(existing, entries, "UCNGH64ZQv0BFFgNmJsFX-qQ")
 
-        self.assertEqual(merged["youtubeChannelUrl"], "https://www.youtube.com/channel/UC_TEST_CHANNEL_12345678")
+        # 다가오는 주보 주일(2026-12-27)은 유지되고, 지난 주(2026-12-20) 아카이브에 실제 영상 링크가 연결됨
         self.assertEqual(merged["currentSunday"]["date"], "2026-12-27")
-        part1 = next(s for s in merged["currentSunday"]["services"] if s["part"] == "주일 1부 예배")
-        self.assertEqual(part1["youtubeUrl"], "https://www.youtube.com/watch?v=vidSun01AAA")
+        self.assertEqual(merged["youtubeChannelUrl"], "https://www.youtube.com/@EverGoodChurch")
+        dec20 = next(a for a in merged["archive"] if a["date"] == "2026-12-20" and "히브리서" in a["scripture"])
+        self.assertEqual(dec20["youtubeUrl"], "https://www.youtube.com/watch?v=WFGOnt0sRrs")
+
         serialized = json.dumps(merged, ensure_ascii=False).lower()
         self.assertNotIn('"views"', serialized)
         self.assertNotIn('"vote"', serialized)

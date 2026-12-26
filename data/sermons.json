@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-27",
-  "youtubeChannelUrl": "https://www.youtube.com/@evergoodch",
+  "youtubeChannelUrl": "https://www.youtube.com/@EverGoodChurch",
   "liveStreamLabel": "주일예배 온라인 생방송 (YouTube)",
   "currentSunday": {
     "date": "2026-12-27",
@@ -13,7 +13,7 @@
         "title": "평생 누려야 할 기도의 비밀!",
         "scripture": "사도행전 1장 12–14절",
         "preacher": "김완식 위임목사",
-        "youtubeUrl": "https://www.youtube.com/@evergoodch/streams",
+        "youtubeUrl": "https://www.youtube.com/@EverGoodChurch/streams",
         "previewVerses": [
           "12. 제자들이 감람원이라 하는 산으로부터 예루살렘에 돌아오니 이 산은 예루살렘에서 가까워 안식일에 가기 알맞은 길이라",
           "13. 들어가 그들이 유하는 다락방으로 올라가니 베드로, 요한, 야고보, 안드레와 빌립, 도마와 바돌로매, 마태와 및 알패오의 아들 야고보, 셀롯인 시몬, 야고보의 아들 유다가 다 거기 있어",
@@ -28,7 +28,7 @@
         "title": "은혜의 보좌 앞에서 시작되는 새로운 여정!",
         "scripture": "히브리서 4장 14–16절",
         "preacher": "김완식 위임목사",
-        "youtubeUrl": "https://www.youtube.com/@evergoodch/streams",
+        "youtubeUrl": "https://www.youtube.com/@EverGoodChurch/streams",
         "previewVerses": [
           "14. 그러므로 우리에게 큰 대제사장이 계시니 승천하신 이 곧 하나님의 아들 예수시라 우리가 믿는 도리를 굳게 잡을지어다",
           "15. 우리에게 있는 대제사장은 우리의 연약함을 동정하지 못하실 이가 아니요 모든 일에 우리와 똑같이 시험을 받으신 이로되 죄는 없으시니라",
@@ -43,7 +43,7 @@
         "title": "만국의 역사를 주관하시는 하나님!",
         "scripture": "이사야 13장 6–16절",
         "preacher": "김완식 위임목사",
-        "youtubeUrl": "https://www.youtube.com/@evergoodch/streams",
+        "youtubeUrl": "https://www.youtube.com/@EverGoodChurch/streams",
         "previewVerses": [
           "6. 너희는 애곡할지어다 여호와의 날이 가까웠으니 전능자에게서 멸망이 임할 것임이로다",
           "9. 보라 여호와의 날 곧 잔혹히 분냄과 맹렬히 노하는 날이 이르러 땅을 황폐하게 하며 그 중에서 죄인들을 멸하리니",
@@ -55,13 +55,63 @@
   },
   "archive": [
     {
+      "id": "yt-iR02wYziqhA",
+      "date": "2026-12-25",
+      "part": "성탄감사예배",
+      "title": "만군의 여호와의 열심으로 오신 예수 그리스도!",
+      "scripture": "이사야 9장 1–7절",
+      "preacher": "김완식 위임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=iR02wYziqhA",
+      "summary": "\"만군의 여호와의 열심으로 오신 예수 그리스도!\" (이사야 9:1~7)"
+    },
+    {
+      "id": "yt-Q4OT0ai3xq8",
+      "date": "2026-12-25",
+      "part": "새벽예배",
+      "title": "새벽예배 (히브리서 4장 12–13절)",
+      "scripture": "히브리서 4장 12–13절",
+      "preacher": "윤종혁 부목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Q4OT0ai3xq8",
+      "summary": "히브리서 4:12~13"
+    },
+    {
+      "id": "yt-5JuG_3ML2zc",
+      "date": "2026-12-24",
+      "part": "새벽예배",
+      "title": "새벽예배 (히브리서 4장 1–13절)",
+      "scripture": "히브리서 4장 1–13절",
+      "preacher": "윤종혁 부목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=5JuG_3ML2zc",
+      "summary": "히브리서 4장 1–13절 본문으로 나눈 새벽예배 말씀입니다."
+    },
+    {
+      "id": "yt-NaDsk8u5_jA",
+      "date": "2026-12-23",
+      "part": "수요예배",
+      "title": "극히 아름다운 일을 온 땅에 알리자!",
+      "scripture": "이사야 12장 1–6절",
+      "preacher": "김완식 위임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=NaDsk8u5_jA",
+      "summary": "극히 아름다운 일을 온 땅에 알리자! (이사야 12:1~6)"
+    },
+    {
+      "id": "yt-wBpi_XM0UmM",
+      "date": "2026-12-23",
+      "part": "새벽예배",
+      "title": "새벽예배 (이사야 12장 1–6절)",
+      "scripture": "이사야 12장 1–6절",
+      "preacher": "김완식 위임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=wBpi_XM0UmM",
+      "summary": "이사야 12장 1–6절 본문으로 나눈 새벽예배 말씀입니다."
+    },
+    {
       "id": "arc-2026-12-20-am",
       "date": "2026-12-20",
       "part": "지난 주 메시지 (주일 2부)",
       "title": "하나님의 참된 안식을 누릴 오직의 믿음",
       "scripture": "히브리서 4장 1–13절",
       "preacher": "김완식 위임목사",
-      "youtubeUrl": "https://www.youtube.com/@evergoodch/videos",
+      "youtubeUrl": "https://www.youtube.com/watch?v=WFGOnt0sRrs",
       "summary": "1. 안식을 가로막는 근원적 문제(불신앙)에서 벗어나 하나님의 완성된 사역과 살아 있는 말씀 앞으로 나아가라. 2. 참된 안식 안에서 말씀·기도·전도의 행복한 여정을 걸으라. (결론: 오늘의 말씀 누림 · 오늘의 기도 결단 · 오늘의 전도 실천)"
     },
     {
@@ -71,8 +121,9 @@
       "title": "남은 자만 돌아오리라!",
       "scripture": "이사야 10장 20–23절",
       "preacher": "김완식 위임목사",
-      "youtubeUrl": "https://www.youtube.com/@evergoodch/videos",
+      "youtubeUrl": "https://www.youtube.com/@EverGoodChurch/videos",
       "summary": "1. 세상이 아닌 오직 진리 되신 하나님의 절대 주권만 의지하라. 2. 전적인 은혜로 전능하신 하나님께 돌이켜 나의 스토리가 아닌 하나님의 스토리·미션·작품을 따라가라. 3. 시대의 언약 계승자(노아~바울)처럼 복음 가진 남은자·기도하는 순례자·전도하는 정복자(파수꾼)로 서라."
     }
-  ]
+  ],
+  "youtubeChannelId": "UCNGH64ZQv0BFFgNmJsFX-qQ"
 }

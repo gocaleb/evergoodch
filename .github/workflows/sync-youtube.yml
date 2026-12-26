@@ -33,7 +33,7 @@ jobs:
 
       - name: Sync YouTube RSS feed into data/sermons.json
         env:
-          YOUTUBE_CHANNEL_ID: ${{ github.event.inputs.channel_id || vars.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_CHANNEL_ID: ${{ github.event.inputs.channel_id || vars.YOUTUBE_CHANNEL_ID || 'UCNGH64ZQv0BFFgNmJsFX-qQ' }}
         run: python3 scripts/sync_youtube.py
 
       - name: Commit and push updated sermons.json

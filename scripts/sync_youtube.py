@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-YouTube RSS 자동 연동 스크립트 (Step 2)
-- YouTube 공식 Atom RSS 피드에서 최신 설교 영상을 수집합니다 (API 키 불필요).
-- 조회수(Views), 좋아요/투표(Vote), 재생수 등 불필요한 메타데이터는 수집하지 않습니다.
-- 기존 data/sermons.json의 수동 작성 본문(previewVerses)과 묵상(meditation)은 보존합니다.
+YouTube RSS 자동 연동 스크립트 (Step 2 — @EverGoodChurch 실데이터 최적화)
+- YouTube 공식 Atom RSS 피드에서 늘좋은교회(@EverGoodChurch) 최신 설교 영상을 수집합니다 (API 키 불필요).
+- 제목 없는 '늘좋은교회 실시간방송' 스트림과 비설교 영상은 자동 제외합니다.
+- 조회수(Views), 좋아요/투표(Vote) 등 불필요한 메타데이터는 수집하지 않습니다.
+- 이미 주보로 등록된 이번 주/다가오는 주일 말씀(previewVerses, meditation)은 보존합니다.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from zoneinfo import ZoneInfo
 KST = ZoneInfo("Asia/Seoul")
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_SERMONS_JSON = ROOT_DIR / "data" / "sermons.json"
+DEFAULT_CHANNEL_HANDLE_URL = "https://www.youtube.com/@EverGoodChurch"
 
 XML_NS = {
     "atom": "http://www.w3.org/2005/Atom",
@@ -45,29 +47,60 @@ BIBLE_BOOKS = (
 SCRIPTURE_RE = re.compile(
     rf"({BIBLE_BOOKS})\s*(\d{{1,3}})\s*(?:장|:)\s*(\d{{1,3}})?(?:\s*[-~–]\s*(\d{{1,3}}))?(?:\s*절)?"
 )
+KOREAN_DATE_RE = re.compile(r"(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일")
+COMPACT_DATE_RE = re.compile(r"(?<!\d)(20\d{2})[.-]?(\d{2})[.-]?(\d{2})(?!\d)")
+PREACHER_RE = re.compile(r"설교\s*[:：]\s*([가-힣]{2,4}\s*목사)")
+BOILERPLATE_RE = re.compile(r"(?:http://goodch\.tv|늘좋은교회는\s*한국기독교총연합회).*$", re.DOTALL)
+
 PART_INFO = {
     1: ("sun-1", "주일 1부 예배", "주일 오전 09:00"),
     2: ("sun-2", "주일 2부 예배", "주일 오전 11:00"),
     3: ("sun-3", "주일 3부 예배", "주일 오후 02:00"),
 }
 
+SERMON_KEYWORDS = ("주일", "수요예배", "금요기도회", "철야기도회", "새벽예배", "성탄감사예배", "송구영신", "감사예배", "설교")
+SKIP_TITLES_RE = re.compile(r"^(?:늘좋은교회\s*실시간\s*방송)$")
 
-def sanitize_text(text: str) -> str:
-    cleaned = re.sub(r"https?://\S+", "", text or "")
-    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+
+def sanitize_description(text: str) -> str:
+    cleaned = BOILERPLATE_RE.sub("", text or "")
+    cleaned = re.sub(r"https?://\S+", "", cleaned)
+    cleaned = re.sub(r"#\S+", "", cleaned)
+    cleaned = re.sub(r"설교\s*[:：]\s*[가-힣]{2,4}\s*목사", "", cleaned)
+    cleaned = re.sub(r"말씀\s*[:：]\s*", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" -·|")
     return cleaned
 
 
-def detect_service_part(title: str) -> int | None:
-    if re.search(r"1\s*부", title):
-        return 1
-    if re.search(r"2\s*부", title):
-        return 2
-    if re.search(r"3\s*부", title):
-        return 3
+def is_sermon_video(title: str) -> bool:
+    stripped = title.strip()
+    if not stripped or SKIP_TITLES_RE.match(stripped):
+        return False
+    if any(k in stripped for k in ("율동", "전야축제", "FAMILY FESTIVAL", "특송")):
+        return False
+    return any(k in stripped for k in SERMON_KEYWORDS) or bool(SCRIPTURE_RE.search(stripped))
+
+
+def detect_service_part(title: str) -> tuple[int | None, str]:
+    if re.search(r"주일\s*1\s*부|1\s*부\s*예배", title):
+        return 1, "주일 1부 예배"
+    if re.search(r"주일\s*2\s*부|2\s*부\s*예배", title):
+        return 2, "주일 2부 예배"
+    if re.search(r"주일\s*3\s*부|3\s*부\s*예배", title):
+        return 3, "주일 3부 예배"
+    if "성탄감사예배" in title:
+        return None, "성탄감사예배"
+    if "송구영신" in title:
+        return None, "송구영신 예배"
+    if "수요예배" in title:
+        return None, "수요예배"
+    if "금요" in title or "철야" in title:
+        return None, "금요기도회"
+    if "새벽예배" in title or "새벽기도" in title:
+        return None, "새벽예배"
     if "주일" in title:
-        return 2
-    return None
+        return 2, "주일 2부 예배"
+    return None, "예배 말씀"
 
 
 def extract_scripture(title: str, description: str) -> str:
@@ -83,26 +116,75 @@ def extract_scripture(title: str, description: str) -> str:
     return "본문 확인"
 
 
-def clean_sermon_title(raw_title: str) -> str:
+def extract_preacher(description: str) -> str:
+    match = PREACHER_RE.search(description or "")
+    if match:
+        name = match.group(1).strip()
+        if "김완식" in name:
+            return "김완식 위임목사"
+        if "윤종혁" in name:
+            return "윤종혁 부목사"
+        return name
+    if "윤종혁" in (description or ""):
+        return "윤종혁 부목사"
+    return "김완식 위임목사"
+
+
+def extract_sermon_date(title: str, published_iso: str) -> str:
+    m_ko = KOREAN_DATE_RE.search(title)
+    if m_ko:
+        y, mo, d = (int(x) for x in m_ko.groups())
+        return f"{y:04d}-{mo:02d}-{d:02d}"
+    m_num = COMPACT_DATE_RE.search(title)
+    if m_num:
+        y, mo, d = (int(x) for x in m_num.groups())
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return f"{y:04d}-{mo:02d}-{d:02d}"
+    try:
+        dt = datetime.fromisoformat(published_iso.replace("Z", "+00:00"))
+        return dt.astimezone(KST).strftime("%Y-%m-%d")
+    except ValueError:
+        return datetime.now(KST).strftime("%Y-%m-%d")
+
+
+def extract_clean_title(raw_title: str, description: str, part_label: str, scripture: str) -> str:
+    # 패턴 1: 대괄호 안에 "예배 - 설교제목 (본문)" 형태가 있는 경우
+    bracket_match = re.search(r"\[[^\]]*예배\s*[-–:]\s*([^\]]+)\]", raw_title)
+    if bracket_match:
+        inner = SCRIPTURE_RE.sub("", bracket_match.group(1))
+        inner = re.sub(r"\(\s*\)", "", inner).strip(" -·|")
+        if len(inner) >= 3:
+            return inner
+
+    # 패턴 2: 설명란에 큰따옴표 설교 제목이 있는 경우 (예: "만군의 여호와의 열심으로 오신 예수 그리스도!")
+    quote_match = re.search(r'"([^"]{4,60})"', description or "")
+    if quote_match:
+        return quote_match.group(1).strip()
+
+    # 패턴 3: 설명란에 "말씀 : 설교제목 (성경본문)" 형태가 있는 경우
+    word_match = re.search(r"말씀\s*[:：]\s*([^\n#]+)", description or "")
+    if word_match:
+        candidate = word_match.group(1)
+        candidate = re.sub(r"설교\s*[:：].*$", "", candidate)
+        candidate = SCRIPTURE_RE.sub("", candidate)
+        candidate = re.sub(r"\(\s*\)", "", candidate).strip(" -·|")
+        if len(candidate) >= 4:
+            return candidate
+
+    # 기본 정리
     title = raw_title.strip()
     title = re.sub(r"\[[^\]]*(?:주일|예배|늘좋은|\d{4}[.-]\d{1,2}[.-]\d{1,2})[^\]]*\]", "", title)
     title = re.sub(r"\([^)]*(?:1부|2부|3부|주일예배)[^)]*\)", "", title)
-    title = re.sub(r"^(?:20\d{2}[./-]\d{1,2}[./-]\d{1,2}\s*[-|:]?\s*)", "", title)
-    title = re.sub(r"^(?:주일\s*[123]부\s*(?:예배)?\s*[-|:]?\s*)", "", title)
-    title = re.sub(r"\s*[|]\s*(?:늘좋은교회|주일예배).*$", "", title)
+    title = KOREAN_DATE_RE.sub("", title)
+    title = COMPACT_DATE_RE.sub("", title)
+    title = re.sub(r"늘좋은교회\s*(?:주일\s*[123]부\s*예배|수요예배|금요기도회|새벽예배|성탄감사예배)?", "", title)
     title = SCRIPTURE_RE.sub("", title)
     title = re.sub(r"\(\s*\)|\[\s*\]", "", title)
     title = re.sub(r"^[\s\-:|/·]+|[\s\-:|/·]+$", "", title)
     title = re.sub(r"\s+", " ", title).strip()
-    return title or raw_title.strip()
-
-
-def to_kst_date(iso_str: str) -> str:
-    try:
-        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
-        return dt.astimezone(KST).strftime("%Y-%m-%d")
-    except ValueError:
-        return datetime.now(KST).strftime("%Y-%m-%d")
+    if len(title) >= 3:
+        return title
+    return f"{part_label} ({scripture})" if scripture != "본문 확인" else raw_title.strip()
 
 
 def format_korean_sunday(date_str: str) -> str:
@@ -136,22 +218,28 @@ def parse_rss_entries(xml_text: str) -> list[dict]:
         if media_group is not None:
             description = media_group.findtext("media:description", default="", namespaces=XML_NS) or ""
 
-        if not video_id or not raw_title:
+        if not video_id or not is_sermon_video(raw_title):
             continue
 
-        date_kst = to_kst_date(published)
-        part_num = detect_service_part(raw_title)
+        date_kst = extract_sermon_date(raw_title, published)
+        part_num, part_label = detect_service_part(raw_title)
         scripture = extract_scripture(raw_title, description)
-        clean_title = clean_sermon_title(raw_title)
-        clean_desc = sanitize_text(description)
-        summary = clean_desc[:140] + ("..." if len(clean_desc) > 140 else "") if clean_desc else f"{scripture} 본문으로 나눈 말씀입니다."
+        preacher = extract_preacher(description)
+        clean_title = extract_clean_title(raw_title, description, part_label, scripture)
+        clean_desc = sanitize_description(description)
+        summary = (
+            clean_desc[:150] + ("..." if len(clean_desc) > 150 else "")
+            if len(clean_desc) >= 12
+            else f"{scripture} 본문으로 나눈 {part_label} 말씀입니다."
+        )
 
         entries.append(
             {
                 "videoId": video_id,
                 "date": date_kst,
                 "partNum": part_num,
-                "partLabel": PART_INFO[part_num][1] if part_num in PART_INFO else "예배 말씀",
+                "partLabel": part_label,
+                "preacher": preacher,
                 "title": clean_title,
                 "scripture": scripture,
                 "youtubeUrl": f"https://www.youtube.com/watch?v={video_id}",
@@ -159,96 +247,116 @@ def parse_rss_entries(xml_text: str) -> list[dict]:
             }
         )
 
-    entries.sort(key=lambda item: item["date"], reverse=True)
+    entries.sort(key=lambda item: (item["date"], item["partNum"] or 0), reverse=True)
     return entries
 
 
 def merge_sermons_data(existing: dict, entries: list[dict], channel_id: str | None) -> dict:
     updated = json.loads(json.dumps(existing, ensure_ascii=False))
-    today_kst = datetime.now(KST).strftime("%Y-%m-%d")
-    updated["updatedAt"] = today_kst
-
+    updated["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d")
     if channel_id:
-        updated["youtubeChannelUrl"] = f"https://www.youtube.com/channel/{channel_id}"
+        updated["youtubeChannelId"] = channel_id
+    if not updated.get("youtubeChannelUrl") or "@evergoodch" in updated.get("youtubeChannelUrl", ""):
+        updated["youtubeChannelUrl"] = DEFAULT_CHANNEL_HANDLE_URL
 
     if not entries:
         return updated
 
+    existing_sunday_date = updated.get("currentSunday", {}).get("date", "")
     sunday_entries = [e for e in entries if e["partNum"] in (1, 2, 3)]
-    latest_date = sunday_entries[0]["date"] if sunday_entries else entries[0]["date"]
+    latest_sunday_date = sunday_entries[0]["date"] if sunday_entries else ""
 
-    # Map existing Sunday services by part label to preserve manual previewVerses & meditation
-    existing_services_by_part: dict[str, dict] = {}
-    for svc in updated.get("currentSunday", {}).get("services", []):
-        existing_services_by_part[svc.get("part", "")] = svc
+    # 현재 주보로 등록된 이번 주/다가오는 주일 말씀보다 같거나 최신인 주일 영상일 때만 currentSunday 갱신
+    if sunday_entries and latest_sunday_date >= existing_sunday_date:
+        existing_by_part_num: dict[int, dict] = {}
+        for svc in updated.get("currentSunday", {}).get("services", []):
+            p_num, _ = detect_service_part(svc.get("part", ""))
+            if p_num:
+                existing_by_part_num[p_num] = svc
 
-    latest_by_part: dict[int, dict] = {}
-    for e in sunday_entries:
-        if e["date"] == latest_date and e["partNum"] not in latest_by_part:
-            latest_by_part[e["partNum"]] = e
+        latest_by_part: dict[int, dict] = {}
+        for e in sunday_entries:
+            if e["date"] == latest_sunday_date and e["partNum"] not in latest_by_part:
+                latest_by_part[e["partNum"]] = e
 
-    new_services: list[dict] = []
-    for part_num in (1, 2, 3):
-        svc_id, part_label, time_label = PART_INFO[part_num]
-        prev = existing_services_by_part.get(part_label, {})
-        matched = latest_by_part.get(part_num)
+        new_services: list[dict] = []
+        for part_num in (1, 2, 3):
+            svc_id, part_label, time_label = PART_INFO[part_num]
+            prev = existing_by_part_num.get(part_num, {})
+            matched = latest_by_part.get(part_num)
 
-        if matched:
-            same_title_or_date = (
-                updated.get("currentSunday", {}).get("date") == latest_date
-                or prev.get("title") == matched["title"]
-            )
-            new_services.append(
-                {
-                    "id": svc_id,
-                    "part": part_label,
-                    "time": time_label,
-                    "title": matched["title"],
-                    "scripture": matched["scripture"] if matched["scripture"] != "본문 확인" else prev.get("scripture", "본문 확인"),
-                    "preacher": prev.get("preacher", "담임목사"),
-                    "youtubeUrl": matched["youtubeUrl"],
-                    "previewVerses": prev.get("previewVerses", []) if same_title_or_date else [
-                        f"{matched['scripture']} 말씀을 본문으로 예배를 준비해 보세요."
-                    ],
-                    "meditation": prev.get("meditation", "") if same_title_or_date else matched["summary"],
-                }
-            )
-        elif prev:
-            new_services.append(prev)
+            if matched:
+                keep_prev_notes = existing_sunday_date == latest_sunday_date
+                new_services.append(
+                    {
+                        "id": svc_id,
+                        "part": prev.get("part", part_label) if keep_prev_notes else part_label,
+                        "time": time_label,
+                        "title": prev.get("title", matched["title"]) if keep_prev_notes else matched["title"],
+                        "scripture": prev.get("scripture", matched["scripture"])
+                        if keep_prev_notes
+                        else matched["scripture"],
+                        "preacher": matched["preacher"],
+                        "youtubeUrl": matched["youtubeUrl"],
+                        "previewVerses": prev.get("previewVerses", [])
+                        if keep_prev_notes
+                        else [f"{matched['scripture']} 말씀을 본문으로 예배를 함께 묵상해 보세요."],
+                        "meditation": prev.get("meditation", "") if keep_prev_notes else matched["summary"],
+                    }
+                )
+            elif prev:
+                new_services.append(prev)
 
-    if new_services:
-        updated["currentSunday"] = {
-            "date": latest_date,
-            "sundayLabel": format_korean_sunday(latest_date),
-            "services": new_services,
-        }
+        if new_services:
+            updated["currentSunday"] = {
+                "date": latest_sunday_date,
+                "sundayLabel": updated.get("currentSunday", {}).get("sundayLabel")
+                if existing_sunday_date == latest_sunday_date
+                else format_korean_sunday(latest_sunday_date),
+                "services": new_services,
+            }
 
-    # Build clean archive (latest 12 videos, excluding current Sunday's featured links, no views/votes)
-    featured_urls = {s.get("youtubeUrl") for s in new_services}
-    archive_map: dict[str, dict] = {}
+    # 아카이브 병합: 기존 수동 요약(예: 주보 4면 지난 주 메시지)에 같은 날짜·본문 영상 링크가 있으면 우선 결합
+    featured_urls = {
+        s.get("youtubeUrl")
+        for s in updated.get("currentSunday", {}).get("services", [])
+        if s.get("youtubeUrl") and "watch?v=" in s.get("youtubeUrl", "")
+    }
 
+    archive_list: list[dict] = list(existing.get("archive", []))
+    used_video_urls: set[str] = set(featured_urls)
+
+    for item in archive_list:
+        for e in entries:
+            if e["youtubeUrl"] in used_video_urls:
+                continue
+            same_date = item.get("date") == e["date"]
+            same_scripture = item.get("scripture") and item.get("scripture") == e["scripture"]
+            if same_date and (same_scripture or (e["partNum"] and f"{e['partNum']}부" in item.get("part", ""))):
+                item["youtubeUrl"] = e["youtubeUrl"]
+                used_video_urls.add(e["youtubeUrl"])
+                break
+
+    existing_urls = {a.get("youtubeUrl") for a in archive_list}
     for e in entries:
-        if e["youtubeUrl"] in featured_urls:
+        if e["youtubeUrl"] in used_video_urls or e["youtubeUrl"] in existing_urls:
             continue
-        key = e["youtubeUrl"]
-        archive_map[key] = {
-            "id": f"yt-{e['videoId']}",
-            "date": e["date"],
-            "part": e["partLabel"],
-            "title": e["title"],
-            "scripture": e["scripture"],
-            "preacher": "담임목사",
-            "youtubeUrl": e["youtubeUrl"],
-            "summary": e["summary"],
-        }
+        archive_list.append(
+            {
+                "id": f"yt-{e['videoId']}",
+                "date": e["date"],
+                "part": e["partLabel"],
+                "title": e["title"],
+                "scripture": e["scripture"],
+                "preacher": e["preacher"],
+                "youtubeUrl": e["youtubeUrl"],
+                "summary": e["summary"],
+            }
+        )
+        existing_urls.add(e["youtubeUrl"])
 
-    for old in existing.get("archive", []):
-        key = old.get("youtubeUrl") or old.get("id")
-        if key and key not in archive_map and key not in featured_urls:
-            archive_map[key] = old
-
-    archive_sorted = sorted(archive_map.values(), key=lambda x: x.get("date", ""), reverse=True)[:12]
-    updated["archive"] = archive_sorted
+    archive_list.sort(key=lambda x: x.get("date", ""), reverse=True)
+    updated["archive"] = archive_list[:10]
     return updated
 
 
@@ -270,7 +378,7 @@ def main() -> int:
     merged = merge_sermons_data(existing, entries, args.channel_id or None)
 
     args.output.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"YouTube RSS 동기화 완료: {len(entries)}개 영상 처리 -> {args.output}")
+    print(f"YouTube RSS 동기화 완료: 설교 {len(entries)}개 반영 -> {args.output}")
     return 0
 
 
