@@ -1,0 +1,49 @@
+name: Sync YouTube Sermons (RSS)
+
+on:
+  schedule:
+    # 주일 오후 1시, 4시, 7시 (KST = UTC+9) 및 매일 오전 10시 KST
+    - cron: '0 4,7,10 * * 0'
+    - cron: '0 1 * * 1-6'
+  workflow_dispatch:
+    inputs:
+      channel_id:
+        description: 'YouTube 채널 ID (미입력 시 저장소 변수 YOUTUBE_CHANNEL_ID 사용)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-youtube
+  cancel-in-progress: false
+
+jobs:
+  sync-youtube:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync YouTube RSS feed into data/sermons.json
+        env:
+          YOUTUBE_CHANNEL_ID: ${{ github.event.inputs.channel_id || vars.YOUTUBE_CHANNEL_ID }}
+        run: python3 scripts/sync_youtube.py
+
+      - name: Commit and push updated sermons.json
+        run: |
+          if git diff --quiet data/sermons.json; then
+            echo "변경 사항이 없습니다."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sermons.json
+          git commit -m "chore(sermons): sync latest YouTube sermons via RSS"
+          git push

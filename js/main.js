@@ -250,6 +250,11 @@ async function initSermons() {
   try {
     const data = await fetchJson('./data/sermons.json');
 
+    const heroYoutubeBtn = document.getElementById('hero-youtube-btn');
+    if (heroYoutubeBtn && data.youtubeChannelUrl) {
+      heroYoutubeBtn.setAttribute('href', data.youtubeChannelUrl);
+    }
+
     if (sundayDateLabel && data.currentSunday?.sundayLabel) {
       sundayDateLabel.textContent = data.currentSunday.sundayLabel;
     }
@@ -413,7 +418,7 @@ async function initNewsAndEvents() {
         const b = newsData.bulletin;
         const actionHtml = b.pdfUrl
           ? `<a class="btn btn--primary" href="${escapeHtml(b.pdfUrl)}" target="_blank" rel="noopener noreferrer">주보 PDF 원본 보기 ↗</a>`
-          : `<span class="btn btn--outline" aria-disabled="true">PDF 자동 연동 준비 중 (Step 2)</span>`;
+          : `<span class="btn btn--outline" aria-disabled="true">주보 PDF 업로드 대기 중</span>`;
 
         bulletinCard.innerHTML = `
           <div>
@@ -492,6 +497,13 @@ async function initNewsAndEvents() {
               <td data-label="시간"><span class="time-accent">${escapeHtml(evt.timeLabel)}</span></td>
               <td data-label="일정">${escapeHtml(evt.title)}</td>
               <td data-label="장소 · 비고">${escapeHtml(evt.location)} (${escapeHtml(evt.note)})</td>
+              <td data-label="캘린더">
+                ${
+                  evt.googleCalendarUrl
+                    ? `<a class="youtube-link" href="${escapeHtml(evt.googleCalendarUrl)}" target="_blank" rel="noopener noreferrer">구글 캘린더 ↗</a>`
+                    : `<a class="youtube-link" href="${escapeHtml(eventsData.icsUrl || 'data/evergoodch.ics')}" download="evergoodch-schedule.ics">.ics 저장 ↓</a>`
+                }
+              </td>
             </tr>
           `
           )

@@ -108,6 +108,14 @@
               <p class="eyebrow">Pastoral Schedule</p>
               <h2 id="schedule-heading" class="section-title">목회자 동향 및 주요 일정표</h2>
             </div>
+            <a
+              id="download-ics-btn"
+              class="btn btn--outline btn--sm"
+              href="data/evergoodch.ics"
+              download="evergoodch-schedule.ics"
+            >
+              전체 일정 캘린더 저장 (.ics) ↓
+            </a>
           </div>
 
           <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="events-caption">
@@ -119,11 +127,12 @@
                   <th scope="col">시간</th>
                   <th scope="col">일정</th>
                   <th scope="col">장소 · 비고</th>
+                  <th scope="col">캘린더</th>
                 </tr>
               </thead>
               <tbody id="events-table-body">
                 <tr>
-                  <td colspan="4">일정을 불러오는 중입니다...</td>
+                  <td colspan="5">일정을 불러오는 중입니다...</td>
                 </tr>
               </tbody>
             </table>

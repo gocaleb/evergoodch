@@ -5,7 +5,7 @@
     "title": "2026년 12월 27일 주보 (PDF)",
     "date": "2026-12-27",
     "pdfUrl": "",
-    "statusNote": "Step 2 자동화 연동 후 매주 토요일 주보 PDF 원본 링크가 자동 연결됩니다."
+    "statusNote": "bulletins/ 폴더에 주보 PDF(YYYY-MM-DD.pdf)를 업로드하면 원본 보기 링크와 주간 소식이 자동 반영됩니다."
   },
   "announcements": [
     {
