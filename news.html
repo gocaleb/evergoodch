@@ -81,10 +81,6 @@
           <div id="bulletin-card" class="bulletin-banner" aria-live="polite">
             <p class="section-lead">주보 정보를 불러오는 중입니다...</p>
           </div>
-          <details id="past-bulletins" class="past-bulletins" hidden>
-            <summary>지난 주보</summary>
-            <ul id="past-bulletins-list"></ul>
-          </details>
           <div id="offering" data-offering-root aria-live="polite"></div>
         </div>
       </section>
@@ -173,6 +169,16 @@
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- 지난 주보 (PDF 다운로드만 제공, 없으면 숨김) -->
+      <section id="past-bulletins" class="section" hidden>
+        <div class="container">
+          <details class="past-bulletins">
+            <summary>지난 주보</summary>
+            <ul id="past-bulletins-list"></ul>
+          </details>
         </div>
       </section>
     </main>
