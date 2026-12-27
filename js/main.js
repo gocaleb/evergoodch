@@ -290,6 +290,15 @@ function renderSermonCards(container, services, { youtubeUrl = '', linkText }) {
     .join('');
 }
 
+// 주소창의 '.html'을 감춥니다. 주소를 직접 복사하거나 브라우저 메뉴로 공유해도 깔끔하게 나갑니다.
+// GitHub Pages와 Cloudflare Pages는 '.html' 없이도 열리지만, 내 컴퓨터에서 볼 때는 안 열려서 제외합니다.
+function initCleanAddress() {
+  const { protocol, hostname, pathname, search, hash } = window.location;
+  if (protocol !== 'https:' || hostname === 'localhost') return;
+  const cleanPath = pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+  if (cleanPath !== pathname) window.history.replaceState(window.history.state, '', cleanPath + search + hash);
+}
+
 // '공유' 버튼: 휴대폰의 공유 창(카카오톡 등)을 열고, 지원하지 않는 기기에서는 내용을 복사합니다.
 function initShareButton(heading, services, page) {
   const button = document.querySelector('[data-share-sermons]');
@@ -299,21 +308,22 @@ function initShareButton(heading, services, page) {
     .filter((service) => service.title)
     .map((service) => `${t(service.part)}: ${t(service.title)} (${t(service.scripture)})`);
   const url = new URL(isEnglish ? `${page}?lang=en` : page, window.location.href).href;
-  const text = [`[${t('늘좋은교회')}] ${t(heading)}`, ...lines].join('\n');
+  // 주소를 따로 넘기면 글을 빼고 주소만 보내는 앱이 있어, 글 끝에 주소를 붙여 하나로 보냅니다.
+  const message = [`[${t('늘좋은교회')}] ${t(heading)}`, ...lines, url].join('\n');
   const label = button.textContent;
 
   button.hidden = false;
   button.addEventListener('click', async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ text, url });
+        await navigator.share({ text: message });
         return;
       } catch (error) {
         if (error.name === 'AbortError') return;
       }
     }
     try {
-      await navigator.clipboard.writeText(`${text}\n${url}`);
+      await navigator.clipboard.writeText(message);
       button.textContent = '복사했습니다';
     } catch {
       button.textContent = '복사하지 못했습니다';
@@ -338,7 +348,7 @@ function renderPreviewPage(container, preview, today) {
 
   if (isReady) {
     renderSermonCards(container, preview.services, { linkText: '본문 미리 읽기' });
-    initShareButton(`${label} 주일 말씀 미리 보기`, preview.services, 'preview.html');
+    initShareButton(`${label} 주일 말씀 미리 보기`, preview.services, 'preview');
   } else {
     container.innerHTML = `<p class="section-lead">${label} 주일 말씀은 금요일쯤 주보가 나오면 이곳에 올라옵니다.</p>`;
   }
@@ -386,7 +396,7 @@ async function initSermons() {
         youtubeUrl: data.youtubeChannelUrl,
         linkText: '말씀 보기',
       });
-      initShareButton(`${formatMonthDay(current.date)} 주일 말씀`, current.services, 'sermons.html');
+      initShareButton(`${formatMonthDay(current.date)} 주일 말씀`, current.services, 'sermons');
     }
 
     if (pageArchiveContainer) {
@@ -891,6 +901,7 @@ function initCopyAddress() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  initCleanAddress();
   await initLanguage();
   initNavbar();
   initSermons();
