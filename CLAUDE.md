@@ -209,12 +209,15 @@
      - [x] `index.html`의 ‘매일 20초 기도’ 카드 글자 크기·대비·여백이 모바일과 데스크톱 모두에서 어르신 성도님들이 잠깐 읽고 기억하기에 편안한지 점검
      - [x] `data/prayers.json`의 요일별 `prayerShort` 7개 문장이 주보 5면의 2027 언약기도 및 4개 선교지(네팔·에티오피아·요르단·페루) 핵심을 정확히 담고 있는지 문구 검수
      - [x] `자세한 기도제목 보기` `<details>` 펼침/접기 및 요일 버튼(`일~토`) 전환 시 레이아웃 깨짐이나 접근성 이슈가 없는지 확인
-     - [ ] GitHub Pages 테스트 주소(`https://gocaleb.github.io/evergoodch/`) 반영 확인
+     - [x] GitHub Pages 테스트 주소(`https://gocaleb.github.io/evergoodch/`) 반영 확인
    - **Claude 점검 결과 (2026-12-27):** 7개 요일의 `prayerShort`와 `details`가 주보 5면과 맞습니다. 360px과 1280px에서 7개 요일 전환과 펼침에 화면 넘침이나 오류가 없습니다. 요일 버튼이 45px이라 48px 기준에 맞게 키웠습니다.
 3. **이름 변경 (Claude 작업):** 사용자 요청으로 ‘매일 20초 기도’를 ‘매일 기도 속으로’로 바꿨습니다. 화면 구성은 그대로입니다.
 4. **영어 보기와 자동 번역 추가 (Claude 작업, PR 5):** 구조와 고치는 방법은 5장 "영어 보기", 운영 방법은 [`AUTOMATION.md`](AUTOMATION.md)를 보세요.
+5. **실배포 통합 점검 완료 (Antigravity 작업, 2026-12-27):**
+   - `python3 scripts/test_automation.py`(9건), `node --test scripts/test_translate.mjs`(5건), `node scripts/translate_en.mjs --check`(미번역 0건), JS 4개 문법, JSON 8개 유효성, GitHub Actions(`Translate Website to English`, `pages-build-deployment`) 모두 통과 확인.
+   - 실제 `https://gocaleb.github.io/evergoodch/` 한국어·영어(`?lang=en`) 7개 페이지 전체를 데스크톱(`1280×800`)과 모바일(`390×844`)에서 점검: 실제 교회 사진 3장 정상 로드·구도 이상 없음, `매일 기도 속으로` 정상(`20초` 문구 없음), 공유 버튼·성경 링크(영어 Bible Gateway NIV)·임시 앨범 숨김·언어 전환·모바일 가로 넘침 0건·JS 오류 0건 확인.
 
-### 다음 작업자에게 (2026-12-27 15:20 기준)
+### 다음 작업자에게 (2026-12-27 기준)
 - 작업을 시작하기 전에 최신 `main`을 받으세요. 주보, 유튜브, 캘린더, 영어 번역 자동화가 `main`에 직접 커밋합니다.
 - 한글 화면 글을 고치면 영어 사전의 열쇠(한글 원문)도 달라집니다. `main`에 올리면 자동 번역되지만, 정한 영어를 유지하려면 `data/en.json` `fixed`의 한글도 함께 고치세요.
-- 사용자 답을 기다리는 일은 4장에 모여 있습니다.
+- 코드·테스트·테스트 주소 점검은 모두 완료된 상태이며, 다음 단계는 **4장의 사용자 확인 항목**(실제 최근 사진/단체사진 사용 여부, 1월 23·26일 일정 시간, 영어 표기 교인 검수, 구글 포토 실제 링크, Cloudflare 본 배포 시점) 확정 후 진행합니다.
