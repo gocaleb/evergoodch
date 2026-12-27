@@ -440,15 +440,15 @@ function renderOfferingCards(containers, offering) {
   });
 }
 
-/** 광고 한 건: 제목과 한 줄 요약만 보이다가 누르면 전체 내용이 펼쳐집니다. */
+/**
+ * 광고 한 건: 제목과 한 줄 요약만 보이다가 누르면 전체 내용이 펼쳐집니다.
+ * 날짜는 모든 광고가 같은 주보 날짜라 표시하지 않습니다.
+ */
 function renderNotice(item, itemClass) {
   const title = item.title || '';
   const paragraphs = [item.summary, item.detail].filter(Boolean);
   const head = `
-    <span class="compact-meta">
-      <span class="tag-pill">${escapeHtml(item.category)}</span>
-      <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
-    </span>
+    <span class="compact-meta"><span class="tag-pill">${escapeHtml(item.category)}</span></span>
     <span class="notice-title">${escapeHtml(title)}</span>
   `;
 
@@ -517,14 +517,13 @@ async function initNewsAndEvents() {
       if (bulletinCard && newsData.bulletin) {
         const b = newsData.bulletin;
         const actionHtml = b.pdfUrl
-          ? `<a class="btn btn--primary" href="${escapeHtml(b.pdfUrl)}" target="_blank" rel="noopener noreferrer">주보 PDF 원본 보기 ↗</a>`
-          : `<span class="btn btn--outline" aria-disabled="true">주보 PDF 업로드 대기 중</span>`;
+          ? `<a class="btn btn--primary" href="${escapeHtml(b.pdfUrl)}" target="_blank" rel="noopener noreferrer">주보 보기 ↗</a>`
+          : `<span class="btn btn--outline" aria-disabled="true">주보 준비 중</span>`;
 
         bulletinCard.innerHTML = `
           <div>
-            <p class="eyebrow">${escapeHtml(newsData.weekLabel || '금주의 주보')}</p>
-            <h2 style="font-size: 1.4rem; margin-top: 0.35rem;">${escapeHtml(b.title)}</h2>
-            <p class="section-lead" style="margin-top: 0.35rem;">${escapeHtml(b.statusNote || '')}</p>
+            <h2 style="font-size: 1.4rem;">${escapeHtml(newsData.weekLabel || '금주의 주보')}</h2>
+            ${b.statusNote ? `<p class="section-lead" style="margin-top: 0.35rem;">${escapeHtml(b.statusNote)}</p>` : ''}
           </div>
           <div>${actionHtml}</div>
         `;

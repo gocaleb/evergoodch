@@ -370,8 +370,8 @@ def update_news_json(
                 "id": "news-1",
                 "category": "안내",
                 "date": bulletin_date,
-                "title": "이번 주 교회소식은 주보 PDF에서 확인해 주세요",
-                "summary": "교회소식 페이지의 ‘주보 PDF 원본 보기’ 버튼을 눌러 주세요.",
+                "title": "이번 주 교회소식은 주보에서 확인해 주세요",
+                "summary": "교회소식 페이지의 ‘주보 보기’ 버튼을 눌러 주세요.",
                 "detail": "",
             }
         ]
@@ -387,18 +387,14 @@ def update_news_json(
         )
         offering_accounts = prev_accounts
 
-    status_note = "아래 버튼을 눌러 주보 PDF 원본(8면 전체)을 열람하실 수 있습니다."
-    if unread_items:
-        status_note += " 아래 소식에 빠진 항목이 있을 수 있으니 원본을 함께 확인해 주세요."
-
     updated["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d")
     updated["weekLabel"] = f"{korean_date} 주보" + (f" ({issue_no})" if issue_no else "")
     updated["bulletin"] = {
-        "title": f"{korean_date} 주보 (PDF)",
         "date": bulletin_date,
         "pdfUrl": pdf_relative_url,
-        "statusNote": status_note,
     }
+    if unread_items:
+        updated["bulletin"]["statusNote"] = "아래 소식에 빠진 항목이 있을 수 있으니 주보도 함께 확인해 주세요."
     if problems:
         # 이 표시가 있으면 같은 날짜 주보를 다시 올렸을 때 건너뛰지 않고 다시 읽습니다.
         updated["bulletin"]["needsReview"] = True
@@ -432,7 +428,7 @@ def build_volunteer_section(volunteers: list[dict], bulletin_date: str) -> dict:
         "serviceDate": f"다음 주 ({format_korean_date(next_sunday.strftime('%Y-%m-%d'))}) 및 {month} 봉사자",
         "privacyNote": f"주보에 게시된 다음 주 및 {month} 예배 봉사자 안내입니다.",
         "roles": [{"role": label(v["role"]), "people": v["people"]} for v in volunteers]
-        or [{"role": "안내", "people": "주보 PDF 원본에서 확인해 주세요."}],
+        or [{"role": "안내", "people": "주보에서 확인해 주세요."}],
     }
 
 

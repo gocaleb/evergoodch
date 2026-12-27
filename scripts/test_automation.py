@@ -228,7 +228,7 @@ class AutomationTests(unittest.TestCase):
             self.assertEqual(res.returncode, parse_bulletin.EXIT_NEEDS_REVIEW)
             news = json.loads(news_path.read_text(encoding="utf-8"))
             self.assertEqual(len(news["announcements"]), 1)
-            self.assertIn("주보 PDF", news["announcements"][0]["title"])
+            self.assertIn("주보에서 확인", news["announcements"][0]["title"])
             self.assertNotIn("유형철", json.dumps(news["nextWeekVolunteers"], ensure_ascii=False))
             self.assertEqual(news["offering"], json.loads(original)["offering"])
             self.assertTrue(news["bulletin"]["needsReview"])
