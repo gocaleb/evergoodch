@@ -479,10 +479,14 @@ function renderNotice(item, itemClass) {
   `;
 }
 
-/** 명단은 한 줄에 들어가면 한 줄로, 넘치면 쉼표 뒤에서만 줄이 바뀌도록 묶습니다. */
+/**
+ * 명단은 한 줄에 들어가면 한 줄로, 넘치면 쉼표 뒤에서만 줄이 바뀌도록 묶습니다.
+ * 몇 부를 누가 맡았는지 찾기 쉽도록 주보의 "이름(1부)"를 "1부 이름"으로 바꿔 보여 줍니다.
+ */
 function renderPeople(people) {
   return String(people || '')
     .split(/,\s*(?![^()]*\))/)
+    .map((group) => group.replace(/^([^()]+?)\s*\((\d[\d,·~\s]*부|봉헌)\)$/, '$2 $1'))
     .map((group, i, all) => {
       // 함께 맡은 분들(" · ")이 한 줄을 넘으면 이름과 직분 사이가 아니라 가운뎃점 뒤에서 나눕니다.
       const names = `${group}${i < all.length - 1 ? ',' : ''}`.split(' · ');
