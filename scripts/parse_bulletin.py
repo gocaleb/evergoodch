@@ -41,6 +41,9 @@ _BOOKS = BIBLE_BOOKS.split("|")
 BOOK_FULL_NAME = {name: _BOOKS[i % 66] for i, name in enumerate(_BOOKS)}
 SCRIPTURE_REF = rf"(?:{BIBLE_BOOKS})\s*\d{{1,3}}\s*:\s*\d{{1,3}}(?:\s*[-~–]\s*(?:\d{{1,3}}\s*:\s*)?\d{{1,3}})?"
 
+# 주보에 적혀 있어도 홈페이지에는 싣지 않는 헌금 (2026-12-27 사용자 결정: 건축 헌금은 없음)
+EXCLUDED_OFFERING_KEYWORDS = ("건축",)
+
 EXIT_NEEDS_REVIEW = 2  # news.json은 갱신했지만 사람이 확인해야 하는 상태
 
 ISSUE_NO_RE = re.compile(r"\((20\d{2}-\d{1,2}호)\)")
@@ -220,6 +223,8 @@ def parse_offering_accounts(raw_text: str) -> list[dict]:
     seen: set[str] = set()
     for match in OFFERING_ACCOUNT_RE.finditer(raw_text):
         purpose_raw, bank, number, holder = match.groups()
+        if purpose_raw and any(keyword in purpose_raw for keyword in EXCLUDED_OFFERING_KEYWORDS):
+            continue
         account_num = number.strip()
         if account_num in seen:
             continue
