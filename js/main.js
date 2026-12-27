@@ -5,7 +5,7 @@
  * - 주요 역할:
  *   1) Popover API + ResizeObserver 기반 반응형 내비게이션 & 중첩 드롭다운
  *   2) data/*.json 비동기 로드 및 페이지별 안전한 렌더링 (escapeHtml 필수)
- *   3) 요일별 '매일 1분 언약기도 & 선교지 기도' 자동 순환 (Asia/Seoul KST 기준)
+ *   3) 요일별 '매일 20초 기도' 자동 순환 (Asia/Seoul KST 기준)
  *   4) 온라인 헌금 계좌번호 및 교회 주소 1-tap 클립보드 복사
  */
 
@@ -305,7 +305,9 @@ async function initSermons() {
 }
 
 /* ==========================================================================
-   Daily 1-Minute Covenant & Mission Prayer Card (index.html)
+   Daily 20-Second Prayer Card (index.html)
+   - 잠깐 보고 하루 종일 마음에 머물 수 있도록 핵심 한 문장과 짧은 말씀만 먼저 노출
+   - 주보 5면의 상세 기도제목 목록은 <details>로 접어 필요할 때만 펼쳐 확인
    ========================================================================== */
 async function initDailyPrayer() {
   const root = document.getElementById('daily-prayer-root');
@@ -322,14 +324,17 @@ async function initDailyPrayer() {
     const render = () => {
       const item = items.find((i) => i.dayIndex === selectedIdx) || items[0];
       const isToday = item.dayIndex === todayIdx;
+      const corePrayer = item.prayerShort || item.prayer || '';
+      const shortVerse = item.verseShort || item.verse || '';
+      const details = Array.isArray(item.details) ? item.details : [];
 
       root.innerHTML = `
         <div class="prayer-card">
           <div class="prayer-top">
             <span class="prayer-badge">
-              ${escapeHtml(item.dayLabel)}${isToday ? ' · 오늘의 기도' : ''} · ${escapeHtml(item.category)}
+              ${escapeHtml(item.dayLabel)}${isToday ? ' · 오늘의 20초 기도' : ''} · ${escapeHtml(item.category)}
             </span>
-            <div class="day-selector" role="group" aria-label="요일별 언약기도 및 선교지 기도 선택">
+            <div class="day-selector" role="group" aria-label="요일별 20초 기도 선택">
               ${items
                 .map(
                   (d) => `
@@ -347,19 +352,25 @@ async function initDailyPrayer() {
             </div>
           </div>
 
-          <h3 class="prayer-title">${escapeHtml(item.title)}</h3>
+          <p class="prayer-core">“${escapeHtml(corePrayer)}”</p>
 
-          <div class="prayer-verse-box">
-            <p class="prayer-verse">“${escapeHtml(item.verse)}”</p>
+          <p class="prayer-verse-line">
+            ${escapeHtml(shortVerse)}
             <span class="prayer-ref">${escapeHtml(item.reference)}</span>
-          </div>
+          </p>
 
-          <div class="prayer-text">
-            ${escapeHtml(item.prayer)
-              .split('\n')
-              .map((line) => `<p>${line}</p>`)
-              .join('')}
-          </div>
+          ${
+            details.length
+              ? `
+            <details class="prayer-details">
+              <summary>자세한 기도제목 보기</summary>
+              <ol class="prayer-details-list">
+                ${details.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}
+              </ol>
+            </details>
+          `
+              : ''
+          }
         </div>
       `;
 

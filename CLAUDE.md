@@ -58,22 +58,23 @@
 
 ```text
 /
-├── index.html                   # 메인 (히어로 → 4대 빠른메뉴 → 주일 1·2·3부 설교 → 매일 1분 언약·선교지 기도 → 소식·일정 → 앨범 → 온라인 헌금 → 푸터)
+├── index.html                   # 메인 (히어로 → 4대 빠른메뉴 → 주일 1·2·3부 설교 → 매일 20초 기도 → 소식·일정 → 앨범 → 온라인 헌금 → 푸터)
 ├── about.html                   # 교회소개 (2027 표어·3대 미션, 연혁, 섬기는 분들, 연락처, 양재역 오시는 길·버스정류장)
 ├── sermons.html                 # 예배·말씀 (실제 예배시간표, 최신 주일 1·2·3부 말씀 미리읽기, 지난 주 메시지 아카이브)
 ├── news.html                    # 교회소식 (최근 주보 내용 + PDF 주보 다운로드, 지난 주보는 다운로드만, 온라인 헌금 계좌, 주간 광고, 목회자 동향 일정표 + .ics/구글캘린더, 다음 주 봉사자)
 ├── gallery.html                 # 늘좋은 앨범 (구글 포토 공유 앨범 링크 카드)
 ├── welcome.html                 # 새가족 안내 (방문 3단계, 복음 메시지 '첫 번째 만남', 영접기도, 5대 확신 성경구절)
 ├── css/style.css                # 통합 반응형 디자인 시스템
-├── js/main.js                   # JSON 렌더링, Popover 내비게이션, 요일별 기도 순환(KST), 복사 버튼
+├── js/main.js                   # JSON 렌더링, Popover 내비게이션, 요일별 20초 기도 순환(KST), 복사 버튼
 ├── images/                      # 교회 대표 이미지 (현재 임시 이미지 → 추후 실제 사진 교체 예정, images/README.md 참고)
 ├── bulletins/                   # 주간 주보 PDF 업로드 폴더 (현재 2026-12-27.pdf 반영)
+├── .nojekyll                    # GitHub Pages 테스트 배포용 정적 서빙 설정
 ├── data/
 │   ├── sermons.json             # 1·2·3부 주일 말씀 + YouTube RSS 자동 동기화 아카이브
 │   ├── news.json                # 최근 주보 날짜·PDF 경로, 지난 주보 목록(pastBulletins), 온라인 헌금 계좌, 주간 광고, 다음 주 봉사자
 │   ├── events.json              # 목회자 동향 및 주요 일정
 │   ├── evergoodch.ics           # 자동 생성 RFC 5545 캘린더 피드 (Asia/Seoul)
-│   ├── prayers.json             # 2027 언약기도 6항목 + 네팔·에티오피아·요르단·페루 선교지 기도제목
+│   ├── prayers.json             # 매일 20초 기도 (핵심 한 문장 prayerShort + 짧은 말씀 + 접어둔 상세 기도제목 details)
 │   └── albums.json              # 구글 포토 공유 앨범 목록
 ├── scripts/
 │   ├── sync_youtube.py          # @EverGoodChurch YouTube RSS 수집기 (API 키 불필요)
@@ -108,14 +109,20 @@
 
 ---
 
-## 5. 교회소식 화면 확정 사항 (2026-12-27 사용자 결정, 임의로 되돌리지 마세요)
+## 5. 화면 확정 사항 (2026-12-27 사용자 결정, 임의로 되돌리지 마세요)
 
+### 교회소식 화면
 - **글자:** 성도 평균 연령이 높으므로 작게 하지 않습니다 (크기 기준은 2장).
 - **날짜:** 광고 항목마다 날짜를 붙이지 않습니다. "주간 교회소식 · 광고" 제목 아래와 홈의 교회소식에 주보 날짜(`weekLabel`)를 한 번만 표시합니다.
 - **광고:** 제목과 한 줄 요약만 보이고, 누르면 전체 내용이 펼쳐집니다.
 - **주보:** 화면에는 가장 최근 주보의 내용만 싣습니다. 지난 주보는 페이지 맨 아래 "지난 주보"에서 PDF 다운로드만 제공합니다(최근 12개, 없으면 숨김). 버튼 문구는 "PDF 주보 다운로드"입니다.
 - **봉사자:** "1부 유형철 안수집사, 2부 정순자 장로"처럼 예배를 먼저 씁니다. 한 줄에 들어가면 한 줄로, 넘치면 쉼표 뒤에서 줄을 바꿉니다. `data/news.json`에는 주보 그대로 `이름(1부)`로 두고 `js/main.js`의 `renderPeople`이 화면에서 순서를 바꿉니다.
 - **안내 문구:** 파일 형식 설명처럼 성도에게 필요 없는 말은 넣지 않습니다.
+
+### 매일 20초 기도 (홈 화면)
+- **컨셉:** 성도님들이 잠깐 보고 머릿속에 오래 머물도록 하는 **‘매일 20초 기도’** 방식입니다. 긴 기도문을 펼치지 않고 **핵심 한 문장(`prayerShort`) + 짧은 말씀 구절(`verseShort`, `reference`)**만 우선 크게 노출합니다.
+- **상세 기도제목:** 주보 5면의 2027 언약기도 및 4개 선교지(네팔·에티오피아·요르단·페루) 전체 항목은 `details` 배열에 보관하고 `<details class="prayer-details">` (`자세한 기도제목 보기`)로 접어 두어 필요할 때만 펼쳐 볼 수 있게 유지합니다.
+- **카운트다운 타이머 금지:** 조급함을 주는 초시계·프로그레스 바 등 장식적인 타이머 UI는 넣지 않습니다.
 
 ### 주보 PDF 자동 읽기에서 알아 둘 점
 - 이 주보 PDF는 내부 글자 순서가 화면과 다릅니다. `pypdf`의 `layout` 모드를 쓰는 이유이므로 기본 모드로 되돌리지 마세요. 되돌리면 광고가 0건이 되고 봉사자 칸에 표어가 들어갑니다.
@@ -146,3 +153,25 @@
    node --check js/main.js
    for f in data/*.json; do jq empty "$f"; done
    ```
+
+---
+
+## 7. 최근 업데이트 및 Claude 점검 요청 기록
+
+### 2026-12-27 (Antigravity 작업)
+1. **GitHub Pages 테스트 배포 활성화 (`42922cf`)**
+   - `.nojekyll` 추가 및 `gocaleb/evergoodch` 저장소 공개(Public) 전환 후 GitHub Pages 활성화 완료.
+   - 테스트 배포 주소: `https://gocaleb.github.io/evergoodch/` (`main` 브랜치 `/` 루트, HTTPS 적용, 모든 상대 경로 정상 동작 확인).
+   - 추후 실제 교회용 Cloudflare Pages 본 배포 완료 후 GitHub Pages 비활성화 및 비공개 전환 가능.
+2. **‘매일 20초 기도’ 컨셉 개편**
+   - 기존 `매일 1분 언약기도 & 선교지 기도`를 **‘매일 20초 기도’**(`Daily 20-Second Prayer`)로 전환.
+   - **변경 파일:**
+     - `data/prayers.json`: 요일별 `prayerShort`(기억에 남는 핵심 한 문장), `verseShort`(짧은 말씀), `details`(주보 5면 전체 항목 배열) 구조로 개편.
+     - `js/main.js`: `initDailyPrayer()`가 한 문장 기도(`.prayer-core`)와 짧은 말씀(`.prayer-verse-line`)을 우선 표시하고, 상세 목록은 `<details class="prayer-details">`로 접어 제공(기존 `prayer`/`verse` 필드 하위 호환 유지).
+     - `css/style.css`: `.prayer-core`, `.prayer-verse-line`, `.prayer-details`, `.prayer-details-list` 스타일 추가(큰 명조체, 넉넉한 여백, 48px 수준 터치 영역).
+     - `index.html`, `about.html`, `README.md`, `CLAUDE.md`: 제목·설명·문서를 `매일 20초 기도` 기준으로 일괄 동기화.
+   - **Claude 점검 요청 항목:**
+     - [ ] `index.html`의 ‘매일 20초 기도’ 카드 글자 크기·대비·여백이 모바일과 데스크톱 모두에서 어르신 성도님들이 잠깐 읽고 기억하기에 편안한지 점검
+     - [ ] `data/prayers.json`의 요일별 `prayerShort` 7개 문장이 주보 5면의 2027 언약기도 및 4개 선교지(네팔·에티오피아·요르단·페루) 핵심을 정확히 담고 있는지 문구 검수
+     - [ ] `자세한 기도제목 보기` `<details>` 펼침/접기 및 요일 버튼(`일~토`) 전환 시 레이아웃 깨짐이나 접근성 이슈가 없는지 확인
+     - [ ] GitHub Pages 테스트 주소(`https://gocaleb.github.io/evergoodch/`) 반영 확인
