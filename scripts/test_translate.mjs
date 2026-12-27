@@ -58,4 +58,8 @@ test('한글이 남거나 전화번호가 바뀐 번역은 버리고 한 문장�
   assert.deepEqual(await translateMissing(['하나', '둘째'], {}, request), { 하나: 'One', 둘째: 'Two' });
   const broken = async () => { throw new Error('429'); };
   assert.deepEqual(await translateMissing(['하나'], {}, broken), {});
+  let tries = 0;
+  const denied = async () => { tries++; throw Object.assign(new Error('403'), { fatal: true }); };
+  await translateMissing(Array.from({ length: 30 }, (_, i) => `문장 ${i}`), {}, denied);
+  assert.equal(tries, 1);
 });

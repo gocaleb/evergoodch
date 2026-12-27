@@ -7,7 +7,7 @@
  * - data/en-glossary.json : 용어와 성함의 영어 표기. 고치면 이미 번역된 글에도 반영합니다.
  * - data/en.json "fixed"  : 사람이 정한 문장. 자동 번역이 덮어쓰지 않습니다.
  * - data/en.json "auto"   : 자동 번역. 화면에서 사라진 문장은 지웁니다.
- * - 환경 변수 CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (Workers AI 사용 권한)
+ * - 환경 변수 CLOUDFLARE_API_TOKEN (Workers AI 사용 권한). CLOUDFLARE_ACCOUNT_ID가 없으면 토큰으로 계정을 찾습니다.
  * - 종료 코드 2 = 번역하지 못한 문장이 있음(화면에는 한글로 나옵니다)
  */
 import { readFile, readdir, writeFile } from 'node:fs/promises';
@@ -92,9 +92,21 @@ export function isUsable(korean, english) {
   return phones.every((phone) => english.includes(phone));
 }
 
+const API = 'https://api.cloudflare.com/client/v4';
+
+async function findAccount(token) {
+  if (process.env.CLOUDFLARE_ACCOUNT_ID) return process.env.CLOUDFLARE_ACCOUNT_ID;
+  const response = await fetch(`${API}/accounts`, { headers: { Authorization: `Bearer ${token}` } });
+  const accounts = response.ok ? (await response.json()).result || [] : [];
+  if (accounts.length !== 1) throw Object.assign(new Error('Cloudflare 계정을 찾지 못했습니다. CLOUDFLARE_ACCOUNT_ID를 등록해 주세요.'), { fatal: true });
+  return accounts[0].id;
+}
+
+let account;
 async function requestTranslations(texts, glossary) {
-  const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token } = process.env;
-  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL}`, {
+  const { CLOUDFLARE_API_TOKEN: token } = process.env;
+  account ??= await findAccount(token);
+  const response = await fetch(`${API}/accounts/${account}/ai/run/${MODEL}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -108,7 +120,12 @@ async function requestTranslations(texts, glossary) {
     }),
     signal: AbortSignal.timeout(90_000),
   });
-  if (!response.ok) throw new Error(`Workers AI ${response.status}`);
+  if (!response.ok) {
+    // 권한이나 주소가 틀렸거나 하루 사용량을 넘었으면 다시 보내도 소용이 없으므로 멈춥니다.
+    const error = new Error(`Workers AI ${response.status}`);
+    error.fatal = [401, 403, 404, 429].includes(response.status);
+    throw error;
+  }
   const content = (await response.json()).result?.choices?.[0]?.message?.content || '';
   const list = JSON.parse(content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1)).t;
   if (!Array.isArray(list) || list.length !== texts.length) throw new Error('번역 개수가 원문과 다릅니다');
@@ -117,7 +134,9 @@ async function requestTranslations(texts, glossary) {
 
 export async function translateMissing(missing, glossary, request = requestTranslations) {
   const result = {};
+  let stopped = false;
   const run = async (texts) => {
+    if (stopped) return;
     try {
       const list = await request(texts, glossary);
       texts.forEach((korean, i) => {
@@ -125,6 +144,7 @@ export async function translateMissing(missing, glossary, request = requestTrans
       });
     } catch (error) {
       console.warn(`::warning::번역 요청 실패: ${error.message}`);
+      stopped = Boolean(error.fatal);
     }
   };
   for (let i = 0; i < missing.length; i += BATCH) await run(missing.slice(i, i + BATCH));
