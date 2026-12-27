@@ -1876,6 +1876,10 @@ main .youtube-link {
   }
 }
 
+.offering-card:only-child {
+  grid-column: 1 / -1;
+}
+
 .offering-card {
   padding: 1.25rem 1.35rem;
   background-color: var(--bg);

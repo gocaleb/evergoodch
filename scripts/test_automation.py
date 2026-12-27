@@ -139,12 +139,10 @@ class AutomationTests(unittest.TestCase):
         joined_news = json.dumps(announcements, ensure_ascii=False)
         self.assertIn("010-3545-2142", joined_news)
 
-        self.assertEqual(len(offering_accounts), 2)
+        # 주보에 건축 헌금 계좌가 있어도 홈페이지에는 싣지 않음
+        self.assertEqual(len(offering_accounts), 1)
         self.assertEqual(offering_accounts[0]["bank"], "우리은행")
         self.assertEqual(offering_accounts[0]["accountNumber"], "1005-300-980860")
-        self.assertEqual(offering_accounts[1]["bank"], "농협은행")
-        self.assertEqual(offering_accounts[1]["accountNumber"], "301-0391-5582-61")
-        self.assertIn("건축", offering_accounts[1]["purpose"])
 
         vol_map = {v["role"]: v["people"] for v in volunteers}
         self.assertEqual(vol_map["안내"], "박성준 장로, 정민혜 권사")
@@ -185,7 +183,7 @@ class AutomationTests(unittest.TestCase):
                 {"role": "안내", "people": "박성준 장로, 정민혜 권사"},
             ],
         )
-        self.assertEqual([a["accountNumber"] for a in accounts], ["1005-300-980860", "301-0391-5582-61"])
+        self.assertEqual([a["accountNumber"] for a in accounts], ["1005-300-980860"])
 
         _, masked, _ = parse_bulletin.parse_bulletin_text(raw_text, "2026-12-27", mask_names=True)
         self.assertEqual(masked[2]["people"], "정*자 장로(1부), 유*른 안수집사 · 서*미 권사(2부), 4여전도회(3부)")
