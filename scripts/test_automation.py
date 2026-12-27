@@ -146,6 +146,84 @@ class AutomationTests(unittest.TestCase):
         masked_map = {v["role"]: v["people"] for v in masked_vols}
         self.assertEqual(masked_map["안내"], "박*준 장로, 정*혜 권사")
 
+    def test_real_bulletin_pdf(self) -> None:
+        """실제 주보 PDF로 광고·봉사자·계좌가 원문대로 읽히는지 검증"""
+        raw_text = parse_bulletin.extract_pdf_text(ROOT_DIR / "bulletins" / "2026-12-27.pdf")
+        announcements, volunteers, accounts = parse_bulletin.parse_bulletin_text(raw_text, "2026-12-27")
+
+        # 10건 중 3번은 PDF에 그림으로 들어 있어 읽을 수 없고, 그 사실을 알려야 함
+        self.assertEqual(len(announcements), 9)
+        self.assertEqual(parse_bulletin.find_unread_items(raw_text), [3])
+        self.assertEqual(announcements[0]["title"], "2027년 표어")
+        self.assertEqual(announcements[3]["title"], "오늘 오전 10시에 정기당회가 있습니다")
+
+        joined = json.dumps(announcements, ensure_ascii=False)
+        # 줄바꿈으로 끊긴 단어는 붙이고, 단어 사이 공백은 유지
+        for phrase in ("하나님께 영광돌립니다", "박민성, 박민주", "본부 원단기도회", "복음운동을 위한", "함께 기도하며"):
+            self.assertIn(phrase, joined)
+        # 다음 구역(계좌·목회자 동향·쪽 번호)이 광고에 섞이지 않음
+        for leaked in ("우리은행", "목회사모원", "늘좋은교회"):
+            self.assertNotIn(leaked, joined)
+
+        self.assertEqual(
+            volunteers,
+            [
+                {"role": "기도", "people": "유형철 안수집사(1부), 정순자 장로(2부), 김혜영 권사(3부), 장우성 장로(봉헌)"},
+                {"role": "특송", "people": "초월망대"},
+                {"role": "헌금", "people": "정순자 장로(1부), 유바른 안수집사 · 서성미 권사(2부), 4여전도회(3부)"},
+                {"role": "안내", "people": "박성준 장로, 정민혜 권사"},
+            ],
+        )
+        self.assertEqual([a["accountNumber"] for a in accounts], ["1005-300-980860", "301-0391-5582-61"])
+
+        _, masked, _ = parse_bulletin.parse_bulletin_text(raw_text, "2026-12-27", mask_names=True)
+        self.assertEqual(masked[2]["people"], "정*자 장로(1부), 유*른 안수집사 · 서*미 권사(2부), 4여전도회(3부)")
+
+    def test_title_split_ignores_times_and_dates(self) -> None:
+        split = parse_bulletin.split_title
+        self.assertEqual(split("구역장 모임이 2:30에 있습니다."), ("구역장 모임이 2:30에 있습니다", ""))
+        self.assertEqual(split("송구영신 12. 31(목) 밤에 모입니다. 참석 바랍니다."), ("송구영신 12. 31(목) 밤에 모입니다", "참석 바랍니다."))
+
+    def run_parser(self, news_path: Path, text: str, date: str) -> subprocess.CompletedProcess:
+        text_path = news_path.with_suffix(".txt")
+        text_path.write_text(text, encoding="utf-8")
+        return subprocess.run(
+            [
+                sys.executable,
+                str(ROOT_DIR / "scripts" / "parse_bulletin.py"),
+                "--text-file", str(text_path),
+                "--date", date,
+                "--output", str(news_path),
+            ],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_next_week_replaces_last_week(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            news_path = Path(tmpdir) / "news.json"
+            original = (ROOT_DIR / "data" / "news.json").read_text(encoding="utf-8")
+
+            # 정상 주보: 날짜·월 안내까지 새 주보 기준으로 바뀜
+            news_path.write_text(original, encoding="utf-8")
+            res = self.run_parser(news_path, SAMPLE_BULLETIN_TEXT, "2027-01-31")
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            news = json.loads(news_path.read_text(encoding="utf-8"))
+            self.assertEqual(news["nextWeekVolunteers"]["serviceDate"], "다음 주 (2027년 2월 7일) 및 2월 봉사자")
+            self.assertEqual({a["date"] for a in news["announcements"]}, {"2027-01-31"})
+            self.assertNotIn("needsReview", news["bulletin"])
+
+            # 읽기 실패: 지난주 광고·봉사자는 남지 않고, 헌금 계좌는 유지되며, 확인이 필요하다고 알림
+            news_path.write_text(original, encoding="utf-8")
+            res = self.run_parser(news_path, "알아볼 수 없는 주보", "2027-01-03")
+            self.assertEqual(res.returncode, parse_bulletin.EXIT_NEEDS_REVIEW)
+            news = json.loads(news_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(news["announcements"]), 1)
+            self.assertIn("주보 PDF", news["announcements"][0]["title"])
+            self.assertNotIn("유형철", json.dumps(news["nextWeekVolunteers"], ensure_ascii=False))
+            self.assertEqual(news["offering"], json.loads(original)["offering"])
+            self.assertTrue(news["bulletin"]["needsReview"])
+
     def test_calendar_ics_generation_and_external_merge(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)

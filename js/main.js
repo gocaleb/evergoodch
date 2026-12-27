@@ -482,7 +482,7 @@ async function initNewsAndEvents() {
                 <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
               </div>
               <span class="compact-title">${escapeHtml(item.title)}</span>
-              <p class="compact-desc">${escapeHtml(item.summary)}</p>
+              ${item.summary ? `<p class="compact-desc">${escapeHtml(item.summary)}</p>` : ''}
             </li>
           `
           )
@@ -515,7 +515,7 @@ async function initNewsAndEvents() {
                 <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
               </div>
               <h3>${escapeHtml(item.title)}</h3>
-              <p class="compact-desc">${escapeHtml(item.summary)}</p>
+              ${item.summary ? `<p class="compact-desc">${escapeHtml(item.summary)}</p>` : ''}
               ${item.detail ? `<p class="compact-desc">${escapeHtml(item.detail)}</p>` : ''}
             </li>
           `
