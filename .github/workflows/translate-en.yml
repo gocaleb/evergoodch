@@ -1,0 +1,66 @@
+name: Translate Website to English
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/*.json'
+      - '*.html'
+  # 자동화가 올린 커밋은 push로 알려지지 않으므로 끝나는 때를 따로 봅니다.
+  workflow_run:
+    workflows: ['Parse Weekly Bulletin PDF', 'Sync YouTube Sermons (RSS)']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate-en
+  cancel-in-progress: false
+
+jobs:
+  translate-en:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # 종료 코드 2 = 번역하지 못한 문장이 있음. 된 것까지 반영하고 마지막 단계에서 실패로 알립니다.
+      - name: Translate new Korean text
+        id: translate
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          code=0
+          node scripts/translate_en.mjs || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi
+
+      - name: Commit and push translations
+        run: |
+          if git diff --quiet data/en.json; then
+            echo "변경 사항이 없습니다."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/en.json
+          git commit -m "chore(en): translate new Korean text"
+          git pull --rebase origin main
+          git push
+
+      - name: Report text that was not translated
+        if: steps.translate.outputs.code == '2'
+        run: |
+          echo "::error::번역하지 못한 문장이 있습니다. 영어 화면에는 한글로 나옵니다."
+          exit 1
