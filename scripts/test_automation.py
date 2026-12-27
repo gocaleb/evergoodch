@@ -284,6 +284,9 @@ class AutomationTests(unittest.TestCase):
             self.assertIn("BEGIN:VCALENDAR", ics_text)
             self.assertIn("TZID:Asia/Seoul", ics_text)
             self.assertIn("010-3545-2142", ics_text)
+            # 시각이 정해지지 않은 일정은 종일 일정으로 (종료일은 다음 날)
+            self.assertIn("DTSTART;VALUE=DATE:20270118\nDTEND;VALUE=DATE:20270123", ics_text)
+            self.assertIn("DTSTART;TZID=Asia/Seoul:20261231T230000", ics_text)
 
 
 if __name__ == "__main__":

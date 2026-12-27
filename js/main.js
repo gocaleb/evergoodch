@@ -603,10 +603,15 @@ async function initNewsAndEvents() {
 
     if (homeEventsList || eventsTableBody) {
       const eventsData = await fetchJson('./data/events.json');
-      const schedule = eventsData.pastoralSchedule || [];
+      // 끝난 일정은 다음 날(한국 시간)부터 자동으로 숨깁니다.
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+      const schedule = (eventsData.pastoralSchedule || []).filter((evt) => (evt.endDate || evt.date) >= today);
+      const placeAndNote = (evt) => [evt.location, evt.note].filter(Boolean).map(escapeHtml).join(' · ');
 
       if (homeEventsList) {
-        homeEventsList.innerHTML = schedule
+        homeEventsList.innerHTML = !schedule.length
+          ? '<li class="compact-item"><p class="compact-desc">새 일정이 정해지면 알려 드리겠습니다.</p></li>'
+          : schedule
           .slice(0, 3)
           .map(
             (evt) => `
@@ -616,7 +621,7 @@ async function initNewsAndEvents() {
                 <span>${escapeHtml(evt.timeLabel)}</span>
               </div>
               <span class="compact-title">${escapeHtml(evt.title)}</span>
-              <p class="compact-desc">${escapeHtml(evt.location)} · ${escapeHtml(evt.note)}</p>
+              ${placeAndNote(evt) ? `<p class="compact-desc">${placeAndNote(evt)}</p>` : ''}
             </li>
           `
           )
@@ -624,14 +629,20 @@ async function initNewsAndEvents() {
       }
 
       if (eventsTableBody) {
-        eventsTableBody.innerHTML = schedule
+        eventsTableBody.innerHTML = !schedule.length
+          ? '<tr><td colspan="5">새 일정이 정해지면 알려 드리겠습니다.</td></tr>'
+          : schedule
           .map(
             (evt) => `
             <tr>
               <th scope="row">${escapeHtml(evt.dateLabel)}</th>
               <td data-label="시간"><span class="time-accent">${escapeHtml(evt.timeLabel)}</span></td>
               <td data-label="일정">${escapeHtml(evt.title)}</td>
-              <td data-label="장소 · 비고">${escapeHtml(evt.location)} (${escapeHtml(evt.note)})</td>
+              ${
+                placeAndNote(evt)
+                  ? `<td data-label="장소 · 비고">${placeAndNote(evt)}</td>`
+                  : '<td data-label="장소 · 비고" class="is-empty"></td>'
+              }
               <td data-label="캘린더">
                 ${
                   evt.googleCalendarUrl
@@ -662,7 +673,19 @@ async function initAlbums() {
 
   try {
     const data = await fetchJson('./data/albums.json');
-    const albums = data.albums || [];
+    // 실제 구글 포토 공유 링크가 들어간 앨범만 보여 줍니다 (임시 앨범은 숨김).
+    const albums = (data.albums || []).filter((album) =>
+      /^https:\/\/photos\.(app\.goo\.gl|google\.com\/share)\/.+/.test(album.googlePhotosUrl || '')
+    );
+
+    const homeSection = document.getElementById('home-albums');
+    if (homeSection) homeSection.hidden = !albums.length;
+
+    if (!albums.length) {
+      if (galleryNote) galleryNote.textContent = '교회의 소중한 순간을 담은 앨범을 준비하고 있습니다.';
+      if (galleryAlbums) galleryAlbums.innerHTML = '<p class="section-lead">곧 사진으로 인사드리겠습니다.</p>';
+      return;
+    }
 
     if (galleryNote && data.note) {
       galleryNote.textContent = data.note;
