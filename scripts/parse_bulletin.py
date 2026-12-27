@@ -46,6 +46,7 @@ VOLUNTEER_ROW_RE = re.compile(
     r"([가-힣]{2,8}(?:\s?\([^)]*\))?)(?:\s*[:：]\s*|\s{2,})(\S.*)$"
 )
 ANNOUNCEMENT_TITLE_MAX = 45
+PAST_BULLETINS_MAX = 12  # 오래된 게시판처럼 길어지지 않도록 최근 약 3개월분만 보여 줍니다.
 CATEGORY_KEYWORDS = (
     ("새가족", ("새가족", "환영", "새로 오신")),
     ("선교", ("선교", "네팔", "에티오피아", "요르단", "페루", "캠프")),
@@ -166,6 +167,28 @@ def find_latest_bulletin_pdf(bulletins_dir: Path) -> Path | None:
 
     pdfs.sort(key=sort_key, reverse=True)
     return pdfs[0]
+
+
+def list_past_bulletins(bulletins_dir: Path, current_date: str) -> list[dict]:
+    """현재 주보보다 앞선 주보 PDF를 최신순으로 돌려줍니다 (내용은 읽지 않고 다운로드만 제공)."""
+    by_date: dict[str, dict] = {}
+    for pdf in sorted(bulletins_dir.glob("*.pdf")):
+        if not DATE_IN_FILENAME_RE.search(pdf.stem):
+            continue
+        date = infer_bulletin_date(pdf.name)
+        if date < current_date:
+            by_date[date] = {
+                "date": date,
+                "label": f"{format_korean_date(date)} 주보",
+                "pdfUrl": f"bulletins/{pdf.name}",
+            }
+    return [by_date[d] for d in sorted(by_date, reverse=True)][:PAST_BULLETINS_MAX]
+
+
+def update_past_bulletins(news_path: Path, bulletins_dir: Path, current_date: str) -> None:
+    news = json.loads(news_path.read_text(encoding="utf-8"))
+    news["pastBulletins"] = list_past_bulletins(bulletins_dir, current_date)
+    news_path.write_text(json.dumps(news, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def infer_bulletin_date(filename: str) -> str:
@@ -371,7 +394,7 @@ def update_news_json(
                 "category": "안내",
                 "date": bulletin_date,
                 "title": "이번 주 교회소식은 주보에서 확인해 주세요",
-                "summary": "교회소식 페이지의 ‘주보 보기’ 버튼을 눌러 주세요.",
+                "summary": "교회소식 페이지의 ‘PDF 주보 다운로드’ 버튼을 눌러 주세요.",
                 "detail": "",
             }
         ]
@@ -472,6 +495,8 @@ def main() -> int:
                 and prev_bulletin.get("pdfUrl") == pdf_rel
                 and not prev_bulletin.get("needsReview")
             ):
+                # 지난 주보 PDF만 추가로 올린 경우에도 다운로드 목록은 갱신합니다.
+                update_past_bulletins(args.output, args.bulletins_dir, bulletin_date)
                 print(f"이미 반영된 주보({bulletin_date})이므로 재파싱을 건너뜁니다. (--force로 강제 실행 가능)")
                 return 0
 
@@ -493,6 +518,7 @@ def main() -> int:
         unread_items=unread_items,
         weekday_errors=find_weekday_errors(raw_text, bulletin_date),
     )
+    update_past_bulletins(args.output, args.bulletins_dir, bulletin_date)
     print(
         f"주보 파싱 완료 ({bulletin_date}): 광고 {len(announcements)}건, 봉사자 {len(volunteers)}건, 헌금계좌 {len(offering_accounts)}건 -> {args.output}"
     )

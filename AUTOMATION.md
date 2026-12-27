@@ -18,7 +18,8 @@ API 키 없이 YouTube 공식 RSS 피드만으로 최신 설교를 가져옵니�
 1. GitHub 웹(또는 모바일 앱)에서 `bulletins/` 폴더로 들어가 **`YYYY-MM-DD.pdf`** (예: `2027-01-03.pdf`) 파일을 업로드하고 `main`에 커밋합니다.
 2. `Parse Weekly Bulletin PDF` 워크플로우가 자동 실행되어 `data/news.json`을 갱신합니다.
 3. **자동 추출 항목:**
-   - 주보 PDF 원본 열람 링크 (`bulletins/YYYY-MM-DD.pdf`)
+   - PDF 주보 다운로드 링크 (`bulletins/YYYY-MM-DD.pdf`)
+   - 지난 주보 다운로드 목록: 화면에는 가장 최근 주보의 내용만 나오고, 이전 주보는 최근 12개까지 PDF 다운로드만 제공합니다. 이전 PDF를 `bulletins/`에서 지우지 마세요.
    - 주간 교회소식·광고
    - 온라인 헌금 계좌 안내 (성도님들의 원격 헌금을 돕기 위해 은행·계좌번호·예금주를 그대로 추출·표시)
    - 교회 및 목회자 연락처 보존

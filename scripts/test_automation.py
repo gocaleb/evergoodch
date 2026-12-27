@@ -188,6 +188,26 @@ class AutomationTests(unittest.TestCase):
         raw_text = parse_bulletin.extract_pdf_text(ROOT_DIR / "bulletins" / "2026-12-27.pdf")
         self.assertEqual(find(raw_text, "2026-12-27"), [])
 
+    def test_past_bulletins_are_download_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            for day in ("2026-12-13", "2026-12-20"):
+                (tmp / f"{day}.pdf").write_bytes(b"")
+            (tmp / "2026-12-27.pdf").write_bytes((ROOT_DIR / "bulletins" / "2026-12-27.pdf").read_bytes())
+            news_path = tmp / "news.json"
+            before = json.loads((ROOT_DIR / "data" / "news.json").read_text(encoding="utf-8"))
+            news_path.write_text(json.dumps(before, ensure_ascii=False), encoding="utf-8")
+
+            # 지난 주보만 추가되면 현재 내용은 그대로이고 다운로드 목록만 최신순으로 늘어남
+            command = [
+                sys.executable, str(ROOT_DIR / "scripts" / "parse_bulletin.py"),
+                "--bulletins-dir", str(tmp), "--output", str(news_path),
+            ]
+            subprocess.run(command, check=True, capture_output=True)
+            after = json.loads(news_path.read_text(encoding="utf-8"))
+            self.assertEqual([b["date"] for b in after["pastBulletins"]], ["2026-12-20", "2026-12-13"])
+            self.assertEqual(after["announcements"], before["announcements"])
+
     def test_title_split_ignores_times_and_dates(self) -> None:
         split = parse_bulletin.split_title
         self.assertEqual(split("구역장 모임이 2:30에 있습니다."), ("구역장 모임이 2:30에 있습니다", ""))

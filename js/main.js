@@ -479,6 +479,31 @@ function renderNotice(item, itemClass) {
   `;
 }
 
+function bulletinFileName(date) {
+  return `늘좋은교회-주보-${escapeHtml(date)}.pdf`;
+}
+
+/** 지난 주보는 내용을 화면에 싣지 않고 PDF 다운로드만 제공합니다. 없으면 영역을 숨깁니다. */
+function renderPastBulletins(bulletins) {
+  const section = document.getElementById('past-bulletins');
+  const list = document.getElementById('past-bulletins-list');
+  if (!section || !list) return;
+
+  section.hidden = !bulletins.length;
+  list.innerHTML = bulletins
+    .map(
+      (b) => `
+      <li>
+        <a class="past-bulletin-link" href="${escapeHtml(b.pdfUrl)}" download="${bulletinFileName(b.date)}">
+          <span>${escapeHtml(b.label)}</span>
+          <span class="past-bulletin-action">PDF 다운로드 ↓</span>
+        </a>
+      </li>
+    `
+    )
+    .join('');
+}
+
 async function initNewsAndEvents() {
   const homeNewsList = document.getElementById('home-news-list');
   const homeEventsList = document.getElementById('home-events-list');
@@ -517,7 +542,7 @@ async function initNewsAndEvents() {
       if (bulletinCard && newsData.bulletin) {
         const b = newsData.bulletin;
         const actionHtml = b.pdfUrl
-          ? `<a class="btn btn--primary" href="${escapeHtml(b.pdfUrl)}" target="_blank" rel="noopener noreferrer">주보 보기 ↗</a>`
+          ? `<a class="btn btn--primary" href="${escapeHtml(b.pdfUrl)}" download="${bulletinFileName(b.date)}">PDF 주보 다운로드 ↓</a>`
           : `<span class="btn btn--outline" aria-disabled="true">주보 준비 중</span>`;
 
         bulletinCard.innerHTML = `
@@ -528,6 +553,12 @@ async function initNewsAndEvents() {
           <div>${actionHtml}</div>
         `;
       }
+
+      document.querySelectorAll('[data-news-week]').forEach((el) => {
+        el.textContent = newsData.weekLabel || '';
+      });
+
+      renderPastBulletins(newsData.pastBulletins || []);
 
       if (fullNewsList) {
         fullNewsList.innerHTML = announcements.map((item) => renderNotice(item, 'archive-item')).join('');

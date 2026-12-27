@@ -1566,6 +1566,45 @@ button {
   background-color: var(--bg);
 }
 
+/* 지난 주보 PDF 목록 */
+.past-bulletins {
+  padding: 0.75rem clamp(1.25rem, 3.5vw, 2.25rem);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.past-bulletins summary {
+  display: list-item;
+  padding-block: 0.6rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.past-bulletins ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.past-bulletin-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+  min-block-size: 3rem;
+  padding-block: 0.6rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.past-bulletin-action {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
 .gospel-steps {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
