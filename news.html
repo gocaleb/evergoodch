@@ -6,7 +6,7 @@
     <title>교회소식 | 대한예수교장로회 늘좋은교회</title>
     <meta
       name="description"
-      content="늘좋은교회 금주의 주보 PDF 원본 보기, 온라인 헌금 계좌 안내, 주간 교회소식, 1월 목회자 동향 일정표 및 다음 주 봉사자 안내입니다."
+      content="늘좋은교회 금주의 PDF 주보 다운로드, 온라인 헌금 계좌 안내, 주간 교회소식, 목회자 동향 일정표 및 다음 주 봉사자 안내입니다."
     />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -69,7 +69,7 @@
           <p class="eyebrow">News &amp; Bulletin</p>
           <h1>교회소식 · 주보</h1>
           <p>
-            금주의 주보 PDF 원본, 온라인 헌금 계좌 안내, 주간 광고, 목회자 동향 일정표와 다음 주
+            금주의 주보, 온라인 헌금 계좌 안내, 주간 광고, 목회자 동향 일정표와 다음 주
             봉사자 명단을 확인하실 수 있습니다.
           </p>
         </div>
@@ -92,6 +92,7 @@
             <div class="section-head-copy">
               <p class="eyebrow">Weekly Notice</p>
               <h2 id="announcements-heading" class="section-title">주간 교회소식 · 광고</h2>
+              <p class="section-lead" data-news-week></p>
             </div>
           </div>
 
@@ -147,14 +148,14 @@
           <div class="section-head">
             <div class="section-head-copy">
               <p class="eyebrow">Next Sunday Service</p>
-              <h2 id="volunteers-heading" class="section-title">다음 주 · 1월 봉사자</h2>
-              <p id="volunteers-meta" class="section-lead">주보에 게시된 다음 주 및 1월 예배 봉사자 안내입니다.</p>
+              <h2 id="volunteers-heading" class="section-title">다음 주 · 월간 봉사자</h2>
+              <p id="volunteers-meta" class="section-lead">주보에 게시된 다음 주 및 월간 예배 봉사자 안내입니다.</p>
             </div>
           </div>
 
           <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="volunteers-caption">
             <table class="data-table">
-              <caption id="volunteers-caption">다음 주일 및 1월 예배 봉사자 명단</caption>
+              <caption id="volunteers-caption">다음 주일 및 월간 예배 봉사자 명단</caption>
               <thead>
                 <tr>
                   <th scope="col">섬김 분야</th>
@@ -168,6 +169,16 @@
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- 지난 주보 (PDF 다운로드만 제공, 없으면 숨김) -->
+      <section id="past-bulletins" class="section" hidden>
+        <div class="container">
+          <details class="past-bulletins">
+            <summary>지난 주보</summary>
+            <ul id="past-bulletins-list"></ul>
+          </details>
         </div>
       </section>
     </main>

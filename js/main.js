@@ -396,7 +396,7 @@ function renderOfferingCards(containers, offering) {
             (acc, idx) => `
           <div class="offering-card">
             <span class="offering-purpose">${escapeHtml(acc.purpose)}</span>
-            <p class="offering-number">${escapeHtml(acc.bank)} ${escapeHtml(acc.accountNumber)}</p>
+            <p class="offering-number">${escapeHtml(acc.bank)} <span style="white-space: nowrap;">${escapeHtml(acc.accountNumber)}</span></p>
             <div class="offering-meta">
               <span>예금주: ${escapeHtml(acc.holder)}</span>
               <button
@@ -440,6 +440,89 @@ function renderOfferingCards(containers, offering) {
   });
 }
 
+/**
+ * 광고 한 건: 제목과 한 줄 요약만 보이다가 누르면 전체 내용이 펼쳐집니다.
+ * 날짜는 모든 광고가 같은 주보 날짜라 표시하지 않습니다.
+ */
+function renderNotice(item, itemClass) {
+  const title = item.title || '';
+  const paragraphs = [item.summary, item.detail].filter(Boolean);
+  const head = `
+    <span class="compact-meta"><span class="tag-pill">${escapeHtml(item.category)}</span></span>
+    <span class="notice-title">${escapeHtml(title)}</span>
+  `;
+
+  if (!paragraphs.length) {
+    return `<li class="${itemClass}">${head}</li>`;
+  }
+
+  // 긴 문장을 줄인 제목("…")은 그 자체가 요약이므로 같은 말을 미리보기로 반복하지 않습니다.
+  const titleIsExcerpt = title.endsWith('…') && paragraphs[0].startsWith(title.slice(0, -1));
+  const preview = titleIsExcerpt ? '' : `<span class="notice-preview">${escapeHtml(paragraphs[0])}</span>`;
+
+  return `
+    <li class="${itemClass}">
+      <details class="notice-accordion">
+        <summary>
+          ${head}
+          ${preview}
+          <span class="notice-more">
+            <span class="notice-more-closed">전체 내용 보기</span>
+            <span class="notice-more-open">접기</span>
+          </span>
+        </summary>
+        <div class="notice-body">
+          ${paragraphs.map((text) => `<p>${escapeHtml(text)}</p>`).join('')}
+        </div>
+      </details>
+    </li>
+  `;
+}
+
+/**
+ * 명단은 한 줄에 들어가면 한 줄로, 넘치면 쉼표 뒤에서만 줄이 바뀌도록 묶습니다.
+ * 몇 부를 누가 맡았는지 찾기 쉽도록 주보의 "이름(1부)"를 "1부 이름"으로 바꿔 보여 줍니다.
+ */
+function renderPeople(people) {
+  return String(people || '')
+    .split(/,\s*(?![^()]*\))/)
+    .map((group) => group.replace(/^([^()]+?)\s*\((\d[\d,·~\s]*부|봉헌)\)$/, '$2 $1'))
+    .map((group, i, all) => {
+      // 함께 맡은 분들(" · ")이 한 줄을 넘으면 이름과 직분 사이가 아니라 가운뎃점 뒤에서 나눕니다.
+      const names = `${group}${i < all.length - 1 ? ',' : ''}`.split(' · ');
+      const inner = names
+        .map((name, n) => `<span class="people-group">${escapeHtml(name)}${n < names.length - 1 ? ' ·' : ''}</span>`)
+        .join(' ');
+      return `<span class="people-group">${inner}</span>`;
+    })
+    .join(' ');
+}
+
+function bulletinFileName(date) {
+  return `늘좋은교회-주보-${escapeHtml(date)}.pdf`;
+}
+
+/** 지난 주보는 내용을 화면에 싣지 않고 PDF 다운로드만 제공합니다. 없으면 영역을 숨깁니다. */
+function renderPastBulletins(bulletins) {
+  const section = document.getElementById('past-bulletins');
+  const list = document.getElementById('past-bulletins-list');
+  if (!section || !list) return;
+
+  section.hidden = !bulletins.length;
+  list.innerHTML = bulletins
+    .map(
+      (b) => `
+      <li>
+        <a class="past-bulletin-link" href="${escapeHtml(b.pdfUrl)}" download="${bulletinFileName(b.date)}">
+          <span>${escapeHtml(b.label)}</span>
+          <span class="past-bulletin-action">PDF 다운로드 ↓</span>
+        </a>
+      </li>
+    `
+    )
+    .join('');
+}
+
 async function initNewsAndEvents() {
   const homeNewsList = document.getElementById('home-news-list');
   const homeEventsList = document.getElementById('home-events-list');
@@ -472,55 +555,32 @@ async function initNewsAndEvents() {
       }
 
       if (homeNewsList) {
-        homeNewsList.innerHTML = announcements
-          .slice(0, 4)
-          .map(
-            (item) => `
-            <li class="compact-item">
-              <div class="compact-meta">
-                <span class="tag-pill">${escapeHtml(item.category)}</span>
-                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
-              </div>
-              <span class="compact-title">${escapeHtml(item.title)}</span>
-              <p class="compact-desc">${escapeHtml(item.summary)}</p>
-            </li>
-          `
-          )
-          .join('');
+        homeNewsList.innerHTML = announcements.slice(0, 4).map((item) => renderNotice(item, 'compact-item')).join('');
       }
 
       if (bulletinCard && newsData.bulletin) {
         const b = newsData.bulletin;
         const actionHtml = b.pdfUrl
-          ? `<a class="btn btn--primary" href="${escapeHtml(b.pdfUrl)}" target="_blank" rel="noopener noreferrer">주보 PDF 원본 보기 ↗</a>`
-          : `<span class="btn btn--outline" aria-disabled="true">주보 PDF 업로드 대기 중</span>`;
+          ? `<a class="btn btn--primary" href="${escapeHtml(b.pdfUrl)}" download="${bulletinFileName(b.date)}">PDF 주보 다운로드 ↓</a>`
+          : `<span class="btn btn--outline" aria-disabled="true">주보 준비 중</span>`;
 
         bulletinCard.innerHTML = `
           <div>
-            <p class="eyebrow">${escapeHtml(newsData.weekLabel || '금주의 주보')}</p>
-            <h2 style="font-size: 1.4rem; margin-top: 0.35rem;">${escapeHtml(b.title)}</h2>
-            <p class="section-lead" style="margin-top: 0.35rem;">${escapeHtml(b.statusNote || '')}</p>
+            <h2 style="font-size: 1.4rem;">${escapeHtml(newsData.weekLabel || '금주의 주보')}</h2>
+            ${b.statusNote ? `<p class="section-lead" style="margin-top: 0.35rem;">${escapeHtml(b.statusNote)}</p>` : ''}
           </div>
           <div>${actionHtml}</div>
         `;
       }
 
+      document.querySelectorAll('[data-news-week]').forEach((el) => {
+        el.textContent = newsData.weekLabel || '';
+      });
+
+      renderPastBulletins(newsData.pastBulletins || []);
+
       if (fullNewsList) {
-        fullNewsList.innerHTML = announcements
-          .map(
-            (item) => `
-            <li class="archive-item">
-              <div class="compact-meta">
-                <span class="tag-pill">${escapeHtml(item.category)}</span>
-                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
-              </div>
-              <h3>${escapeHtml(item.title)}</h3>
-              <p class="compact-desc">${escapeHtml(item.summary)}</p>
-              ${item.detail ? `<p class="compact-desc">${escapeHtml(item.detail)}</p>` : ''}
-            </li>
-          `
-          )
-          .join('');
+        fullNewsList.innerHTML = announcements.map((item) => renderNotice(item, 'archive-item')).join('');
       }
 
       if (volunteersBody && newsData.nextWeekVolunteers) {
@@ -533,7 +593,7 @@ async function initNewsAndEvents() {
             (row) => `
             <tr>
               <th scope="row">${escapeHtml(row.role)}</th>
-              <td data-label="봉사자">${escapeHtml(row.people)}</td>
+              <td class="people-cell"><div>${renderPeople(row.people)}</div></td>
             </tr>
           `
           )
