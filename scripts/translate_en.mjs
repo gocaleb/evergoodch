@@ -7,7 +7,7 @@
  * - data/en-glossary.json : 용어와 성함의 영어 표기. 고치면 이미 번역된 글에도 반영합니다.
  * - data/en.json "fixed"  : 사람이 정한 문장. 자동 번역이 덮어쓰지 않습니다.
  * - data/en.json "auto"   : 자동 번역. 화면에서 사라진 문장은 지웁니다.
- * - 환경 변수 CLOUDFLARE_API_TOKEN (Workers AI 사용 권한). CLOUDFLARE_ACCOUNT_ID가 없으면 토큰으로 계정을 찾습니다.
+ * - 환경 변수 CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (Workers AI 사용 권한)
  * - 종료 코드 2 = 번역하지 못한 문장이 있음(화면에는 한글로 나옵니다)
  */
 import { readFile, readdir, writeFile } from 'node:fs/promises';
@@ -94,18 +94,8 @@ export function isUsable(korean, english) {
 
 const API = 'https://api.cloudflare.com/client/v4';
 
-async function findAccount(token) {
-  if (process.env.CLOUDFLARE_ACCOUNT_ID) return process.env.CLOUDFLARE_ACCOUNT_ID;
-  const response = await fetch(`${API}/accounts`, { headers: { Authorization: `Bearer ${token}` } });
-  const accounts = response.ok ? (await response.json()).result || [] : [];
-  if (accounts.length !== 1) throw Object.assign(new Error('Cloudflare 계정을 찾지 못했습니다. CLOUDFLARE_ACCOUNT_ID를 등록해 주세요.'), { fatal: true });
-  return accounts[0].id;
-}
-
-let account;
 async function requestTranslations(texts, glossary) {
-  const { CLOUDFLARE_API_TOKEN: token } = process.env;
-  account ??= await findAccount(token);
+  const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token } = process.env;
   const response = await fetch(`${API}/accounts/${account}/ai/run/${MODEL}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -169,8 +159,9 @@ async function main() {
     process.exitCode = missing.length ? 2 : 0;
     return;
   }
-  if (missing.length && !process.env.CLOUDFLARE_API_TOKEN) {
-    console.log(`::warning::CLOUDFLARE_API_TOKEN이 없어 ${missing.length}개 문장을 번역하지 않았습니다. 영어 화면에는 한글로 나옵니다.`);
+  const notSet = ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN'].filter((name) => !process.env[name]);
+  if (missing.length && notSet.length) {
+    console.log(`::warning::비밀 값 ${notSet.join(', ')} 등록이 필요해 ${missing.length}개 문장을 번역하지 않았습니다. 영어 화면에는 한글로 나옵니다.`);
   } else if (missing.length) {
     Object.assign(dictionary.auto, await translateMissing(missing, glossary));
   }
@@ -178,7 +169,7 @@ async function main() {
 
   const left = missing.filter((text) => !dictionary.auto[text]);
   console.log(`새로 번역 ${missing.length - left.length}개, 남은 문장 ${left.length}개`);
-  if (left.length && process.env.CLOUDFLARE_API_TOKEN) process.exitCode = 2;
+  if (left.length && !notSet.length) process.exitCode = 2;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) await main();
