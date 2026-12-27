@@ -219,9 +219,10 @@ const BIBLE_BOOK_CODES = Object.fromEntries(
 );
 
 function bibleUrl(scripture) {
-  const match = /^(\S+) (\d+)[장편]/.exec(scripture || '');
+  const match = /^(\S+) (\d+)[장편](?: (\d+))?/.exec(scripture || '');
   const code = match && BIBLE_BOOK_CODES[match[1]];
-  return code ? `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${code}&chap=${match[2]}` : '';
+  if (!code) return '';
+  return `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${code}&chap=${match[2]}&sec=${match[3] || 1}`;
 }
 
 function formatMonthDay(date) {
