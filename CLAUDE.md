@@ -32,7 +32,7 @@
   - 포인트: `#2c493e` (딥 올리브 그린) / `#8c6a43` (앤티크 오크 브라운)
   - 본문 잉크: `#201e1b` / 보조 `#504a42`
 - **모바일 최우선(Mobile-First):**
-  - 본문 글꼴 `clamp(1rem, 0.96rem + 0.22vw, 1.09375rem)` (16px~17.5px), `word-break: keep-all`
+  - **큰 글자 유지 (사용자 확정: 성도 평균 연령 고려):** `html { font-size: 112.5% }` (1rem = 18px) 기준 본문 18px~19.7px, 태그·날짜 같은 작은 글자도 `0.95rem`(약 17px) 이상, `word-break: keep-all`
   - 버튼·카드·메뉴 터치 영역 최소 `48px` 이상 유지
 - **절대 금지 사항:**
   - 구식 게시판 리스트(40개 나열 등) 금지
@@ -115,6 +115,7 @@
    - 네이티브 Popover API(`popover="auto"`) + `ResizeObserver` 기반 `is-wide` 전환 방식입니다.
    - `popover` 속성은 폴리필 호환을 위해 반드시 `setAttribute()`/`removeAttribute()`로 조작하세요.
 3. **아코디언 & 반응형 표:**
+   - 교회소식 광고는 제목과 한 줄 요약만 보이고, 누르면 전체 내용이 펼쳐집니다(`js/main.js` `renderNotice`, 홈·교회소식 공용).
    - 주일 말씀 미리 읽기는 네이티브 `<details class="scripture-accordion">` + `<summary>`를 사용합니다(`<summary>` 안에 `<h3>` 등 헤딩 태그를 넣지 마세요).
    - 표(`.table-wrapper > table.data-table`)는 CSS Container Query(`@container (width < 600px)`)로 모바일 카드형 전환되며, 각 `<td>`의 `data-label` 속성이 모바일 라벨로 사용됩니다.
 4. **XSS 방지:** `js/main.js`에서 JSON 데이터를 `innerHTML`로 렌더링할 때는 반드시 `escapeHtml()`을 거치세요.

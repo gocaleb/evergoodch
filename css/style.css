@@ -1,7 +1,7 @@
 /* ==========================================================================
    대한예수교장로회 늘좋은교회 — Mobile-First Minimalist Stylesheet
    - 제작 방향·금지사항·사진 교체·연락처/헌금계좌 공개 정책은 루트 CLAUDE.md 참고
-   - 원칙: 순수 Vanilla CSS, 모바일 가독성(16~17.5px), 48px 이상 터치 영역,
+   - 원칙: 순수 Vanilla CSS, 큰 글자(본문 18~19.7px, 작은 글자도 17px 이상), 48px 이상 터치 영역,
            팝업·슬라이더·불필요한 장식 금지, 따뜻한 미니멀리즘 톤 유지
    ========================================================================== */
 
@@ -45,7 +45,7 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Base Reset & Mobile-First Legibility (16px–17.5px) */
+/* Base Reset & Legibility: 성도 평균 연령을 고려해 1rem = 18px 기준 (본문 18–19.7px) */
 *,
 *::before,
 *::after {
@@ -53,6 +53,7 @@
 }
 
 html {
+  font-size: 112.5%;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-height) + 1rem);
   color-scheme: light;
@@ -170,7 +171,7 @@ button {
 
 .eyebrow {
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -260,7 +261,7 @@ button {
 .btn--sm {
   min-block-size: 2.75rem;
   padding: 0.55rem 1.1rem;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 /* ==========================================================================
@@ -322,10 +323,22 @@ button {
 }
 
 .site-logo-en {
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   letter-spacing: 0.14em;
   color: var(--ink-muted);
   margin-block-start: 0.1rem;
+}
+
+/* 큰 글자에서도 좁은 휴대폰의 상단 메뉴가 화면 밖으로 밀리지 않도록 */
+@media (max-width: 27rem) {
+  .header-inner {
+    gap: 0.5rem;
+  }
+
+  .site-logo-en {
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+  }
 }
 
 .site-nav {
@@ -613,7 +626,7 @@ button {
 }
 
 .hero-kicker {
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   letter-spacing: 0.12em;
   color: rgba(247, 244, 238, 0.86);
   font-weight: 500;
@@ -712,7 +725,7 @@ button {
 }
 
 .quick-card-sub {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   color: var(--ink-muted);
   display: block;
   margin-block-start: 0.15rem;
@@ -749,7 +762,7 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--warm);
 }
@@ -782,7 +795,7 @@ button {
   align-items: center;
   gap: 0.55rem;
   min-block-size: 2.75rem;
-  font-size: 0.9375rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--ink);
   cursor: pointer;
@@ -840,14 +853,14 @@ button {
   border-radius: var(--radius-sm);
   display: grid;
   gap: 0.55rem;
-  font-size: 0.9375rem;
+  font-size: 0.95rem;
   color: var(--ink-secondary);
 }
 
 .scripture-meditation {
   padding-block-start: 0.65rem;
   border-block-start: 1px dashed var(--border-strong);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   color: var(--ink);
 }
 
@@ -857,7 +870,7 @@ button {
   align-items: center;
   gap: 0.75rem;
   padding-block-start: 0.5rem;
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   color: var(--ink-muted);
 }
 
@@ -896,7 +909,7 @@ button {
 }
 
 .prayer-badge {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: #dfc6a3;
   letter-spacing: 0.06em;
@@ -916,7 +929,7 @@ button {
   border-radius: 999px;
   background: transparent;
   color: var(--ink-on-dark-muted);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
 }
 
@@ -952,7 +965,7 @@ button {
 }
 
 .prayer-ref {
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   color: #dfc6a3;
 }
 
@@ -1028,7 +1041,7 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  font-size: 0.825rem;
+  font-size: 0.95rem;
   color: var(--warm);
   font-weight: 600;
 }
@@ -1047,7 +1060,7 @@ button {
 }
 
 .compact-desc {
-  font-size: 0.925rem;
+  font-size: 0.95rem;
   color: var(--ink-secondary);
 }
 
@@ -1116,7 +1129,7 @@ button {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: 0.95rem;
   color: var(--ink-muted);
 }
 
@@ -1131,7 +1144,7 @@ button {
 .album-ext {
   margin-block-start: auto;
   padding-block-start: 0.5rem;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--accent);
 }
@@ -1175,7 +1188,7 @@ button {
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background-color: var(--surface);
-  font-size: 0.925rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--ink-secondary);
 }
@@ -1217,7 +1230,7 @@ button {
   inset-block-start: 0;
   z-index: 1;
   padding: 0.95rem 1.25rem;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--ink-muted);
   background-color: var(--bg-subtle);
@@ -1303,7 +1316,7 @@ button {
 
   .data-table tbody td::before {
     content: attr(data-label);
-    font-size: 0.825rem;
+    font-size: 0.95rem;
     font-weight: 600;
     color: var(--ink-muted);
     flex-shrink: 0;
@@ -1423,7 +1436,7 @@ button {
 }
 
 .staff-role {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--warm);
 }
@@ -1433,7 +1446,7 @@ button {
 }
 
 .staff-card p {
-  font-size: 0.9375rem;
+  font-size: 0.95rem;
   color: var(--ink-secondary);
 }
 
@@ -1475,6 +1488,82 @@ button {
 
 .archive-item h3 {
   font-size: 1.18rem;
+}
+
+/* 교회소식 광고: 요약만 보이다가 누르면 전체 내용이 펼쳐짐 */
+.notice-accordion summary {
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+  min-block-size: 3rem;
+  cursor: pointer;
+}
+
+.notice-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.notice-title {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.compact-item .notice-title {
+  font-size: 1.0625rem;
+}
+
+.notice-preview {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-secondary);
+}
+
+.notice-accordion[open] .notice-preview,
+.notice-accordion[open] .notice-more-closed,
+.notice-accordion:not([open]) .notice-more-open {
+  display: none;
+}
+
+.notice-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.notice-more::after {
+  content: '';
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-block-start: -0.25rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+.notice-accordion[open] .notice-more::after {
+  margin-block-start: 0.25rem;
+  rotate: 225deg;
+}
+
+.notice-body {
+  display: grid;
+  gap: 0.6rem;
+  margin-block-start: 0.6rem;
+  padding: 1rem 1.1rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.compact-item .notice-body {
+  background-color: var(--bg);
 }
 
 .gospel-steps {
@@ -1539,7 +1628,7 @@ button {
 }
 
 .location-row dt {
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--ink-muted);
 }
@@ -1550,7 +1639,7 @@ button {
 }
 
 .copy-status {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--accent);
 }
@@ -1588,7 +1677,7 @@ button {
 }
 
 .offering-purpose {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--warm);
 }
@@ -1607,7 +1696,7 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 0.65rem;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   color: var(--ink-secondary);
 }
 
@@ -1625,7 +1714,7 @@ button {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  font-size: 0.925rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -1655,7 +1744,7 @@ button {
 }
 
 .footer-brand p {
-  font-size: 0.925rem;
+  font-size: 0.95rem;
   line-height: 1.8;
 }
 
@@ -1670,7 +1759,7 @@ button {
 }
 
 .footer-nav a {
-  font-size: 0.925rem;
+  font-size: 0.95rem;
   color: var(--ink-on-dark-muted);
 }
 
@@ -1684,7 +1773,7 @@ button {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   color: rgba(203, 196, 185, 0.8);
 }
 

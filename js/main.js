@@ -396,7 +396,7 @@ function renderOfferingCards(containers, offering) {
             (acc, idx) => `
           <div class="offering-card">
             <span class="offering-purpose">${escapeHtml(acc.purpose)}</span>
-            <p class="offering-number">${escapeHtml(acc.bank)} ${escapeHtml(acc.accountNumber)}</p>
+            <p class="offering-number">${escapeHtml(acc.bank)} <span style="white-space: nowrap;">${escapeHtml(acc.accountNumber)}</span></p>
             <div class="offering-meta">
               <span>예금주: ${escapeHtml(acc.holder)}</span>
               <button
@@ -440,6 +440,45 @@ function renderOfferingCards(containers, offering) {
   });
 }
 
+/** 광고 한 건: 제목과 한 줄 요약만 보이다가 누르면 전체 내용이 펼쳐집니다. */
+function renderNotice(item, itemClass) {
+  const title = item.title || '';
+  const paragraphs = [item.summary, item.detail].filter(Boolean);
+  const head = `
+    <span class="compact-meta">
+      <span class="tag-pill">${escapeHtml(item.category)}</span>
+      <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
+    </span>
+    <span class="notice-title">${escapeHtml(title)}</span>
+  `;
+
+  if (!paragraphs.length) {
+    return `<li class="${itemClass}">${head}</li>`;
+  }
+
+  // 긴 문장을 줄인 제목("…")은 그 자체가 요약이므로 같은 말을 미리보기로 반복하지 않습니다.
+  const titleIsExcerpt = title.endsWith('…') && paragraphs[0].startsWith(title.slice(0, -1));
+  const preview = titleIsExcerpt ? '' : `<span class="notice-preview">${escapeHtml(paragraphs[0])}</span>`;
+
+  return `
+    <li class="${itemClass}">
+      <details class="notice-accordion">
+        <summary>
+          ${head}
+          ${preview}
+          <span class="notice-more">
+            <span class="notice-more-closed">전체 내용 보기</span>
+            <span class="notice-more-open">접기</span>
+          </span>
+        </summary>
+        <div class="notice-body">
+          ${paragraphs.map((text) => `<p>${escapeHtml(text)}</p>`).join('')}
+        </div>
+      </details>
+    </li>
+  `;
+}
+
 async function initNewsAndEvents() {
   const homeNewsList = document.getElementById('home-news-list');
   const homeEventsList = document.getElementById('home-events-list');
@@ -472,21 +511,7 @@ async function initNewsAndEvents() {
       }
 
       if (homeNewsList) {
-        homeNewsList.innerHTML = announcements
-          .slice(0, 4)
-          .map(
-            (item) => `
-            <li class="compact-item">
-              <div class="compact-meta">
-                <span class="tag-pill">${escapeHtml(item.category)}</span>
-                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
-              </div>
-              <span class="compact-title">${escapeHtml(item.title)}</span>
-              ${item.summary ? `<p class="compact-desc">${escapeHtml(item.summary)}</p>` : ''}
-            </li>
-          `
-          )
-          .join('');
+        homeNewsList.innerHTML = announcements.slice(0, 4).map((item) => renderNotice(item, 'compact-item')).join('');
       }
 
       if (bulletinCard && newsData.bulletin) {
@@ -506,21 +531,7 @@ async function initNewsAndEvents() {
       }
 
       if (fullNewsList) {
-        fullNewsList.innerHTML = announcements
-          .map(
-            (item) => `
-            <li class="archive-item">
-              <div class="compact-meta">
-                <span class="tag-pill">${escapeHtml(item.category)}</span>
-                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
-              </div>
-              <h3>${escapeHtml(item.title)}</h3>
-              ${item.summary ? `<p class="compact-desc">${escapeHtml(item.summary)}</p>` : ''}
-              ${item.detail ? `<p class="compact-desc">${escapeHtml(item.detail)}</p>` : ''}
-            </li>
-          `
-          )
-          .join('');
+        fullNewsList.innerHTML = announcements.map((item) => renderNotice(item, 'archive-item')).join('');
       }
 
       if (volunteersBody && newsData.nextWeekVolunteers) {

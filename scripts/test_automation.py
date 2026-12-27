@@ -179,6 +179,15 @@ class AutomationTests(unittest.TestCase):
         _, masked, _ = parse_bulletin.parse_bulletin_text(raw_text, "2026-12-27", mask_names=True)
         self.assertEqual(masked[2]["people"], "정*자 장로(1부), 유*른 안수집사 · 서*미 권사(2부), 4여전도회(3부)")
 
+    def test_weekday_errors(self) -> None:
+        find = parse_bulletin.find_weekday_errors
+        self.assertEqual(
+            find("12월 31일(목) 밤 11시, 1월 1일(월) 오전 11시", "2026-12-27"),
+            ["1월 1일은 금요일인데 주보에는 (월)로 적혀 있습니다."],
+        )
+        raw_text = parse_bulletin.extract_pdf_text(ROOT_DIR / "bulletins" / "2026-12-27.pdf")
+        self.assertEqual(find(raw_text, "2026-12-27"), [])
+
     def test_title_split_ignores_times_and_dates(self) -> None:
         split = parse_bulletin.split_title
         self.assertEqual(split("구역장 모임이 2:30에 있습니다."), ("구역장 모임이 2:30에 있습니다", ""))

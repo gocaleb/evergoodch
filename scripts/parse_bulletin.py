@@ -320,6 +320,30 @@ def find_unread_items(raw_text: str) -> list[int]:
     return [n for n in range(1, max(items, default=0) + 1) if not items.get(n)]
 
 
+def find_weekday_errors(raw_text: str, bulletin_date: str) -> list[str]:
+    """
+    "1월 1일(월)"처럼 날짜와 요일이 맞지 않는 곳을 찾습니다.
+    날짜와 요일 중 어느 쪽이 틀렸는지 알 수 없으므로 고치지 않고 알리기만 합니다.
+    """
+    base = datetime.strptime(bulletin_date, "%Y-%m-%d")
+    errors: list[str] = []
+    for match in re.finditer(r"(\d{1,2})월\s*(\d{1,2})일\s*\(([월화수목금토일])\)", raw_text):
+        month, day, written = int(match.group(1)), int(match.group(2)), match.group(3)
+        candidates = []
+        for year in (base.year - 1, base.year, base.year + 1):
+            try:
+                candidates.append(datetime(year, month, day))
+            except ValueError:
+                continue
+        if not candidates:
+            continue
+        actual = "월화수목금토일"[min(candidates, key=lambda d: abs(d - base)).weekday()]
+        message = f"{month}월 {day}일은 {actual}요일인데 주보에는 ({written})로 적혀 있습니다."
+        if written != actual and message not in errors:
+            errors.append(message)
+    return errors
+
+
 def update_news_json(
     news_path: Path,
     bulletin_date: str,
@@ -329,6 +353,7 @@ def update_news_json(
     offering_accounts: list[dict],
     issue_no: str = "",
     unread_items: list[int] | None = None,
+    weekday_errors: list[str] | None = None,
 ) -> list[str]:
     """
     news.json을 새 주보 내용으로 갱신하고, 사람이 확인해야 할 문제 목록을 돌려줍니다.
@@ -336,7 +361,7 @@ def update_news_json(
     """
     updated = json.loads(news_path.read_text(encoding="utf-8")) if news_path.exists() else {}
     korean_date = format_korean_date(bulletin_date)
-    problems: list[str] = []
+    problems: list[str] = list(weekday_errors or [])
 
     if not announcements:
         problems.append("광고를 하나도 읽지 못해 PDF 안내 문구로 바꿨습니다.")
@@ -470,6 +495,7 @@ def main() -> int:
         offering_accounts,
         issue_no=issue_match.group(1) if issue_match else "",
         unread_items=unread_items,
+        weekday_errors=find_weekday_errors(raw_text, bulletin_date),
     )
     print(
         f"주보 파싱 완료 ({bulletin_date}): 광고 {len(announcements)}건, 봉사자 {len(volunteers)}건, 헌금계좌 {len(offering_accounts)}건 -> {args.output}"
