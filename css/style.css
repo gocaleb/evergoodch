@@ -353,6 +353,75 @@ button {
   align-items: center;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 3rem;
+  padding: 0.5rem 0.6rem;
+  margin-inline-start: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.lang-short {
+  display: none;
+}
+
+/* 영어로 볼 때는 로고의 영문 이름이 두 번 나오지 않게 합니다. */
+:lang(en) > body .site-logo-en {
+  display: none;
+}
+
+@media (max-width: 27rem) {
+  .lang-long {
+    display: none;
+  }
+
+  .lang-short {
+    display: inline;
+  }
+
+  .lang-switch {
+    justify-content: center;
+    min-inline-size: 3rem;
+    padding-inline: 0.25rem;
+    margin-inline-start: 0;
+  }
+
+  .site-nav .menu-button {
+    padding-inline: 0.7rem;
+  }
+
+  .site-header .site-logo {
+    gap: 0.5rem;
+  }
+
+  :lang(en) > body .site-logo-ko {
+    inline-size: 5.4rem;
+    white-space: normal;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 23rem) {
+  .site-logo-en,
+  .site-nav .menu-button svg {
+    display: none;
+  }
+}
+
+.lang-switch:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* 영어로 볼 때 번역이 끝나기 전의 한글이 비치지 않도록 */
+.is-translating body {
+  visibility: hidden;
+}
+
 .menu-button {
   anchor-name: --menu-button;
   display: inline-flex;
@@ -1947,4 +2016,15 @@ main .youtube-link {
   .sermon-card {
     border: 1px solid CanvasText;
   }
+}
+
+/* 영어는 한글보다 길어 좁은 칸에서 줄을 바꿉니다. */
+:lang(en) .sermon-part,
+:lang(en) .sermon-card-actions {
+  flex-wrap: wrap;
+}
+
+:lang(en) .btn {
+  white-space: normal;
+  text-align: center;
 }

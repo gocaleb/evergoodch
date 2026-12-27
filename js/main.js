@@ -7,7 +7,10 @@
  *   2) data/*.json 비동기 로드 및 페이지별 안전한 렌더링 (escapeHtml 필수)
  *   3) 요일별 '매일 기도 속으로' 자동 순환 (Asia/Seoul KST 기준)
  *   4) 온라인 헌금 계좌번호 및 교회 주소 1-tap 클립보드 복사
+ *   5) 영어 보기는 js/i18n.js가 맡습니다 (번역 사전: data/en.json)
  */
+import { translateScripture } from './en-rules.js';
+import { initLanguage, isEnglish, t } from './i18n.js';
 
 // 1. Popover API 조건부 폴리필 로드 (네이티브 미지원 구형 브라우저 대응)
 if (typeof HTMLElement !== 'undefined' && !Object.hasOwn(HTMLElement.prototype, 'popover')) {
@@ -219,6 +222,12 @@ const BIBLE_BOOK_CODES = Object.fromEntries(
 );
 
 function bibleUrl(scripture) {
+  if (isEnglish) {
+    const passage = translateScripture(scripture || '');
+    return passage
+      ? `https://www.biblegateway.com/passage/?search=${encodeURIComponent(passage.replace('–', '-'))}&version=NIV`
+      : '';
+  }
   const match = /^(\S+) (\d+)[장편](?: (\d+))?/.exec(scripture || '');
   const code = match && BIBLE_BOOK_CODES[match[1]];
   if (!code) return '';
@@ -232,7 +241,8 @@ function formatMonthDay(date) {
 
 // 주보에 본문 글이 있으면 펼쳐 보고, 없으면 성경 본문으로 바로 연결합니다.
 function renderScripture(service, linkText) {
-  const verses = service.previewVerses || [];
+  // 성경 본문은 자동 번역하지 않습니다. 영어로 볼 때는 영어 성경으로 연결합니다.
+  const verses = isEnglish ? [] : service.previewVerses || [];
   if (verses.length) {
     return `
         <details class="scripture-accordion">
@@ -287,9 +297,9 @@ function initShareButton(heading, services, page) {
 
   const lines = services
     .filter((service) => service.title)
-    .map((service) => `${service.part}: ${service.title} (${service.scripture})`);
-  const url = new URL(page, window.location.href).href;
-  const text = [`[늘좋은교회] ${heading}`, ...lines].join('\n');
+    .map((service) => `${t(service.part)}: ${t(service.title)} (${t(service.scripture)})`);
+  const url = new URL(isEnglish ? `${page}?lang=en` : page, window.location.href).href;
+  const text = [`[${t('늘좋은교회')}] ${t(heading)}`, ...lines].join('\n');
   const label = button.textContent;
 
   button.hidden = false;
@@ -880,7 +890,8 @@ function initCopyAddress() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  await initLanguage();
   initNavbar();
   initSermons();
   initDailyPrayer();

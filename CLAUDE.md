@@ -67,6 +67,7 @@
 ├── welcome.html                 # 새가족 안내 (방문 3단계, 복음 메시지 '첫 번째 만남', 영접기도, 5대 확신 성경구절)
 ├── css/style.css                # 통합 반응형 디자인 시스템
 ├── js/main.js                   # JSON 렌더링, Popover 내비게이션, 요일별 기도 순환(KST), 복사 버튼
+│   ├── lang.js, i18n.js, en-rules.js # 영어 보기 (언어 선택, 화면 글자 바꾸기, 날짜·성경·직분 규칙)
 ├── images/                      # 교회 대표 이미지 (images/README.md 참고)
 ├── bulletins/                   # 주간 주보 PDF 업로드 폴더 (현재 2026-12-27.pdf 반영)
 ├── .nojekyll                    # GitHub Pages 테스트 배포용 정적 서빙 설정
@@ -77,15 +78,20 @@
 │   ├── events.json              # 목회자 동향 및 주요 일정
 │   ├── evergoodch.ics           # 자동 생성 RFC 5545 캘린더 피드 (Asia/Seoul)
 │   ├── prayers.json             # 매일 기도 속으로 (핵심 한 문장 prayerShort + 짧은 말씀 + 접어둔 상세 기도제목 details)
+│   ├── en.json                  # 영어 번역 사전 (fixed: 정한 문장, auto: 자동 번역, glossary: 자동 복사본이라 직접 고치지 않음)
+│   ├── en-glossary.json         # 고정 영어 목록 (용어·성함, 사용자가 바꾸는 곳)
 │   └── albums.json              # 구글 포토 공유 앨범 목록
 ├── scripts/
 │   ├── sync_youtube.py          # @EverGoodChurch YouTube RSS 수집기 (API 키 불필요)
 │   ├── parse_bulletin.py        # 주보 PDF 파싱 (광고·봉사자·헌금 계좌 추출, 지난 주보 목록, 요일 오류 알림, 동일 날짜 중복 덮어쓰기 방지)
 │   ├── generate_calendar.py     # 구글 캘린더 병합 및 data/evergoodch.ics 생성기
+│   ├── translate_en.mjs         # 새 한글 문장만 영어로 자동 번역 (Cloudflare Workers AI)
+│   ├── test_translate.mjs       # 영어 번역 테스트
 │   └── test_automation.py       # 자동화 단위·통합 테스트
 └── .github/workflows/
     ├── sync-youtube.yml         # YouTube RSS 정기/수동 동기화 (YOUTUBE_CHANNEL_ID=UCNGH64ZQv0BFFgNmJsFX-qQ 설정 완료)
     ├── parse-bulletin.yml       # bulletins/**/*.pdf 푸시 시 자동 실행
+    ├── translate-en.yml         # 주보·설교·화면 글이 바뀌면 영어 자동 번역
     └── sync-calendar.yml        # data/events.json 변경 및 매일 자동 .ics 갱신
 ```
 
@@ -101,6 +107,11 @@
   - 순서: 알림 신청은 홈페이지 주소에 묶이므로 **Cloudflare 정식 공개 후에** 만듭니다. 테스트 주소에서 신청을 받으면 모두 다시 신청해야 합니다.
   - 안드로이드는 크롬에서 버튼을 누르고 허용하면 됩니다. 아이폰은 iOS 16.4 이상에서 "홈 화면에 추가"한 아이콘으로 열어야 합니다. 카카오톡 안에서 연 화면에서는 안 될 수 있어 크롬이나 사파리로 열도록 안내합니다.
   - 발송은 Cloudflare Workers 무료 사용량(실행 1회당 외부 요청 50건)을 넘지 않게 나누어 합니다. 이름이나 전화번호는 받지 않습니다. 시간은 오전 7시로 제안했습니다.
+- **영어 화면 (2026-12-27 공개, 여럿이 검토 중):** 사용자가 혼자 검증하기 어려워 올린 뒤 교인들과 함께 확인하기로 했습니다. 확인하는 주소는 `https://gocaleb.github.io/evergoodch/?lang=en`입니다. 고칠 말을 받으면 용어·성함은 `data/en-glossary.json`, 문장은 `data/en.json`의 `fixed`에 넣습니다.
+  - 확인을 받을 것: 권사(Kwonsa), 언약기도(Covenant Prayer), 다락방(Darakbang), 중직자(church officers), 성도님 성함의 영어 표기, 교단 영어 이름(The Presbyterian Church in Korea (Reformed)). 모두 임시로 정한 표기입니다.
+  - 자동 번역에 쓰는 저장소 비밀 값 2개(`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)는 사용자가 등록했고, 84개 문장 번역을 시험해 성공했습니다. 값을 파일에 적지 마세요.
+  - 새 주보를 올린 뒤에는 `Translate Website to English` 실행 결과와 영어 화면을 한 번 보세요.
+- **성도용 홈페이지 안내 PPT:** 만들어 사용자에게 전달했습니다(저장소에는 없음). 성도용 글에는 작업 이야기나 테스트 주소를 넣지 않습니다.
 - **받아야 할 정보:** 1월 23일 렘넌트 데이와 1월 26일 화요제자훈련의 시간. 주보에 없어 "시간 추후 안내"로 두었습니다.
 
 ### ① 교회 사진
@@ -132,6 +143,14 @@
 - **말씀 보기와 말씀 미리 보기:** 그 주일에 보는 말씀은 "말씀 보기"(홈, `sermons.html`), 금요일쯤 주보로 먼저 올라오는 다음 주일 말씀은 날짜를 붙여 "1월 3일 주일 말씀 미리 보기"(`preview.html`)로 나눕니다. 주보를 올리면 `data/preview.json`이 만들어지고, 그 주일 0시(한국 시간)부터 자동으로 "말씀 보기"에 나옵니다.
 - **공유:** "공유" 버튼은 휴대폰의 공유 창을 열어 카카오톡 단톡방을 고르게 합니다. 일반 단톡방 자동 발송은 공식 기능이 없어 쓰지 않습니다.
 - **성경 본문:** 개역개정은 저작권이 있으므로 본문을 자동으로 싣지 않고 대한성서공회 성경 읽기로 연결합니다. 링크는 해당 장 전체를 열고 시작 절을 함께 넘깁니다(`js/main.js` `bibleUrl`). 12월 27일 말씀에는 본문이 직접 들어 있습니다. 사용자가 대한성서공회 허락을 받으면 매주 본문이 화면에서 펼쳐지게 바꿀 수 있습니다.
+
+### 영어 보기 (2026-12-27 사용자 요청)
+- **영어 페이지를 따로 만들지 않습니다.** 한글 화면을 그대로 두고 `js/i18n.js`가 글자만 `data/en.json`의 번역으로 바꿉니다. 한글만 고치면 됩니다. 새 페이지에는 `<head>`에 `js/lang.js`를 넣으세요.
+- **고정 영어는 그때그때 바꿉니다(사용자 결정).** `data/en-glossary.json`만 고치면 이미 번역된 글에도 반영됩니다. 렘넌트 = Remnant는 사용자가 정했습니다.
+- 어색한 문장 하나를 고칠 때는 `data/en.json`의 `auto`에서 `fixed`로 옮겨 적습니다. `fixed`는 자동 번역이 덮어쓰지 않습니다.
+- 번역이 없는 문장은 한글 그대로 나옵니다. `node scripts/translate_en.mjs --check`로 목록을 봅니다.
+- 성경 본문은 자동 번역하지 않고 영어 성경(Bible Gateway, NIV)으로 연결합니다. 기도 카드의 짧은 구절은 저작권이 없는 영어 성경(WEB, KJV)에서 옮겼습니다.
+- 예금주는 이체할 때 필요하므로 영어 화면에도 한글 "늘좋은교회"를 함께 둡니다.
 
 ### 매일 기도 속으로 (홈 화면)
 - **컨셉:** 성도님들이 잠깐 보고 머릿속에 오래 머물도록 하는 **‘매일 기도 속으로’** 코너입니다(2026-12-27 사용자가 ‘매일 20초 기도’에서 이름을 바꿨습니다. ‘20초’라는 말은 쓰지 않습니다). 긴 기도문을 펼치지 않고 **핵심 한 문장(`prayerShort`) + 짧은 말씀 구절(`verseShort`, `reference`)**만 우선 크게 노출합니다.
@@ -166,6 +185,7 @@
    ```bash
    python3 scripts/test_automation.py
    node --check js/main.js
+   node --test scripts/test_translate.mjs
    for f in data/*.json; do jq empty "$f"; done
    ```
 
@@ -192,3 +212,9 @@
      - [ ] GitHub Pages 테스트 주소(`https://gocaleb.github.io/evergoodch/`) 반영 확인
    - **Claude 점검 결과 (2026-12-27):** 7개 요일의 `prayerShort`와 `details`가 주보 5면과 맞습니다. 360px과 1280px에서 7개 요일 전환과 펼침에 화면 넘침이나 오류가 없습니다. 요일 버튼이 45px이라 48px 기준에 맞게 키웠습니다.
 3. **이름 변경 (Claude 작업):** 사용자 요청으로 ‘매일 20초 기도’를 ‘매일 기도 속으로’로 바꿨습니다. 화면 구성은 그대로입니다.
+4. **영어 보기와 자동 번역 추가 (Claude 작업, PR 5):** 구조와 고치는 방법은 5장 "영어 보기", 운영 방법은 [`AUTOMATION.md`](AUTOMATION.md)를 보세요.
+
+### 다음 작업자에게 (2026-12-27 15:20 기준)
+- 작업을 시작하기 전에 최신 `main`을 받으세요. 주보, 유튜브, 캘린더, 영어 번역 자동화가 `main`에 직접 커밋합니다.
+- 한글 화면 글을 고치면 영어 사전의 열쇠(한글 원문)도 달라집니다. `main`에 올리면 자동 번역되지만, 정한 영어를 유지하려면 `data/en.json` `fixed`의 한글도 함께 고치세요.
+- 사용자 답을 기다리는 일은 4장에 모여 있습니다.

@@ -51,3 +51,15 @@ python3 scripts/generate_calendar.py
 # 전체 자동화 단위 테스트 실행
 python3 scripts/test_automation.py
 ```
+
+## 4. 영어 자동 번역 (`translate-en.yml`)
+
+주보, 설교, 일정, 기도제목이나 화면 글이 바뀌면 **새로 생긴 한글 문장만** 번역해 `data/en.json`에 저장합니다. 이미 번역된 문장은 다시 보내지 않습니다.
+
+1. **처음 한 번 준비:** 저장소 **Settings → Secrets and variables → Actions → Secrets**에 아래 두 값을 등록합니다. 값은 파일이나 대화에 적지 마세요.
+   - `CLOUDFLARE_API_TOKEN`: Cloudflare **Workers AI → REST API → Workers AI API 토큰 생성**에서 만든 토큰
+   - `CLOUDFLARE_ACCOUNT_ID`: 같은 화면에 나오는 계정 ID
+2. 등록하기 전에는 새 문장이 영어 화면에도 한글로 나오고, 실행 결과에 경고만 남습니다.
+3. **비용:** Workers AI 무료 사용량은 하루 10,000 뉴런입니다. 문장 7개를 번역하는 데 약 11 뉴런을 썼습니다(2026-12-27 확인). 무료 요금제에서는 한도를 넘으면 요금이 나오지 않고 요청이 거절됩니다.
+4. **고정 영어 바꾸기:** `data/en-glossary.json`을 고쳐 `main`에 커밋하면 이미 번역된 글까지 다시 맞춥니다.
+5. 한글이 남거나 전화번호가 달라진 번역은 쓰지 않습니다. 번역하지 못한 문장이 있으면 워크플로우가 실패로 알립니다.
