@@ -45,5 +45,5 @@ Cloudflare Pages 정적 호스팅을 위해 **순수 HTML / CSS / Vanilla JS**�
 
 - AI 작업 도구 안내 (Antigravity 등은 이 파일을 먼저 읽음): [`AGENTS.md`](AGENTS.md)
 - 전체 제작 방향 · 디자인/콘텐츠 원칙 · 코드 수정 주의사항: [`CLAUDE.md`](CLAUDE.md)
-- 임시 이미지 → 실제 교회 사진 교체 가이드: [`images/README.md`](images/README.md)
+- 사진 교체 가이드: [`images/README.md`](images/README.md)
 - Step 2 자동화(YouTube RSS · 주보 PDF · 캘린더 `.ics`) 운영 가이드: [`AUTOMATION.md`](AUTOMATION.md)

@@ -67,7 +67,7 @@
 ├── welcome.html                 # 새가족 안내 (방문 3단계, 복음 메시지 '첫 번째 만남', 영접기도, 5대 확신 성경구절)
 ├── css/style.css                # 통합 반응형 디자인 시스템
 ├── js/main.js                   # JSON 렌더링, Popover 내비게이션, 요일별 기도 순환(KST), 복사 버튼
-├── images/                      # 교회 대표 이미지 (현재 임시 이미지 → 추후 실제 사진 교체 예정, images/README.md 참고)
+├── images/                      # 교회 대표 이미지 (images/README.md 참고)
 ├── bulletins/                   # 주간 주보 PDF 업로드 폴더 (현재 2026-12-27.pdf 반영)
 ├── data/
 │   ├── sermons.json             # 1·2·3부 주일 말씀 + YouTube RSS 자동 동기화 아카이브
@@ -92,16 +92,8 @@
 
 ## 4. 현재 남은 작업 (TODO — 사진 및 외부 링크 교체)
 
-### ① 실제 교회 사진 교체 (최우선 예정 작업)
-현재 `images/` 폴더의 5개 JPG는 **임시 생성 이미지**입니다. 사용자가 실제 교회 사진을 전달하면 **파일명을 그대로 덮어쓰기**만 하면 모든 HTML·JSON에 즉시 반영됩니다. 상세 매핑은 [`images/README.md`](images/README.md)를 참고하세요.
-
-| 파일 경로 | 사용 위치 | 권장 비율 / 크기 | 비고 |
-| --- | --- | --- | --- |
-| `images/sanctuary-hero.jpg` | `index.html` 히어로 배경 | 16:9 가로 (1600×900 권장) | `fetchpriority="high"` 유지 |
-| `images/worship-word.jpg` | `about.html` 교회소개, `data/albums.json` 4번 | 4:3 가로 (1200×900 권장) | 본당 예배·성찬·말씀 사진 권장 |
-| `images/fellowship-community.jpg` | `welcome.html` 새가족, `data/albums.json` 3번 | 4:3 가로 (1200×900 권장) | 전교인 단체·환영 친교 사진 권장 |
-| `images/album-outdoor-retreat.jpg` | `data/albums.json` 1번 카드 | 4:3 가로 (1200×900 권장) | 야외 친교·가족캠프 사진 권장 |
-| `images/album-praise-night.jpg` | `data/albums.json` 2번 카드 | 4:3 가로 (1200×900 권장) | 렘넌트 특송·찬양 기도회 사진 권장 |
+### ① 교회 사진
+홈, 교회소개, 새가족 사진은 2026-12-27에 예전 홈페이지 앨범의 **실제 교회 사진**(2016~2017년)으로 바꿨습니다. 최근 사진을 받으면 같은 파일명으로 덮어쓰고 `alt`를 고칩니다. `album-*.jpg` 2장은 아직 임시 이미지이며 화면에 나오지 않습니다. 파일별 상태는 [`images/README.md`](images/README.md)를 참고하세요.
 
 - **주의:** 기존 워드프레스(`evergoodch.cafe24.com`)는 Cafe24 봇 방지 JS 쿠키(`cupid.js`)가 걸려 있으므로 **외부 URL을 `<img src>`로 직접 핫링크하지 마세요.** 반드시 로컬 `images/` 폴더에 JPG/WebP 파일로 저장해 커밋해야 합니다.
 

@@ -605,7 +605,7 @@ button {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  object-position: center 42%;
+  object-position: 8% 42%;
 }
 
 .hero-scrim {
