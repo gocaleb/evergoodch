@@ -108,11 +108,12 @@ def extract_scripture(title: str, description: str) -> str:
         match = SCRIPTURE_RE.search(source or "")
         if match:
             book, chapter, v_start, v_end = match.groups()
+            unit = "편" if book in ("시편", "시") else "장"
             if v_start and v_end:
-                return f"{book} {chapter}장 {v_start}–{v_end}절"
+                return f"{book} {chapter}{unit} {v_start}–{v_end}절"
             if v_start:
-                return f"{book} {chapter}장 {v_start}절"
-            return f"{book} {chapter}장"
+                return f"{book} {chapter}{unit} {v_start}절"
+            return f"{book} {chapter}{unit}"
     return "본문 확인"
 
 
@@ -251,6 +252,41 @@ def parse_rss_entries(xml_text: str) -> list[dict]:
     return entries
 
 
+def promote_preview(sermons: dict, preview: dict) -> dict:
+    """
+    주일이 된 '말씀 미리 보기'(data/preview.json)를 금주의 말씀(currentSunday)으로 옮깁니다.
+    있던 금주의 말씀은 지난 말씀(archive)으로 내려가고, 영상 주소는 다음 동기화 때 연결됩니다.
+    """
+    date = preview.get("date", "")
+    current = sermons.get("currentSunday", {})
+    services = [s for s in preview.get("services", []) if s.get("title")]
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    if not date or not services or date > today or date <= current.get("date", ""):
+        return sermons
+
+    promoted = json.loads(json.dumps(sermons, ensure_ascii=False))
+    previous = [
+        {
+            "id": f"{current['date']}-{s['id']}",
+            "date": current["date"],
+            "part": s["part"],
+            "title": s["title"],
+            "scripture": s["scripture"],
+            "preacher": s["preacher"],
+            "youtubeUrl": s.get("youtubeUrl", ""),
+            "summary": s.get("meditation", ""),
+        }
+        for s in current.get("services", [])
+    ]
+    promoted["archive"] = (previous + promoted.get("archive", []))[:10]
+    promoted["currentSunday"] = {
+        "date": date,
+        "sundayLabel": format_korean_sunday(date),
+        "services": services,
+    }
+    return promoted
+
+
 def merge_sermons_data(existing: dict, entries: list[dict], channel_id: str | None) -> dict:
     updated = json.loads(json.dumps(existing, ensure_ascii=False))
     updated["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d")
@@ -375,6 +411,9 @@ def main() -> int:
     entries = parse_rss_entries(xml_text)
 
     existing = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else {}
+    preview_path = args.output.parent / "preview.json"
+    if preview_path.exists():
+        existing = promote_preview(existing, json.loads(preview_path.read_text(encoding="utf-8")))
     merged = merge_sermons_data(existing, entries, args.channel_id or None)
 
     args.output.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

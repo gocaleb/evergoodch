@@ -6,9 +6,10 @@ Cloudflare Pages 정적 호스팅을 위해 **순수 HTML / CSS / Vanilla JS**�
 
 ```text
 /
-├── index.html                   # 메인 페이지 (히어로, 4대 빠른메뉴, 설교 미리읽기, 매일 1분 언약기도, 소식·일정, 앨범)
+├── index.html                   # 메인 페이지 (히어로, 4대 빠른메뉴, 주일 말씀 보기, 매일 1분 언약기도, 소식·일정, 앨범)
 ├── about.html                   # 교회소개 (2027 표어, 비전, 연혁, 섬기는 분들, 오시는 길)
-├── sermons.html                 # 예배·말씀 (예배시간 안내, 최신 주일설교 1·2·3부, 말씀 미리읽기, 지난 설교 아카이브)
+├── sermons.html                 # 예배·말씀 (예배시간 안내, 최신 주일설교 1·2·3부, 말씀 보기, 지난 설교 아카이브)
+├── preview.html                 # 말씀 미리 보기 (다가오는 주일)
 ├── news.html                    # 교회소식 (최근 주보 내용, PDF 주보 다운로드, 지난 주보, 목회자 동향 일정표 + .ics/구글캘린더, 다음 주 섬김이)
 ├── gallery.html                 # 늘좋은 앨범 (구글 포토 공유 앨범 링크 카드)
 ├── welcome.html                 # 새가족 안내 (환영 인사, 복음 메시지 '첫 번째 만남', 영접기도)
@@ -17,7 +18,7 @@ Cloudflare Pages 정적 호스팅을 위해 **순수 HTML / CSS / Vanilla JS**�
 ├── images/                      # 교회 예배당 및 앨범 대표 이미지
 ├── bulletins/                   # 주간 주보 PDF 업로드 폴더 (YYYY-MM-DD.pdf)
 ├── data/
-│   ├── sermons.json             # 최신 설교 및 1·2·3부 본문 미리보기
+│   ├── sermons.json             # 최신 설교 및 1·2·3부 본문
 │   ├── news.json                # 주간 교회소식, 주보 PDF 링크, 다음 주 봉사자, 온라인 헌금 계좌
 │   ├── events.json              # 목회자 동향 및 주요 일정
 │   ├── evergoodch.ics           # 자동 생성 RFC 5545 교회 일정 캘린더 피드

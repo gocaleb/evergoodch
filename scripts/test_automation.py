@@ -80,6 +80,17 @@ SAMPLE_BULLETIN_TEXT = """
 안내: 박성준 장로, 정민혜 권사
 """
 
+SAMPLE_ORDER_OF_WORSHIP = """\f
+예배순서
+1/2부예배 오전 9시 / 11시 • 설교 / 김완식 목사
+1부 : 첫 번째 제목 (행1:12-14)
+2부 : 두 번째 제목 (히 4:14-16)
+3부예배 오후 2시 • 설교 / 윤종혁 목사
+사 13:6-16
+세 번째 제목
+수요예배 오전 11시 • 설교 / 김완식 목사
+"""
+
 SAMPLE_EXTERNAL_ICS = """BEGIN:VCALENDAR
 VERSION:2.0
 BEGIN:VEVENT
@@ -179,6 +190,54 @@ class AutomationTests(unittest.TestCase):
         _, masked, _ = parse_bulletin.parse_bulletin_text(raw_text, "2026-12-27", mask_names=True)
         self.assertEqual(masked[2]["people"], "정*자 장로(1부), 유*른 안수집사 · 서*미 권사(2부), 4여전도회(3부)")
 
+    def test_sermon_preview(self) -> None:
+        services = parse_bulletin.parse_sermons(
+            parse_bulletin.extract_pdf_text(ROOT_DIR / "bulletins" / "2026-12-27.pdf")
+        )
+        self.assertEqual(
+            [(s["title"], s["scripture"]) for s in services],
+            [
+                ("평생 누려야 할 기도의 비밀!", "사도행전 1장 12–14절"),
+                ("", ""),  # 2부 제목은 PDF에 그림으로 들어가 읽을 수 없음
+                ("만국의 역사를 주관하시는 하나님!", "이사야 13장 6–16절"),
+            ],
+        )
+        self.assertEqual(parse_bulletin.format_scripture("요일 1:5-2:2"), "요한일서 1장 5절–2장 2절")
+        self.assertEqual(parse_bulletin.format_scripture("시 23:1"), "시편 23편 1절")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            sermons = {
+                "currentSunday": {
+                    "date": "2020-01-05",
+                    "services": [
+                        {"id": "sun-1", "part": "주일 1부 예배", "title": "지난 말씀", "scripture": "", "preacher": ""}
+                    ],
+                },
+                "archive": [],
+            }
+            (data_dir / "sermons.json").write_text(json.dumps(sermons), encoding="utf-8")
+
+            problems = parse_bulletin.update_preview_json(data_dir, "2020-01-12", services)
+            self.assertEqual(len(problems), 1)
+
+            # 직접 적어 둔 2부 제목은 같은 주보를 다시 읽어도 남습니다.
+            preview = json.loads((data_dir / "preview.json").read_text(encoding="utf-8"))
+            preview["services"][1].update(title="직접 적은 제목", scripture="히브리서 4장 14–16절")
+            (data_dir / "preview.json").write_text(json.dumps(preview), encoding="utf-8")
+            self.assertEqual(parse_bulletin.update_preview_json(data_dir, "2020-01-12", services), [])
+
+            # 다음 주보가 올라오면 지난 미리 보기는 금주의 말씀으로 옮겨집니다.
+            parse_bulletin.update_preview_json(data_dir, "2099-01-04", services)
+            moved = json.loads((data_dir / "sermons.json").read_text(encoding="utf-8"))
+            self.assertEqual(moved["currentSunday"]["date"], "2020-01-12")
+            self.assertEqual(moved["currentSunday"]["services"][1]["title"], "직접 적은 제목")
+            self.assertEqual(moved["archive"][0]["title"], "지난 말씀")
+
+            # 아직 오지 않은 주일은 옮기지 않습니다.
+            upcoming = json.loads((data_dir / "preview.json").read_text(encoding="utf-8"))
+            self.assertIs(sync_youtube.promote_preview(moved, upcoming), moved)
+
     def test_weekday_errors(self) -> None:
         find = parse_bulletin.find_weekday_errors
         self.assertEqual(
@@ -235,7 +294,7 @@ class AutomationTests(unittest.TestCase):
 
             # 정상 주보: 날짜·월 안내까지 새 주보 기준으로 바뀜
             news_path.write_text(original, encoding="utf-8")
-            res = self.run_parser(news_path, SAMPLE_BULLETIN_TEXT, "2027-01-31")
+            res = self.run_parser(news_path, SAMPLE_BULLETIN_TEXT + SAMPLE_ORDER_OF_WORSHIP, "2027-01-31")
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             news = json.loads(news_path.read_text(encoding="utf-8"))
             self.assertEqual(news["nextWeekVolunteers"]["serviceDate"], "다음 주 (2027년 2월 7일) 및 2월 봉사자")

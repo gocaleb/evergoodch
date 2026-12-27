@@ -31,6 +31,10 @@ async function fetchJson(path) {
   return response.json();
 }
 
+function getKoreaToday() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+}
+
 function getKoreaWeekdayIndex() {
   const weekdayName = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Seoul',
@@ -197,78 +201,181 @@ function initNavbar() {
 /* ==========================================================================
    Sermons Renderer (Home & sermons.html)
    ========================================================================== */
-function renderSundaySermonCards(container, data) {
-  const services = data.currentSunday?.services || [];
-  if (!services.length) return;
+// 대한성서공회 성경 읽기(개역개정) 주소에 쓰는 66권 코드입니다.
+const BIBLE_BOOK_CODES = Object.fromEntries(
+  (
+    '창세기 gen 출애굽기 exo 레위기 lev 민수기 num 신명기 deu 여호수아 jos 사사기 jdg 룻기 rut ' +
+    '사무엘상 1sa 사무엘하 2sa 열왕기상 1ki 열왕기하 2ki 역대상 1ch 역대하 2ch 에스라 ezr 느헤미야 neh ' +
+    '에스더 est 욥기 job 시편 psa 잠언 pro 전도서 ecc 아가 sng 이사야 isa 예레미야 jer 예레미야애가 lam ' +
+    '에스겔 ezk 다니엘 dan 호세아 hos 요엘 jol 아모스 amo 오바댜 oba 요나 jnh 미가 mic 나훔 nam 하박국 hab ' +
+    '스바냐 zep 학개 hag 스가랴 zec 말라기 mal 마태복음 mat 마가복음 mrk 누가복음 luk 요한복음 jhn ' +
+    '사도행전 act 로마서 rom 고린도전서 1co 고린도후서 2co 갈라디아서 gal 에베소서 eph 빌립보서 php ' +
+    '골로새서 col 데살로니가전서 1th 데살로니가후서 2th 디모데전서 1ti 디모데후서 2ti 디도서 tit 빌레몬서 phm ' +
+    '히브리서 heb 야고보서 jas 베드로전서 1pe 베드로후서 2pe 요한일서 1jn 요한이서 2jn 요한삼서 3jn 유다서 jud ' +
+    '요한계시록 rev'
+  )
+    .match(/\S+ \S+/g)
+    .map((pair) => pair.split(' '))
+);
 
-  container.innerHTML = services
-    .map(
-      (service) => `
-      <article class="sermon-card">
-        <div class="sermon-part">
-          <span>${escapeHtml(service.part)}</span>
-          <span class="sermon-time">${escapeHtml(service.time)}</span>
-        </div>
-        <h3>${escapeHtml(service.title)}</h3>
-        <p class="sermon-scripture">${escapeHtml(service.scripture)}</p>
+function bibleUrl(scripture) {
+  const match = /^(\S+) (\d+)[장편]/.exec(scripture || '');
+  const code = match && BIBLE_BOOK_CODES[match[1]];
+  return code ? `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${code}&chap=${match[2]}` : '';
+}
 
+function formatMonthDay(date) {
+  const [, month, day] = date.split('-').map(Number);
+  return `${month}월 ${day}일`;
+}
+
+// 주보에 본문 글이 있으면 펼쳐 보고, 없으면 성경 본문으로 바로 연결합니다.
+function renderScripture(service, linkText) {
+  const verses = service.previewVerses || [];
+  if (verses.length) {
+    return `
         <details class="scripture-accordion">
-          <summary>주일 말씀 미리 읽기</summary>
+          <summary>말씀 보기</summary>
           <div class="scripture-body">
-            ${(service.previewVerses || [])
-              .map((verse) => `<p>${escapeHtml(verse)}</p>`)
-              .join('')}
+            ${verses.map((verse) => `<p>${escapeHtml(verse)}</p>`).join('')}
             ${
               service.meditation
                 ? `<p class="scripture-meditation">${escapeHtml(service.meditation)}</p>`
                 : ''
             }
           </div>
-        </details>
+        </details>`;
+  }
+  const url = bibleUrl(service.scripture);
+  return url
+    ? `<a class="btn btn--outline" href="${url}" target="_blank" rel="noopener noreferrer">${linkText} ↗</a>`
+    : '';
+}
 
+function renderSermonCards(container, services, { youtubeUrl = '', linkText }) {
+  container.innerHTML = services
+    .map((service) => {
+      const videoUrl = youtubeUrl && (service.youtubeUrl || youtubeUrl);
+      return `
+      <article class="sermon-card">
+        <div class="sermon-part">
+          <span>${escapeHtml(service.part)}</span>
+          <span class="sermon-time">${escapeHtml(service.time)}</span>
+        </div>
+        <h3>${escapeHtml(service.title || '설교 제목은 주보에서 확인해 주세요')}</h3>
+        ${service.scripture ? `<p class="sermon-scripture">${escapeHtml(service.scripture)}</p>` : ''}
+        ${renderScripture(service, linkText)}
         <div class="sermon-card-actions">
           <span>${escapeHtml(service.preacher)}</span>
-          <a
-            class="youtube-link"
-            href="${escapeHtml(service.youtubeUrl || data.youtubeChannelUrl)}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            유튜브 설교 보기 ↗
-          </a>
+          ${
+            videoUrl
+              ? `<a class="youtube-link" href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer">유튜브 설교 보기 ↗</a>`
+              : ''
+          }
         </div>
       </article>
-    `
-    )
+    `;
+    })
     .join('');
+}
+
+// '공유' 버튼: 휴대폰의 공유 창(카카오톡 등)을 열고, 지원하지 않는 기기에서는 내용을 복사합니다.
+function initShareButton(heading, services, page) {
+  const button = document.querySelector('[data-share-sermons]');
+  if (!button) return;
+
+  const lines = services
+    .filter((service) => service.title)
+    .map((service) => `${service.part}: ${service.title} (${service.scripture})`);
+  const url = new URL(page, window.location.href).href;
+  const text = [`[늘좋은교회] ${heading}`, ...lines].join('\n');
+  const label = button.textContent;
+
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ text, url });
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      button.textContent = '복사했습니다';
+    } catch {
+      button.textContent = '복사하지 못했습니다';
+    }
+    setTimeout(() => {
+      button.textContent = label;
+    }, 2500);
+  });
+}
+
+// 다음 주일 날짜 (한국 시간 기준, 오늘이 주일이면 7일 뒤)
+function getNextSunday(today) {
+  const date = new Date(`${today}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 7 - date.getUTCDay());
+  return date.toISOString().slice(0, 10);
+}
+
+function renderPreviewPage(container, preview, today) {
+  const isReady = preview.date > today;
+  const label = formatMonthDay(isReady ? preview.date : getNextSunday(today));
+  document.getElementById('preview-heading').textContent = `${label} 주일 말씀 미리 보기`;
+
+  if (isReady) {
+    renderSermonCards(container, preview.services, { linkText: '본문 미리 읽기' });
+    initShareButton(`${label} 주일 말씀 미리 보기`, preview.services, 'preview.html');
+  } else {
+    container.innerHTML = `<p class="section-lead">${label} 주일 말씀은 금요일쯤 주보가 나오면 이곳에 올라옵니다.</p>`;
+  }
 }
 
 async function initSermons() {
   const homeContainer = document.getElementById('home-sermons');
   const pageSundayContainer = document.getElementById('sermons-sunday-list');
   const pageArchiveContainer = document.getElementById('sermons-archive-list');
+  const previewContainer = document.getElementById('preview-list');
+  const previewCardSub = document.getElementById('preview-card-sub');
   const sundayDateLabel = document.getElementById('sermons-sunday-label');
 
-  if (!homeContainer && !pageSundayContainer && !pageArchiveContainer) return;
+  if (!homeContainer && !pageSundayContainer && !previewContainer) return;
 
   try {
-    const data = await fetchJson('./data/sermons.json');
+    const [data, preview] = await Promise.all([
+      fetchJson('./data/sermons.json'),
+      fetchJson('./data/preview.json').catch(() => ({ date: '', services: [] })),
+    ]);
+    const today = getKoreaToday();
+
+    if (previewContainer) renderPreviewPage(previewContainer, preview, today);
+    if (previewCardSub) {
+      previewCardSub.textContent =
+        preview.date > today ? `${formatMonthDay(preview.date)} 주일 말씀` : '금요일쯤 올라옵니다';
+    }
 
     const heroYoutubeBtn = document.getElementById('hero-youtube-btn');
     if (heroYoutubeBtn && data.youtubeChannelUrl) {
       heroYoutubeBtn.setAttribute('href', data.youtubeChannelUrl);
     }
 
-    if (sundayDateLabel && data.currentSunday?.sundayLabel) {
-      sundayDateLabel.textContent = data.currentSunday.sundayLabel;
+    // 미리 보기로 올린 말씀은 그 주일이 되면 자동으로 '말씀 보기'에 나옵니다.
+    let current = data.currentSunday;
+    if (preview.date && preview.date <= today && preview.date > current.date) {
+      const [year] = preview.date.split('-');
+      current = { ...preview, sundayLabel: `${year}년 ${formatMonthDay(preview.date)} 주일 말씀` };
     }
 
-    if (homeContainer) {
-      renderSundaySermonCards(homeContainer, data);
-    }
-
-    if (pageSundayContainer) {
-      renderSundaySermonCards(pageSundayContainer, data);
+    const sundayContainer = homeContainer || pageSundayContainer;
+    if (sundayContainer) {
+      sundayDateLabel.textContent = current.sundayLabel;
+      renderSermonCards(sundayContainer, current.services, {
+        youtubeUrl: data.youtubeChannelUrl,
+        linkText: '말씀 보기',
+      });
+      initShareButton(`${formatMonthDay(current.date)} 주일 말씀`, current.services, 'sermons.html');
     }
 
     if (pageArchiveContainer) {
@@ -604,7 +711,7 @@ async function initNewsAndEvents() {
     if (homeEventsList || eventsTableBody) {
       const eventsData = await fetchJson('./data/events.json');
       // 끝난 일정은 다음 날(한국 시간)부터 자동으로 숨깁니다.
-      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+      const today = getKoreaToday();
       const schedule = (eventsData.pastoralSchedule || []).filter((evt) => (evt.endDate || evt.date) >= today);
       const placeAndNote = (evt) => [evt.location, evt.note].filter(Boolean).map(escapeHtml).join(' · ');
 

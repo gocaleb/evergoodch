@@ -169,6 +169,13 @@ button {
   max-inline-size: 40rem;
 }
 
+.section-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
 .eyebrow {
   font-family: var(--font-sans);
   font-size: 0.95rem;

@@ -6,7 +6,7 @@
     <title>대한예수교장로회 늘좋은교회 | 하나님 나라의 여정을 따라 영원한 작품을 남기자</title>
     <meta
       name="description"
-      content="대한예수교장로회 늘좋은교회 공식 홈페이지입니다. 위임목사 김완식, 2027년 표어, 주일 1·2·3부 예배 및 말씀 미리 읽기, 매일 1분 언약기도와 선교지 기도, 주보 PDF, 온라인 헌금 안내를 확인하세요."
+      content="대한예수교장로회 늘좋은교회 공식 홈페이지입니다. 위임목사 김완식, 2027년 표어, 주일 1·2·3부 예배 및 말씀, 매일 1분 언약기도와 선교지 기도, 주보 PDF, 온라인 헌금 안내를 확인하세요."
     />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -134,7 +134,7 @@
               </span>
             </a>
 
-            <a class="quick-card" href="#weekly-sermons">
+            <a class="quick-card" href="preview.html">
               <span class="quick-card-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
@@ -142,8 +142,8 @@
                 </svg>
               </span>
               <span>
-                <span class="quick-card-title">주일 말씀 미리보기</span>
-                <span class="quick-card-sub">1·2·3부 본문 묵상</span>
+                <span class="quick-card-title">말씀 미리 보기</span>
+                <span id="preview-card-sub" class="quick-card-sub">다음 주일 말씀</span>
               </span>
             </a>
 
@@ -176,18 +176,21 @@
         </div>
       </section>
 
-      <!-- 3. 금주의 설교 & 말씀 미리 읽기 -->
+      <!-- 3. 주일 말씀 보기 -->
       <section id="weekly-sermons" class="section reveal" aria-labelledby="weekly-sermons-heading">
         <div class="container">
           <div class="section-head">
             <div class="section-head-copy">
               <p class="eyebrow">Sunday Sermons</p>
-              <h2 id="weekly-sermons-heading" class="section-title">금주의 설교 &amp; 말씀 미리 읽기</h2>
+              <h2 id="weekly-sermons-heading" class="section-title">주일 말씀 보기</h2>
               <p id="sermons-sunday-label" class="section-lead">
-                주일 1·2·3부 예배 제목과 성경 본문을 먼저 읽고 기도로 예배를 준비해 보세요.
+                주일 1·2·3부 예배 제목과 성경 본문입니다.
               </p>
             </div>
-            <a class="more-link" href="sermons.html">예배·말씀 전체 보기 →</a>
+            <div class="section-head-actions">
+              <button class="btn btn--primary" type="button" data-share-sermons hidden>공유</button>
+              <a class="more-link" href="sermons.html">예배·말씀 전체 보기 →</a>
+            </div>
           </div>
 
           <div id="home-sermons" class="sermon-cards" aria-live="polite">
