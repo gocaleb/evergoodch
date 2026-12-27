@@ -1262,6 +1262,11 @@ button {
   color: var(--ink-secondary);
 }
 
+/* 봉사자 명단: 이름 중간이 아니라 쉼표 뒤에서 줄바꿈 */
+.people-group {
+  display: inline-block;
+}
+
 .time-accent {
   color: var(--accent);
   font-weight: 600;
@@ -1321,6 +1326,18 @@ button {
     color: var(--ink-muted);
     flex-shrink: 0;
     text-align: start;
+  }
+}
+
+/* 봉사자 표는 제목 줄에 역할이 있으므로 좁은 화면에서 "봉사자" 라벨 없이 넓게 씁니다. */
+@container (width < 600px) {
+  .data-table tbody td.people-cell {
+    display: block;
+    text-align: start;
+  }
+
+  .data-table tbody td.people-cell::before {
+    content: none;
   }
 }
 

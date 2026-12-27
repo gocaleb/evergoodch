@@ -479,6 +479,21 @@ function renderNotice(item, itemClass) {
   `;
 }
 
+/** 명단은 한 줄에 들어가면 한 줄로, 넘치면 쉼표 뒤에서만 줄이 바뀌도록 묶습니다. */
+function renderPeople(people) {
+  return String(people || '')
+    .split(/,\s*(?![^()]*\))/)
+    .map((group, i, all) => {
+      // 함께 맡은 분들(" · ")이 한 줄을 넘으면 이름과 직분 사이가 아니라 가운뎃점 뒤에서 나눕니다.
+      const names = `${group}${i < all.length - 1 ? ',' : ''}`.split(' · ');
+      const inner = names
+        .map((name, n) => `<span class="people-group">${escapeHtml(name)}${n < names.length - 1 ? ' ·' : ''}</span>`)
+        .join(' ');
+      return `<span class="people-group">${inner}</span>`;
+    })
+    .join(' ');
+}
+
 function bulletinFileName(date) {
   return `늘좋은교회-주보-${escapeHtml(date)}.pdf`;
 }
@@ -574,7 +589,7 @@ async function initNewsAndEvents() {
             (row) => `
             <tr>
               <th scope="row">${escapeHtml(row.role)}</th>
-              <td data-label="봉사자">${escapeHtml(row.people)}</td>
+              <td class="people-cell"><div>${renderPeople(row.people)}</div></td>
             </tr>
           `
           )
