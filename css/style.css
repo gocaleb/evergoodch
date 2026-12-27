@@ -169,6 +169,13 @@ button {
   max-inline-size: 40rem;
 }
 
+.section-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
 .eyebrow {
   font-family: var(--font-sans);
   font-size: 0.95rem;
@@ -598,7 +605,7 @@ button {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  object-position: center 42%;
+  object-position: 8% 42%;
 }
 
 .hero-scrim {
@@ -922,8 +929,8 @@ button {
 }
 
 .day-btn {
-  min-inline-size: 2.5rem;
-  min-block-size: 2.5rem;
+  min-inline-size: 2.7rem;
+  min-block-size: 2.7rem;
   padding: 0.35rem 0.6rem;
   border: 1px solid rgba(247, 244, 238, 0.24);
   border-radius: 999px;
@@ -1379,6 +1386,10 @@ button {
 
 /* 봉사자 표는 제목 줄에 역할이 있으므로 좁은 화면에서 "봉사자" 라벨 없이 넓게 씁니다. */
 @container (width < 600px) {
+  .data-table tbody td.is-empty {
+    display: none;
+  }
+
   .data-table tbody td.people-cell {
     display: block;
     text-align: start;
@@ -1668,6 +1679,31 @@ button {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--accent);
+}
+
+/* 전화번호는 중간에서 줄이 바뀌지 않게 하고, 본문 안의 링크는 손가락으로 누르기 쉽게 */
+a[href^='tel:'],
+.more-link,
+.sermon-time {
+  white-space: nowrap;
+}
+
+.location-row dd a,
+main .youtube-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 3rem;
+}
+
+.btn[href^='tel:'] {
+  padding-inline: 1rem;
+}
+
+/* 좁은 화면에서 표어가 "따라"만 다음 줄로 떨어지지 않게 */
+@media (max-width: 34rem) {
+  .hero-title {
+    font-size: clamp(1.35rem, 7.2vw, 1.85rem);
+  }
 }
 
 .gospel-steps {

@@ -17,6 +17,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from sync_youtube import BIBLE_BOOKS, PART_INFO, extract_preacher, promote_preview
+
 KST = ZoneInfo("Asia/Seoul")
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_BULLETINS_DIR = ROOT_DIR / "bulletins"
@@ -33,6 +35,11 @@ OFFERING_ACCOUNT_RE = re.compile(
     r"\s+([\d-]+)"
     r"(?:\s*/\s*예금주\s*[:：]?\s*([^\n/]+))?"
 )
+
+# BIBLE_BOOKS는 66권의 전체 이름 다음에 약자가 같은 순서로 이어집니다.
+_BOOKS = BIBLE_BOOKS.split("|")
+BOOK_FULL_NAME = {name: _BOOKS[i % 66] for i, name in enumerate(_BOOKS)}
+SCRIPTURE_REF = rf"(?:{BIBLE_BOOKS})\s*\d{{1,3}}\s*:\s*\d{{1,3}}(?:\s*[-~–]\s*(?:\d{{1,3}}\s*:\s*)?\d{{1,3}})?"
 
 EXIT_NEEDS_REVIEW = 2  # news.json은 갱신했지만 사람이 확인해야 하는 상태
 
@@ -337,6 +344,106 @@ def parse_announcement_items(raw_text: str) -> list[tuple[int | None, str]]:
     return [(number, clean_line(text)) for number, text in items]
 
 
+def format_scripture(ref: str) -> str:
+    """'행1:12-14' -> '사도행전 1장 12–14절'"""
+    match = re.fullmatch(
+        rf"({BIBLE_BOOKS})\s*(\d+)\s*:\s*(\d+)(?:\s*[-~–]\s*(?:(\d+)\s*:\s*)?(\d+))?", ref.strip()
+    )
+    if not match:
+        return ref.strip()
+    book, chapter, first, last_chapter, last = match.groups()
+    name = BOOK_FULL_NAME[book]
+    unit = "편" if name == "시편" else "장"
+    text = f"{name} {chapter}{unit} {first}"
+    if last_chapter:
+        return f"{text}절–{last_chapter}{unit} {last}절"
+    return f"{text}–{last}절" if last else f"{text}절"
+
+
+def parse_sermons(raw_text: str) -> list[dict]:
+    """
+    예배순서 면에서 주일 1·2·3부 설교 제목과 본문을 읽습니다.
+    그림으로 들어가 읽을 수 없는 부는 title과 scripture를 빈 문자열로 둡니다.
+    """
+    page = next((p for p in raw_text.split("\f") if "예배순서" in re.sub(r"\s+", "", p)), "")
+    found: dict[int, tuple[str, str]] = {}
+    preachers: dict[int, str] = {}
+    in_third = False
+    third_ref = ""
+    with_ref = re.compile(rf"(.+?)\s*\(({SCRIPTURE_REF})\)$")
+
+    for raw_line in page.splitlines():
+        line = clean_line(raw_line)
+        compact = line.replace(" ", "")
+        if not line:
+            continue
+        if compact.startswith("1/2부예배"):
+            preachers[1] = preachers[2] = extract_preacher(line)
+            continue
+        if compact.startswith("3부예배"):
+            in_third = True
+            preachers[3] = extract_preacher(line)
+            continue
+        if compact.startswith(("수요예배", "금요기도회", "새벽기도회")):
+            break
+
+        body = re.sub(r"^(?:설\s*교|성경\s*봉독)\s+", "", line)
+        numbered = re.match(r"([12])부\s*[:：]\s*(.+)$", body)
+        if numbered and not in_third:
+            sermon = with_ref.fullmatch(numbered.group(2))
+            if sermon:
+                found[int(numbered.group(1))] = (sermon.group(1), format_scripture(sermon.group(2)))
+        elif in_third and 3 not in found:
+            sermon = with_ref.fullmatch(body)
+            if sermon:
+                found[3] = (sermon.group(1), format_scripture(sermon.group(2)))
+            elif re.fullmatch(SCRIPTURE_REF, body):
+                third_ref = format_scripture(body)
+            elif third_ref and not re.match(r"(?:기\s*도|특\s*송|축\s*도|찬\s*송)\s", body):
+                found[3] = (body, third_ref)
+
+    services = []
+    for number, (service_id, part, time) in PART_INFO.items():
+        title, scripture = found.get(number, ("", ""))
+        services.append(
+            {
+                "id": service_id,
+                "part": part,
+                "time": time,
+                "title": title,
+                "scripture": scripture,
+                "preacher": preachers.get(number, "김완식 위임목사"),
+            }
+        )
+    return services
+
+
+def update_preview_json(data_dir: Path, bulletin_date: str, services: list[dict]) -> list[str]:
+    """'말씀 미리 보기'용 data/preview.json을 저장하고, 읽지 못한 설교를 알립니다."""
+    preview_path = data_dir / "preview.json"
+    sermons_path = data_dir / "sermons.json"
+    previous = json.loads(preview_path.read_text(encoding="utf-8")) if preview_path.exists() else {}
+
+    if previous.get("date") == bulletin_date:
+        # 읽지 못한 제목을 사람이 직접 적어 두었으면 다시 읽을 때 지우지 않습니다.
+        written = {s["id"]: s for s in previous.get("services", [])}
+        services = [s if s["title"] else written.get(s["id"], s) for s in services]
+    elif sermons_path.exists():
+        # 새 주보로 덮어쓰기 전에, 지난 주일 말씀이 아직 옮겨지지 않았으면 먼저 옮깁니다.
+        sermons = json.loads(sermons_path.read_text(encoding="utf-8"))
+        promoted = promote_preview(sermons, previous)
+        if promoted is not sermons:
+            sermons_path.write_text(json.dumps(promoted, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    data = {"date": bulletin_date, "services": services}
+    preview_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return [
+        f"{s['part']} 설교 제목과 본문을 읽지 못했습니다. data/preview.json에 직접 적어 주세요."
+        for s in services
+        if not s["title"]
+    ]
+
+
 def find_unread_items(raw_text: str) -> list[int]:
     """번호는 있는데 글자가 없는 광고(PDF에 그림으로 들어간 항목)와 건너뛴 번호를 찾습니다."""
     items = {number: text for number, text in parse_announcement_items(raw_text) if number}
@@ -376,7 +483,7 @@ def update_news_json(
     offering_accounts: list[dict],
     issue_no: str = "",
     unread_items: list[int] | None = None,
-    weekday_errors: list[str] | None = None,
+    other_problems: list[str] | None = None,
 ) -> list[str]:
     """
     news.json을 새 주보 내용으로 갱신하고, 사람이 확인해야 할 문제 목록을 돌려줍니다.
@@ -384,7 +491,7 @@ def update_news_json(
     """
     updated = json.loads(news_path.read_text(encoding="utf-8")) if news_path.exists() else {}
     korean_date = format_korean_date(bulletin_date)
-    problems: list[str] = list(weekday_errors or [])
+    problems: list[str] = list(other_problems or [])
 
     if not announcements:
         problems.append("광고를 하나도 읽지 못해 PDF 안내 문구로 바꿨습니다.")
@@ -516,7 +623,10 @@ def main() -> int:
         offering_accounts,
         issue_no=issue_match.group(1) if issue_match else "",
         unread_items=unread_items,
-        weekday_errors=find_weekday_errors(raw_text, bulletin_date),
+        other_problems=[
+            *find_weekday_errors(raw_text, bulletin_date),
+            *update_preview_json(args.output.parent, bulletin_date, parse_sermons(raw_text)),
+        ],
     )
     update_past_bulletins(args.output, args.bulletins_dir, bulletin_date)
     print(

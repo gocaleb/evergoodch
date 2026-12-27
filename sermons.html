@@ -6,8 +6,11 @@
     <title>예배·말씀 | 대한예수교장로회 늘좋은교회</title>
     <meta
       name="description"
-      content="늘좋은교회 정기 예배시간 안내(주일 1·2·3부, 수요예배, 철야기도회, 새벽기도회, 교육기관), 최신 주일설교 및 말씀 미리 읽기, 지난 주 메시지 요약 아카이브입니다."
+      content="늘좋은교회 정기 예배시간 안내(주일 1·2·3부, 수요예배, 철야기도회, 새벽기도회, 교육기관), 주일 말씀 보기, 지난 주 메시지 요약 아카이브입니다."
     />
+    <meta property="og:site_name" content="늘좋은교회" />
+    <meta property="og:title" content="늘좋은교회 주일 말씀" />
+    <meta property="og:description" content="주일 예배의 설교 제목과 성경 본문을 확인하세요." />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -69,7 +72,7 @@
           <p class="eyebrow">Worship &amp; Word</p>
           <h1>예배 · 말씀</h1>
           <p>
-            정기 예배시간 안내와 이번 주일 1·2·3부 말씀 미리 읽기, 그리고 지난 주 메시지 요약을
+            정기 예배시간 안내와 주일 1·2·3부 말씀, 그리고 지난 주 메시지 요약을
             한눈에 확인하실 수 있습니다.
           </p>
           <div style="margin-top: 0.5rem;">
@@ -82,6 +85,10 @@
             >
               유튜브 예배 생방송 · 설교 채널 ↗
             </a>
+          </div>
+          <div class="sub-switcher" role="navigation" aria-label="예배·말씀 하위 메뉴">
+            <a class="sub-pill" href="sermons.html" aria-current="page">예배시간 · 말씀 보기</a>
+            <a class="sub-pill" href="preview.html">말씀 미리 보기</a>
           </div>
         </div>
       </section>
@@ -159,15 +166,16 @@
         </div>
       </section>
 
-      <!-- 최신 주일설교 및 말씀 미리 읽기 -->
-      <section class="section section--subtle" aria-labelledby="sunday-preview-heading">
+      <!-- 주일 말씀 보기 -->
+      <section class="section section--subtle" aria-labelledby="sunday-sermons-heading">
         <div class="container">
           <div class="section-head">
             <div class="section-head-copy">
               <p class="eyebrow">This Sunday</p>
-              <h2 id="sunday-preview-heading" class="section-title">최신 주일설교 &amp; 말씀 미리 읽기</h2>
-              <p id="sermons-sunday-label" class="section-lead">주일 1·2·3부 본문을 클릭해 미리 묵상해 보세요.</p>
+              <h2 id="sunday-sermons-heading" class="section-title">주일 말씀 보기</h2>
+              <p id="sermons-sunday-label" class="section-lead">주일 1·2·3부 예배 제목과 성경 본문입니다.</p>
             </div>
+            <button class="btn btn--primary" type="button" data-share-sermons hidden>공유</button>
           </div>
 
           <div id="sermons-sunday-list" class="sermon-cards" aria-live="polite">

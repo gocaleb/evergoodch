@@ -43,6 +43,18 @@ def escape_ics(text: str) -> str:
     )
 
 
+def is_all_day(event: dict) -> bool:
+    """시각이 적혀 있지 않은 일정은 임의의 시각을 넣지 않고 종일 일정으로 만듭니다."""
+    return not re.search(r"\d{1,2}\s*:\s*\d{2}", event.get("timeLabel", ""))
+
+
+def all_day_range(event: dict) -> tuple[str, str]:
+    """캘린더 규격상 종료일은 마지막 날의 다음 날입니다."""
+    start = datetime.strptime(event["date"], "%Y-%m-%d")
+    end = datetime.strptime(event.get("endDate") or event["date"], "%Y-%m-%d") + timedelta(days=1)
+    return start.strftime("%Y%m%d"), end.strftime("%Y%m%d")
+
+
 def parse_start_end_kst(event: dict) -> tuple[datetime, datetime]:
     date_str = event.get("date", "")
     base_date = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=KST)
@@ -74,12 +86,14 @@ def parse_start_end_kst(event: dict) -> tuple[datetime, datetime]:
 
 def build_google_calendar_url(event: dict, start_dt: datetime, end_dt: datetime) -> str:
     dates_param = f"{start_dt.strftime('%Y%m%dT%H%M%S')}/{end_dt.strftime('%Y%m%dT%H%M%S')}"
+    if is_all_day(event):
+        dates_param = "/".join(all_day_range(event))
     params = {
         "action": "TEMPLATE",
         "text": f"[늘좋은교회] {event.get('title', '')}",
         "dates": dates_param,
         "ctz": "Asia/Seoul",
-        "location": event.get("location", "대한예수교장로회 늘좋은교회"),
+        "location": event.get("location") or "",
         "details": event.get("note", ""),
     }
     return "https://calendar.google.com/calendar/render?" + urllib.parse.urlencode(params)
@@ -194,15 +208,22 @@ def generate_ics_content(schedule: list[dict]) -> str:
     for event in schedule:
         start_dt, end_dt = parse_start_end_kst(event)
         uid_base = event.get("id") or hashlib.sha1(f"{event.get('date')}-{event.get('title')}".encode()).hexdigest()[:12]
+        if is_all_day(event):
+            first_day, day_after = all_day_range(event)
+            when = [f"DTSTART;VALUE=DATE:{first_day}", f"DTEND;VALUE=DATE:{day_after}"]
+        else:
+            when = [
+                f"DTSTART;TZID=Asia/Seoul:{start_dt.strftime('%Y%m%dT%H%M%S')}",
+                f"DTEND;TZID=Asia/Seoul:{end_dt.strftime('%Y%m%dT%H%M%S')}",
+            ]
         lines.extend(
             [
                 "BEGIN:VEVENT",
                 f"UID:{uid_base}@evergoodch.org",
                 f"DTSTAMP:{dtstamp}",
-                f"DTSTART;TZID=Asia/Seoul:{start_dt.strftime('%Y%m%dT%H%M%S')}",
-                f"DTEND;TZID=Asia/Seoul:{end_dt.strftime('%Y%m%dT%H%M%S')}",
+                *when,
                 f"SUMMARY:{escape_ics(event.get('title', ''))}",
-                f"LOCATION:{escape_ics(event.get('location', '대한예수교장로회 늘좋은교회'))}",
+                f"LOCATION:{escape_ics(event.get('location') or '')}",
                 f"DESCRIPTION:{escape_ics(event.get('note', ''))}",
                 "END:VEVENT",
             ]
