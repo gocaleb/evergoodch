@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -252,32 +253,73 @@ def format_korean_sunday(date_str: str) -> str:
         return f"{date_str} 주일 말씀"
 
 
-def _fetch_url_text(url: str, timeout: int = 20) -> str:
+RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
+
+
+def _fetch_url_text(
+    url: str,
+    timeout: int = 20,
+    *,
+    retries: int = 3,
+    backoff_seconds: tuple[float, ...] = (2.0, 5.0, 10.0),
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> str:
     req = urllib.request.Request(
         url,
         headers={"User-Agent": "EvergoodChurchBot/1.0 (+https://github.com/gocaleb/evergoodch)"},
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8")
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode("utf-8")
+        except urllib.error.HTTPError as err:
+            if err.code not in RETRYABLE_HTTP_CODES or attempt >= retries:
+                raise
+            delay = backoff_seconds[min(attempt, len(backoff_seconds) - 1)]
+            print(f"::warning::YouTube 응답 지연(HTTP {err.code}), {delay:.0f}초 후 재시도합니다 ({attempt + 1}/{retries}): {url}")
+            sleep_fn(delay)
+        except (urllib.error.URLError, OSError) as err:
+            if attempt >= retries:
+                raise
+            delay = backoff_seconds[min(attempt, len(backoff_seconds) - 1)]
+            print(f"::warning::YouTube 연결 일시 오류({err}), {delay:.0f}초 후 재시도합니다 ({attempt + 1}/{retries}): {url}")
+            sleep_fn(delay)
+    raise RuntimeError(f"Unreachable retry loop for {url}")
 
 
 def fetch_rss_xml(channel_id: str) -> str:
     return _fetch_url_text(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}")
 
 
-def fetch_rss_xmls(channel_id: str) -> list[str]:
+def fetch_rss_xmls(
+    channel_id: str,
+    *,
+    fetch_fn: Callable[[str], str] = _fetch_url_text,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> list[str]:
     """
     일반 영상 전용 피드(UULF)와 채널 전체 피드를 함께 수집합니다.
-    UULF는 쇼츠를 제외하므로 쇼츠가 많이 올라와도 일반 설교 15편을 놓치지 않습니다.
+    - UULF는 쇼츠를 제외하므로 쇼츠가 많이 올라와도 일반 설교 15편을 놓치지 않습니다.
+    - 두 피드 중 하나가 YouTube 일시 오류(503 등)로 실패해도 나머지 피드로 동기화를 이어갑니다.
     """
-    xmls: list[str] = []
+    urls: list[str] = []
     if channel_id.startswith("UC") and len(channel_id) > 2:
-        longform_url = f"https://www.youtube.com/feeds/videos.xml?playlist_id=UULF{channel_id[2:]}"
+        urls.append(f"https://www.youtube.com/feeds/videos.xml?playlist_id=UULF{channel_id[2:]}")
+    urls.append(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}")
+
+    xmls: list[str] = []
+    last_error: Exception | None = None
+    for idx, url in enumerate(urls):
+        if idx > 0:
+            sleep_fn(1.0)
         try:
-            xmls.append(_fetch_url_text(longform_url))
-        except (urllib.error.URLError, OSError):
-            pass
-    xmls.append(fetch_rss_xml(channel_id))
+            xmls.append(fetch_fn(url))
+        except (urllib.error.URLError, OSError) as err:
+            last_error = err
+            print(f"::warning::YouTube RSS 피드 조회 실패(건너뜀): {url} ({err})")
+
+    if not xmls and last_error is not None:
+        raise last_error
     return xmls
 
 

@@ -13,7 +13,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
+from io import BytesIO
 from pathlib import Path
+from unittest import mock
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR / "scripts"))
@@ -193,6 +196,54 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual([a["id"] for a in cleaned["archive"]], ["arc-2026-12-20-am", "arc-2026-12-20-pm"])
         self.assertEqual(cleaned["archive"][0]["youtubeUrl"], sync_youtube.DEFAULT_CHANNEL_VIDEOS_URL)
         self.assertEqual(cleaned["archive"][1]["youtubeUrl"], "https://www.youtube.com/watch?v=C2q8B6RMCZg")
+
+    def test_youtube_rss_retry_and_partial_fallback(self) -> None:
+        # 일시적 HTTP 503은 재시도 후 정상 수신
+        attempts = {"count": 0}
+        sleeps: list[float] = []
+
+        class _FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b"<feed/>"
+
+        def fake_urlopen(req, timeout=20):
+            attempts["count"] += 1
+            if attempts["count"] == 1:
+                raise urllib.error.HTTPError(req.full_url, 503, "Service Unavailable", {}, BytesIO(b""))
+            return _FakeResp()
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            text = sync_youtube._fetch_url_text(
+                "https://www.youtube.com/feeds/videos.xml?channel_id=UCtest",
+                retries=2,
+                backoff_seconds=(1.0, 2.0),
+                sleep_fn=sleeps.append,
+            )
+        self.assertEqual(text, "<feed/>")
+        self.assertEqual(attempts["count"], 2)
+        self.assertEqual(sleeps, [1.0])
+
+        # UULF 피드가 성공하고 channel_id 피드가 503으로 실패해도 중단하지 않고 계속 진행
+        def flaky_fetch(url: str) -> str:
+            if "playlist_id=UULF" in url:
+                return "<feed>uulf</feed>"
+            raise urllib.error.HTTPError(url, 503, "Service Unavailable", {}, BytesIO(b""))
+
+        xmls = sync_youtube.fetch_rss_xmls("UC1234567890", fetch_fn=flaky_fetch, sleep_fn=lambda _: None)
+        self.assertEqual(xmls, ["<feed>uulf</feed>"])
+
+        # 두 피드 모두 실패할 때만 오류 발생
+        def always_fail(url: str) -> str:
+            raise urllib.error.HTTPError(url, 503, "Service Unavailable", {}, BytesIO(b""))
+
+        with self.assertRaises(urllib.error.HTTPError):
+            sync_youtube.fetch_rss_xmls("UC1234567890", fetch_fn=always_fail, sleep_fn=lambda _: None)
 
     def test_bulletin_preserves_phone_and_extracts_offering_accounts(self) -> None:
         announcements, volunteers, offering_accounts = parse_bulletin.parse_bulletin_text(
