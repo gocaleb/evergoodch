@@ -133,7 +133,7 @@ button {
   inset-block-start: 1rem;
 }
 
-/* Popover pre-polyfill safety rule */
+/* Popover API가 없는 브라우저: js/main.js가 '.\:popover-open' 클래스로 여닫음 */
 @supports not selector(:popover-open) {
   [popover]:not(.\:popover-open) {
     display: none;
@@ -447,9 +447,10 @@ button {
   inset-block-start: var(--header-height);
   inset-block-start: anchor(--menu-button bottom);
   inset-inline-end: var(--container-pad);
-  inline-size: min(84dvw, 19.5rem);
-  max-inline-size: calc(100dvw - 2rem);
+  inline-size: min(84vw, 19.5rem);
+  max-inline-size: calc(100vw - 2rem);
   block-size: fit-content;
+  max-block-size: calc(100vh - 6rem);
   max-block-size: calc(100dvh - 6rem);
   margin: 0.5rem 0 0;
   padding: 0.75rem;

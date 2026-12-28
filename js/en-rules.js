@@ -45,6 +45,8 @@ const INITIALS = 'g,kk,n,d,tt,r,m,b,pp,s,ss,,j,jj,ch,k,t,p,h'.split(',');
 const VOWELS = 'a,ae,ya,yae,eo,e,yeo,ye,o,wa,wae,oe,yo,u,wo,we,wi,yu,eu,ui,i'.split(',');
 const FINALS = ',k,k,k,n,n,n,t,l,k,m,l,l,l,p,l,m,p,p,t,t,ng,t,t,k,t,p,t'.split(',');
 
+// Object.hasOwn이 없는 오래된 브라우저에서도 동작하도록
+const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 export const hasKorean = (text) => /[가-힣]/.test(text);
 export const normalize = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
 
@@ -55,7 +57,7 @@ function romanize(syllable) {
 }
 
 function romanizeName(name, dictionary) {
-  if (Object.hasOwn(dictionary, name)) return dictionary[name];
+  if (hasOwn(dictionary, name)) return dictionary[name];
   const family = SURNAMES[name[0]] || romanize(name[0]).replace(/^./, (c) => c.toUpperCase());
   const given = [...name.slice(1)].map((syllable) => romanize(syllable).replace(/^./, (c) => c.toUpperCase()));
   return `${family} ${given.join('-')}`;
@@ -110,7 +112,7 @@ const RULES = [
 export function translate(raw, dictionary) {
   const text = normalize(raw);
   if (!hasKorean(text)) return text;
-  if (Object.hasOwn(dictionary, text)) return dictionary[text];
+  if (hasOwn(dictionary, text)) return dictionary[text];
 
   const scripture = translateScripture(text);
   if (scripture) return scripture;
