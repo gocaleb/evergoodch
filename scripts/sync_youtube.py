@@ -139,7 +139,7 @@ def is_sermon_video(title: str) -> bool:
         return False
     if SHORTS_TAG_RE.search(stripped):
         return False
-    if any(k in stripped for k in ("율동", "전야축제", "FAMILY FESTIVAL", "특송")):
+    if any(k in stripped for k in ("율동", "전야축제", "FAMILY FESTIVAL", "특송", "주일학교")):
         return False
     return any(k in stripped for k in SERMON_KEYWORDS) or bool(SCRIPTURE_RE.search(stripped))
 
@@ -161,7 +161,7 @@ def detect_service_part(title: str) -> tuple[int | None, str]:
         return None, "금요기도회"
     if "새벽예배" in title or "새벽기도" in title:
         return None, "새벽예배"
-    if "주일" in title:
+    if re.search(r"주일\s*(?:낮\s*)?예배", title):
         return 2, "주일 2부 예배"
     return None, "예배 말씀"
 
@@ -442,6 +442,40 @@ def strip_shorts_from_sermons(
     return cleaned
 
 
+DAWN_PART = "새벽예배"
+MAX_ARCHIVE_ITEMS = 10
+MAX_DAWN_ITEMS = 7
+
+
+def trim_archive(items: list[dict]) -> list[dict]:
+    """새벽예배와 그 밖의 말씀을 따로 세어 남깁니다. 매일 올라오는 새벽예배가 지난 주 메시지를 밀어내지 않습니다."""
+    limits = {True: MAX_DAWN_ITEMS, False: MAX_ARCHIVE_ITEMS}
+    kept: list[dict] = []
+    for item in items:
+        is_dawn = item.get("part") == DAWN_PART
+        if limits[is_dawn] > 0:
+            limits[is_dawn] -= 1
+            kept.append(item)
+    return kept
+
+
+def services_to_archive(sunday: dict) -> list[dict]:
+    """금주의 말씀(currentSunday)을 지난 말씀(archive) 형식으로 바꿉니다."""
+    return [
+        {
+            "id": f"{sunday['date']}-{s['id']}",
+            "date": sunday["date"],
+            "part": s["part"],
+            "title": s["title"],
+            "scripture": s["scripture"],
+            "preacher": s["preacher"],
+            "youtubeUrl": s.get("youtubeUrl", ""),
+            "summary": s.get("meditation", ""),
+        }
+        for s in sunday.get("services", [])
+    ]
+
+
 def promote_preview(sermons: dict, preview: dict) -> dict:
     """
     주일이 된 '말씀 미리 보기'(data/preview.json)를 금주의 말씀(currentSunday)으로 옮깁니다.
@@ -455,20 +489,7 @@ def promote_preview(sermons: dict, preview: dict) -> dict:
         return sermons
 
     promoted = json.loads(json.dumps(sermons, ensure_ascii=False))
-    previous = [
-        {
-            "id": f"{current['date']}-{s['id']}",
-            "date": current["date"],
-            "part": s["part"],
-            "title": s["title"],
-            "scripture": s["scripture"],
-            "preacher": s["preacher"],
-            "youtubeUrl": s.get("youtubeUrl", ""),
-            "summary": s.get("meditation", ""),
-        }
-        for s in current.get("services", [])
-    ]
-    promoted["archive"] = (previous + promoted.get("archive", []))[:10]
+    promoted["archive"] = trim_archive(services_to_archive(current) + promoted.get("archive", []))
     promoted["currentSunday"] = {
         "date": date,
         "sundayLabel": format_korean_sunday(date),
@@ -492,10 +513,16 @@ def merge_sermons_data(existing: dict, entries: list[dict], channel_id: str | No
     sunday_entries = [e for e in entries if e["partNum"] in (1, 2, 3)]
     latest_sunday_date = sunday_entries[0]["date"] if sunday_entries else ""
 
+    keep_prev_notes = existing_sunday_date == latest_sunday_date
+
     # 현재 주보로 등록된 이번 주/다가오는 주일 말씀보다 같거나 최신인 주일 영상일 때만 currentSunday 갱신
     if sunday_entries and latest_sunday_date >= existing_sunday_date:
+        # 새 주일이면 지난주 말씀은 섞지 않고 지난 말씀으로 내립니다.
+        if not keep_prev_notes:
+            updated["archive"] = services_to_archive(updated.get("currentSunday", {})) + updated.get("archive", [])
+
         existing_by_part_num: dict[int, dict] = {}
-        for svc in updated.get("currentSunday", {}).get("services", []):
+        for svc in updated.get("currentSunday", {}).get("services", []) if keep_prev_notes else []:
             p_num, _ = detect_service_part(svc.get("part", ""))
             if p_num:
                 existing_by_part_num[p_num] = svc
@@ -512,7 +539,6 @@ def merge_sermons_data(existing: dict, entries: list[dict], channel_id: str | No
             matched = latest_by_part.get(part_num)
 
             if matched:
-                keep_prev_notes = existing_sunday_date == latest_sunday_date
                 new_services.append(
                     {
                         "id": svc_id,
@@ -537,7 +563,7 @@ def merge_sermons_data(existing: dict, entries: list[dict], channel_id: str | No
             updated["currentSunday"] = {
                 "date": latest_sunday_date,
                 "sundayLabel": updated.get("currentSunday", {}).get("sundayLabel")
-                if existing_sunday_date == latest_sunday_date
+                if keep_prev_notes
                 else format_korean_sunday(latest_sunday_date),
                 "services": new_services,
             }
@@ -582,7 +608,7 @@ def merge_sermons_data(existing: dict, entries: list[dict], channel_id: str | No
         existing_urls.add(e["youtubeUrl"])
 
     archive_list.sort(key=lambda x: x.get("date", ""), reverse=True)
-    updated["archive"] = archive_list[:10]
+    updated["archive"] = trim_archive(archive_list)
     return updated
 
 

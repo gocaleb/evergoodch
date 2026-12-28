@@ -130,6 +130,27 @@ END:VCALENDAR
 """
 
 
+def sample_sermons() -> dict:
+    """2026-12-27 주일 말씀과 지난 주 3부 메시지가 들어 있는 data/sermons.json 형식의 예시입니다."""
+    services = [
+        {"id": f"sun-{n}", "part": f"주일 {n}부 예배", "title": f"{n}부 말씀", "scripture": "", "preacher": "김완식 담임목사"}
+        for n in (1, 2, 3)
+    ]
+    return {
+        "currentSunday": {"date": "2026-12-27", "sundayLabel": "2026년 12월 27일 주일 말씀", "services": services},
+        "archive": [
+            {
+                "id": "arc-2026-12-20-pm",
+                "date": "2026-12-20",
+                "part": "지난 주 메시지 (주일 3부)",
+                "title": "남은 자만 돌아오리라!",
+                "scripture": "이사야 10장 20–23절",
+                "youtubeUrl": sync_youtube.DEFAULT_CHANNEL_VIDEOS_URL,
+            }
+        ],
+    }
+
+
 class AutomationTests(unittest.TestCase):
     def test_youtube_rss_parsing_and_merge(self) -> None:
         entries = sync_youtube.parse_rss_entries(SAMPLE_YOUTUBE_XML)
@@ -145,8 +166,8 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(by_id["C2q8B6RMCZg"]["partNum"], 3)
         self.assertEqual(by_id["Q4OT0ai3xq8"]["preacher"], "윤종혁 부목사")
 
-        existing = json.loads((ROOT_DIR / "data" / "sermons.json").read_text(encoding="utf-8"))
-        merged = sync_youtube.merge_sermons_data(existing, entries, "UCNGH64ZQv0BFFgNmJsFX-qQ")
+        # 매주 바뀌는 data/sermons.json 대신 날짜를 정해 둔 말씀으로 검사합니다.
+        merged = sync_youtube.merge_sermons_data(sample_sermons(), entries, "UCNGH64ZQv0BFFgNmJsFX-qQ")
 
         # 다가오는 주보 주일(2026-12-27)은 유지되고, 지난 주(2026-12-20) 3부 아카이브에 일반 영상 링크가 연결됨
         self.assertEqual(merged["currentSunday"]["date"], "2026-12-27")
@@ -376,6 +397,41 @@ class AutomationTests(unittest.TestCase):
             # 아직 오지 않은 주일은 옮기지 않습니다.
             upcoming = json.loads((data_dir / "preview.json").read_text(encoding="utf-8"))
             self.assertIs(sync_youtube.promote_preview(moved, upcoming), moved)
+
+    def test_new_sunday_does_not_mix_last_week(self) -> None:
+        video = {
+            "date": "2027-01-03",
+            "partNum": 2,
+            "partLabel": "주일 2부 예배",
+            "preacher": "김완식 담임목사",
+            "title": "새해 말씀",
+            "scripture": "시편 23편 1–6절",
+            "youtubeUrl": "https://www.youtube.com/watch?v=newSunday01",
+            "summary": "",
+        }
+        merged = sync_youtube.merge_sermons_data(sample_sermons(), [video], None)
+        self.assertEqual(merged["currentSunday"]["date"], "2027-01-03")
+        self.assertEqual([s["title"] for s in merged["currentSunday"]["services"]], ["새해 말씀"])
+        self.assertEqual(
+            [a["title"] for a in merged["archive"]], ["1부 말씀", "2부 말씀", "3부 말씀", "남은 자만 돌아오리라!"]
+        )
+
+        # 같은 주일의 1부 영상이 나중에 올라오면 2부와 함께 나옵니다.
+        first = {**video, "partNum": 1, "title": "새해 1부", "youtubeUrl": "https://www.youtube.com/watch?v=newSunday02"}
+        again = sync_youtube.merge_sermons_data(merged, [first], None)
+        self.assertEqual([s["title"] for s in again["currentSunday"]["services"]], ["새해 1부", "새해 말씀"])
+        self.assertEqual(len(again["archive"]), 4)
+
+    def test_sunday_school_video_is_not_second_service(self) -> None:
+        self.assertFalse(sync_youtube.is_sermon_video("2027년 1월 3일 주일학교 졸업 축하 영상"))
+        self.assertIsNone(sync_youtube.detect_service_part("주일 풍경")[0])
+        self.assertEqual(sync_youtube.detect_service_part("2027년 1월 3일 주일예배")[0], 2)
+
+    def test_dawn_services_do_not_push_out_past_messages(self) -> None:
+        dawn = [{"part": "새벽예배", "date": f"2027-01-{day:02d}"} for day in range(20, 0, -1)]
+        sunday = [{"part": "지난 주 메시지 (주일 2부)", "date": "2026-12-27"}]
+        kept = sync_youtube.trim_archive(dawn + sunday)
+        self.assertEqual(kept, dawn[: sync_youtube.MAX_DAWN_ITEMS] + sunday)
 
     def test_weekday_errors(self) -> None:
         find = parse_bulletin.find_weekday_errors

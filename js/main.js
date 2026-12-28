@@ -12,9 +12,38 @@
 import { translateScripture } from './en-rules.js';
 import { initLanguage, isEnglish, t } from './i18n.js';
 
-// 1. Popover API 조건부 폴리필 로드 (네이티브 미지원 구형 브라우저 대응)
-if (typeof HTMLElement !== 'undefined' && !Object.hasOwn(HTMLElement.prototype, 'popover')) {
-  import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js');
+// Popover API가 없는 오래된 브라우저(iOS 16 이하 등)에서는 ':popover-open' 선택자를 쓰면 오류로 멈춥니다.
+// 그런 브라우저에서는 css/style.css가 함께 지원하는 같은 이름의 클래스로 메뉴를 여닫습니다.
+const hasPopover = 'popover' in HTMLElement.prototype;
+
+function isPopoverOpen(panel) {
+  return hasPopover ? panel.matches(':popover-open') : panel.classList.contains(':popover-open');
+}
+
+function setFallbackPopover(panel, open) {
+  panel.classList.toggle(':popover-open', open);
+  document.querySelector(`[popovertarget="${panel.id}"]`)?.setAttribute('aria-expanded', String(open));
+}
+
+function initPopoverFallback(onOpen) {
+  if (hasPopover) return;
+  const closeOthers = (target) =>
+    document.querySelectorAll('.\\:popover-open').forEach((panel) => {
+      if (!target || !panel.contains(target)) setFallbackPopover(panel, false);
+    });
+
+  document.addEventListener('click', (event) => {
+    const panel = document.getElementById(event.target.closest('[popovertarget]')?.getAttribute('popovertarget'));
+    const willOpen = Boolean(panel?.hasAttribute('popover')) && !isPopoverOpen(panel);
+    closeOthers(event.target);
+    if (willOpen) {
+      setFallbackPopover(panel, true);
+      onOpen(panel);
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeOthers();
+  });
 }
 
 function escapeHtml(value) {
@@ -89,7 +118,7 @@ function initNavbar() {
     }
     lastWidth = currentWidth;
 
-    const wasMenuOpen = !wasWide && menu.matches(':popover-open');
+    const wasMenuOpen = !wasWide && isPopoverOpen(menu);
     header.classList.add('is-measuring');
     header.classList.add('is-wide');
     menu.removeAttribute('popover');
@@ -121,7 +150,7 @@ function initNavbar() {
         try {
           menu.showPopover();
         } catch {
-          // Ignore if polyfill is still initializing
+          // Ignore
         }
       }
     }
@@ -136,6 +165,9 @@ function initNavbar() {
   const observer = new ResizeObserver(() => syncLayout(false));
   observer.observe(header);
   observer.observe(menu);
+  initPopoverFallback((panel) => {
+    if (panel === dropdownList) positionFallbackSubmenu();
+  });
 
   if (dropdownItem && dropdownTrigger && dropdownList) {
     dropdownTrigger.addEventListener('click', (event) => {
@@ -164,7 +196,7 @@ function initNavbar() {
     dropdownItem.addEventListener('pointerenter', (event) => {
       if (!header.classList.contains('is-wide')) return;
       if (!matchMedia('(hover: hover)').matches || event.pointerType === 'touch') return;
-      if (typeof dropdownList.showPopover === 'function' && !dropdownList.matches(':popover-open')) {
+      if (typeof dropdownList.showPopover === 'function' && !isPopoverOpen(dropdownList)) {
         try {
           dropdownList.showPopover({ source: dropdownTrigger });
           hoverPreviewing = true;
@@ -189,7 +221,7 @@ function initNavbar() {
     dropdownItem.addEventListener('focusout', (event) => {
       if (!header.classList.contains('is-wide')) return;
       if (event.relatedTarget && !dropdownItem.contains(event.relatedTarget)) {
-        if (dropdownList.matches(':popover-open') && typeof dropdownList.hidePopover === 'function') {
+        if (isPopoverOpen(dropdownList) && typeof dropdownList.hidePopover === 'function') {
           try {
             dropdownList.hidePopover();
           } catch {
@@ -261,6 +293,47 @@ function renderScripture(service, linkText) {
   return url
     ? `<a class="btn btn--outline" href="${url}" target="_blank" rel="noopener noreferrer">${linkText} ↗</a>`
     : '';
+}
+
+const DAWN_PART = '새벽예배';
+
+function renderVideoLink(url) {
+  return `<a class="youtube-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">YouTube 영상 보기 ↗</a>`;
+}
+
+function renderArchiveItem(item, channelUrl) {
+  return `
+          <li class="archive-item">
+            <div class="archive-top">
+              <div class="compact-meta">
+                <span>${escapeHtml(item.part)}</span>
+                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
+                <span>${escapeHtml(item.scripture)}</span>
+              </div>
+              ${renderVideoLink(item.youtubeUrl || channelUrl)}
+            </div>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p class="compact-desc">${escapeHtml(item.summary)}</p>
+          </li>
+        `;
+}
+
+// 새벽예배는 제목이 대부분 "새벽예배 (본문)"이라 성경 본문을 제목으로 보여 줍니다.
+function renderDawnItem(item, channelUrl) {
+  const hasOwnTitle = item.title && !item.title.startsWith(DAWN_PART);
+  return `
+          <li class="archive-item">
+            <div class="archive-top">
+              <div class="compact-meta">
+                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
+                ${hasOwnTitle ? `<span>${escapeHtml(item.scripture)}</span>` : ''}
+                <span>${escapeHtml(item.preacher)}</span>
+              </div>
+              ${renderVideoLink(item.youtubeUrl || channelUrl)}
+            </div>
+            <h3>${escapeHtml(hasOwnTitle ? item.title : item.scripture)}</h3>
+          </li>
+        `;
 }
 
 function renderSermonCards(container, services, { youtubeUrl = '', linkText }) {
@@ -401,31 +474,13 @@ async function initSermons() {
 
     if (pageArchiveContainer) {
       const archive = data.archive || [];
-      pageArchiveContainer.innerHTML = archive
-        .map(
-          (item) => `
-          <li class="archive-item">
-            <div class="archive-top">
-              <div class="compact-meta">
-                <span>${escapeHtml(item.part)}</span>
-                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
-                <span>${escapeHtml(item.scripture)}</span>
-              </div>
-              <a
-                class="youtube-link"
-                href="${escapeHtml(item.youtubeUrl || data.youtubeChannelUrl)}"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                YouTube 영상 보기 ↗
-              </a>
-            </div>
-            <h3>${escapeHtml(item.title)}</h3>
-            <p class="compact-desc">${escapeHtml(item.summary)}</p>
-          </li>
-        `
-        )
-        .join('');
+      const isDawn = (item) => item.part === DAWN_PART;
+      const dawnItems = archive.filter(isDawn);
+      const render = (items, renderItem) => items.map((item) => renderItem(item, data.youtubeChannelUrl)).join('');
+
+      pageArchiveContainer.innerHTML = render(archive.filter((item) => !isDawn(item)), renderArchiveItem);
+      document.getElementById('sermons-dawn-list').innerHTML = render(dawnItems, renderDawnItem);
+      document.getElementById('dawn').hidden = !dawnItems.length;
     }
   } catch (error) {
     console.error(error);
@@ -901,12 +956,23 @@ function initCopyAddress() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  initCleanAddress();
-  await initLanguage();
-  initNavbar();
-  initSermons();
-  initDailyPrayer();
-  initNewsAndEvents();
-  initAlbums();
-  initCopyAddress();
+  // 한 부분에 오류가 나도 나머지 내용은 나오도록 따로 실행합니다.
+  for (const init of [
+    initCleanAddress,
+    initLanguage,
+    initNavbar,
+    initSermons,
+    initDailyPrayer,
+    initNewsAndEvents,
+    initAlbums,
+    initCopyAddress,
+  ]) {
+    try {
+      const running = init();
+      // 언어를 먼저 정한 뒤 나머지를 그립니다.
+      if (init === initLanguage) await running;
+    } catch (error) {
+      console.error(error);
+    }
+  }
 });
