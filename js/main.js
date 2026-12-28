@@ -297,41 +297,35 @@ function renderScripture(service, linkText) {
 
 const DAWN_PART = '새벽예배';
 
-function renderVideoLink(url) {
-  return `<a class="youtube-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">YouTube 영상 보기 ↗</a>`;
+// 목록이 길어지지 않도록 처음에는 몇 개만 보이고 나머지는 '더 보기'로 접습니다.
+const VISIBLE_ITEMS = 3;
+
+function renderFoldedList(list, itemsHtml) {
+  const more = list.nextElementSibling;
+  const rest = itemsHtml.slice(VISIBLE_ITEMS);
+  list.innerHTML = itemsHtml.slice(0, VISIBLE_ITEMS).join('');
+  more.querySelector('ul').innerHTML = rest.join('');
+  more.hidden = !rest.length;
 }
 
 function renderArchiveItem(item, channelUrl) {
+  // 새벽예배는 제목이 대부분 "새벽예배 (본문)"이라 성경 본문을 제목으로 보여 줍니다.
+  const isDawn = item.part === DAWN_PART;
+  const title = isDawn && item.title.startsWith(DAWN_PART) ? item.scripture : item.title;
+  const meta = [isDawn ? '' : item.part, title === item.scripture ? '' : item.scripture, isDawn ? item.preacher : ''];
+  // 자동으로 만든 요약은 제목이나 본문을 되풀이하므로 주보의 요약만 접어서 보여 줍니다.
+  const summary = !isDawn && item.summary && !item.summary.includes(item.title) ? item.summary : '';
   return `
           <li class="archive-item">
             <div class="archive-top">
-              <div class="compact-meta">
-                <span>${escapeHtml(item.part)}</span>
-                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
-                <span>${escapeHtml(item.scripture)}</span>
-              </div>
-              ${renderVideoLink(item.youtubeUrl || channelUrl)}
+              <h3>${escapeHtml(title)}</h3>
+              <a class="youtube-link" href="${escapeHtml(item.youtubeUrl || channelUrl)}" target="_blank" rel="noopener noreferrer">영상 보기 ↗</a>
             </div>
-            <h3>${escapeHtml(item.title)}</h3>
-            <p class="compact-desc">${escapeHtml(item.summary)}</p>
-          </li>
-        `;
-}
-
-// 새벽예배는 제목이 대부분 "새벽예배 (본문)"이라 성경 본문을 제목으로 보여 줍니다.
-function renderDawnItem(item, channelUrl) {
-  const hasOwnTitle = item.title && !item.title.startsWith(DAWN_PART);
-  return `
-          <li class="archive-item">
-            <div class="archive-top">
-              <div class="compact-meta">
-                <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
-                ${hasOwnTitle ? `<span>${escapeHtml(item.scripture)}</span>` : ''}
-                <span>${escapeHtml(item.preacher)}</span>
-              </div>
-              ${renderVideoLink(item.youtubeUrl || channelUrl)}
+            <div class="compact-meta">
+              <time datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
+              ${meta.filter(Boolean).map((text) => `<span>${escapeHtml(text)}</span>`).join('')}
             </div>
-            <h3>${escapeHtml(hasOwnTitle ? item.title : item.scripture)}</h3>
+            ${summary ? `<details class="more-items"><summary>요약 보기</summary><p class="compact-desc">${escapeHtml(summary)}</p></details>` : ''}
           </li>
         `;
 }
@@ -476,11 +470,15 @@ async function initSermons() {
       const archive = data.archive || [];
       const isDawn = (item) => item.part === DAWN_PART;
       const dawnItems = archive.filter(isDawn);
-      const render = (items, renderItem) => items.map((item) => renderItem(item, data.youtubeChannelUrl)).join('');
+      const render = (items) => items.map((item) => renderArchiveItem(item, data.youtubeChannelUrl));
 
-      pageArchiveContainer.innerHTML = render(archive.filter((item) => !isDawn(item)), renderArchiveItem);
-      document.getElementById('sermons-dawn-list').innerHTML = render(dawnItems, renderDawnItem);
+      renderFoldedList(pageArchiveContainer, render(archive.filter((item) => !isDawn(item))));
+      renderFoldedList(document.getElementById('sermons-dawn-list'), render(dawnItems));
       document.getElementById('dawn').hidden = !dawnItems.length;
+      document.querySelector('.jump-links [href="#dawn"]').hidden = !dawnItems.length;
+
+      // '#dawn'이 붙은 주소로 바로 들어오면 내용이 채워진 뒤 그 자리로 다시 옮깁니다.
+      if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
     }
   } catch (error) {
     console.error(error);
