@@ -245,6 +245,33 @@ class AutomationTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError):
             sync_youtube.fetch_rss_xmls("UC1234567890", fetch_fn=always_fail, sleep_fn=lambda _: None)
 
+        # 기본 채널 ID는 주일예배·RT예배 전용 재생목록 피드까지 함께 조회함
+        requested_urls: list[str] = []
+
+        def record_fetch(url: str) -> str:
+            requested_urls.append(url)
+            return "<feed/>"
+
+        sync_youtube.fetch_rss_xmls(
+            sync_youtube.DEFAULT_CHANNEL_ID,
+            fetch_fn=record_fetch,
+            sleep_fn=lambda _: None,
+        )
+        self.assertIn(
+            "https://www.youtube.com/feeds/videos.xml?playlist_id=PLkdY6-HMNjWz4C-GFtayUsWsCFwyRr5QN",
+            requested_urls,
+        )
+        self.assertIn(
+            "https://www.youtube.com/feeds/videos.xml?playlist_id=PLkdY6-HMNjWxzjWq8SRvim6wA-RcVwUkF",
+            requested_urls,
+        )
+        # RT예배는 주일 1부 예배로 인식됨
+        self.assertTrue(sync_youtube.is_sermon_video("2026년 12월 27일 늘좋은교회ㅣRT예배"))
+        self.assertEqual(
+            sync_youtube.detect_service_part("2026년 12월 27일 늘좋은교회ㅣRT예배"),
+            (1, "주일 1부 예배"),
+        )
+
     def test_bulletin_preserves_phone_and_extracts_offering_accounts(self) -> None:
         announcements, volunteers, offering_accounts = parse_bulletin.parse_bulletin_text(
             SAMPLE_BULLETIN_TEXT, "2026-12-27", mask_names=False

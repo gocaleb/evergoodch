@@ -222,8 +222,9 @@
 8. **YouTube 쇼츠(Shorts) 자동 제외 및 기존 쇼츠 링크 정리 (Antigravity 작업, 2026-12-28):**
    - 사용자 요청에 따라 `scripts/sync_youtube.py`가 일반 영상 전용 피드(`UULF...`)를 우선 수집하고, RSS `/shorts/` 링크·`#shorts`/`#쇼츠` 태그·`/shorts/{videoId}` `HEAD` 응답(HTTP 200)을 다중 검사해 쇼츠를 제외하도록 개선했습니다.
    - 동기화 시 기존 `data/sermons.json`에 남아 있는 쇼츠 링크도 자동 정리(`strip_shorts_from_sermons`)합니다.
-   - `data/sermons.json`에서 12월 20일 주일 2부에 연결돼 있던 쇼츠(`WFGOnt0sRrs`)를 제거해 채널 영상 목록으로 되돌리고, 12월 20일 주일 3부에는 확인된 일반 설교 전체 영상(`C2q8B6RMCZg`)을 연결했습니다.
-   - YouTube RSS 일시 오류(`HTTP 503` 등)로 워크플로우가 실패하지 않도록 지수 백오프 재시도(최대 3회)와 두 피드(`UULF`·`channel_id`) 중 한쪽만 성공해도 이어서 동기화하는 폴백을 추가했습니다.
+   - `data/sermons.json`에서 12월 20일 주일 2부에 연결돼 있던 쇼츠(`WFGOnt0sRrs`)를 제거하고 확인된 원본 설교 영상(`R9jTprz-ft8`, 43:09)으로 교체했으며, 12월 20일 주일 3부(`C2q8B6RMCZg`)와 12월 27일 주일 1부 RT예배(`HbCwL7ntsOU`) 원본 영상도 연결했습니다.
+   - 행사 영상이 한꺼번에 올라와도 주일예배가 채널 RSS 15건 제한에 밀리지 않도록 `주일예배`(`PLkdY6-HMNjWz4C-GFtayUsWsCFwyRr5QN`)와 `RT예배`(`PLkdY6-HMNjWxzjWq8SRvim6wA-RcVwUkF`) 전용 재생목록 RSS를 함께 수집하고, `RT예배`를 주일 1부 예배로 인식하도록 개선했습니다.
+   - YouTube RSS 일시 오류(`HTTP 503` 등)로 워크플로우가 실패하지 않도록 지수 백오프 재시도(최대 3회)와 피드 일부 실패 시 나머지 피드로 이어가는 폴백을 추가했습니다.
 
 ### 다음 작업자에게 (2026-12-28 기준)
 - 작업을 시작하기 전에 최신 `main`을 받으세요. 주보, 유튜브, 캘린더, 영어 번역 자동화가 `main`에 직접 커밋합니다.

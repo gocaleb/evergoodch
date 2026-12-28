@@ -26,8 +26,14 @@ from zoneinfo import ZoneInfo
 KST = ZoneInfo("Asia/Seoul")
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_SERMONS_JSON = ROOT_DIR / "data" / "sermons.json"
+DEFAULT_CHANNEL_ID = "UCNGH64ZQv0BFFgNmJsFX-qQ"
 DEFAULT_CHANNEL_HANDLE_URL = "https://www.youtube.com/@EverGoodChurch"
 DEFAULT_CHANNEL_VIDEOS_URL = "https://www.youtube.com/@EverGoodChurch/videos"
+# 행사·전야제 영상이 한꺼번에 올라와도 주일예배·RT예배(매월 마지막 주 1부)가 채널 RSS 15건 제한에 밀리지 않도록 전용 재생목록을 함께 수집
+DEFAULT_SERMON_PLAYLISTS = (
+    "PLkdY6-HMNjWz4C-GFtayUsWsCFwyRr5QN",  # 주일예배
+    "PLkdY6-HMNjWxzjWq8SRvim6wA-RcVwUkF",  # RT예배 | 매월 마지막 주 09:00
+)
 
 XML_NS = {
     "atom": "http://www.w3.org/2005/Atom",
@@ -62,7 +68,7 @@ PART_INFO = {
     3: ("sun-3", "주일 3부 예배", "주일 오후 02:00"),
 }
 
-SERMON_KEYWORDS = ("주일", "수요예배", "금요기도회", "철야기도회", "새벽예배", "성탄감사예배", "송구영신", "감사예배", "설교")
+SERMON_KEYWORDS = ("주일", "RT예배", "수요예배", "금요기도회", "철야기도회", "새벽예배", "성탄감사예배", "송구영신", "감사예배", "설교")
 SKIP_TITLES_RE = re.compile(r"^(?:늘좋은교회\s*실시간\s*방송)$")
 SHORTS_TAG_RE = re.compile(
     r"(?:#shorts(?![a-z0-9_])|#short(?![a-z0-9_])|#쇼츠|[\[\(]\s*(?:shorts|쇼츠)\s*[\]\)])",
@@ -139,7 +145,7 @@ def is_sermon_video(title: str) -> bool:
 
 
 def detect_service_part(title: str) -> tuple[int | None, str]:
-    if re.search(r"주일\s*1\s*부|1\s*부\s*예배", title):
+    if re.search(r"주일\s*1\s*부|1\s*부\s*예배|RT\s*예배", title, re.IGNORECASE):
         return 1, "주일 1부 예배"
     if re.search(r"주일\s*2\s*부|2\s*부\s*예배", title):
         return 2, "주일 2부 예배"
@@ -294,15 +300,23 @@ def fetch_rss_xml(channel_id: str) -> str:
 def fetch_rss_xmls(
     channel_id: str,
     *,
+    extra_playlist_ids: tuple[str, ...] | list[str] | None = None,
     fetch_fn: Callable[[str], str] = _fetch_url_text,
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> list[str]:
     """
-    일반 영상 전용 피드(UULF)와 채널 전체 피드를 함께 수집합니다.
-    - UULF는 쇼츠를 제외하므로 쇼츠가 많이 올라와도 일반 설교 15편을 놓치지 않습니다.
-    - 두 피드 중 하나가 YouTube 일시 오류(503 등)로 실패해도 나머지 피드로 동기화를 이어갑니다.
+    주일예배·RT예배 전용 재생목록, 일반 영상 피드(UULF), 채널 전체 피드를 함께 수집합니다.
+    - 전용 재생목록을 함께 읽어 행사 영상이나 쇼츠가 많이 올라와도 주일예배가 15건 제한에 밀리지 않습니다.
+    - 일부 피드가 YouTube 일시 오류(503 등)로 실패해도 나머지 피드로 동기화를 이어갑니다.
     """
-    urls: list[str] = []
+    playlist_ids = (
+        DEFAULT_SERMON_PLAYLISTS
+        if extra_playlist_ids is None and channel_id == DEFAULT_CHANNEL_ID
+        else tuple(extra_playlist_ids or ())
+    )
+    urls: list[str] = [
+        f"https://www.youtube.com/feeds/videos.xml?playlist_id={pid}" for pid in playlist_ids
+    ]
     if channel_id.startswith("UC") and len(channel_id) > 2:
         urls.append(f"https://www.youtube.com/feeds/videos.xml?playlist_id=UULF{channel_id[2:]}")
     urls.append(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}")
