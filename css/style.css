@@ -1189,6 +1189,23 @@ button {
   color: var(--ink-secondary);
 }
 
+/* 홈 교회소식: 제목만 보이고 누르면 교회소식 페이지로 이동 */
+.compact-link {
+  display: grid;
+  gap: 0.3rem;
+  min-block-size: 3rem;
+}
+
+.compact-link:hover .compact-title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.news-all-btn {
+  min-block-size: 3.5rem;
+  font-size: 1.125rem;
+}
+
 /* ==========================================================================
    Album Cards (Google Photos External Link)
    ========================================================================== */
@@ -1790,10 +1807,6 @@ button {
   color: var(--ink);
 }
 
-.compact-item .notice-title {
-  font-size: 1.0625rem;
-}
-
 .notice-preview {
   overflow: hidden;
   white-space: nowrap;
@@ -1839,10 +1852,6 @@ button {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-}
-
-.compact-item .notice-body {
-  background-color: var(--bg);
 }
 
 /* 지난 주보 PDF 목록 */

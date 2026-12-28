@@ -644,11 +644,35 @@ function renderOfferingCards(containers, offering) {
   });
 }
 
+// 홈에는 소식과 일정을 2건씩 제목만 보여 줍니다. 자세한 내용은 교회소식 페이지에 있습니다.
+const HOME_NEWS_ITEMS = 2;
+// 매주 같은 안내(표어, 새가족 환영)는 이번 주 소식보다 뒤로 보냅니다.
+const STANDING_CATEGORIES = ['표어·미션', '새가족'];
+
+function pickHomeNotices(announcements) {
+  const isStanding = (item) => STANDING_CATEGORIES.includes(item.category);
+  return [...announcements.filter((item) => !isStanding(item)), ...announcements.filter(isStanding)].slice(
+    0,
+    HOME_NEWS_ITEMS
+  );
+}
+
+function renderHomeItem(section, metaHtml, title) {
+  return `
+    <li class="compact-item">
+      <a class="compact-link" href="news.html#${section}">
+        <span class="compact-meta">${metaHtml}</span>
+        <span class="compact-title">${escapeHtml(title)}</span>
+      </a>
+    </li>
+  `;
+}
+
 /**
  * 광고 한 건: 제목과 한 줄 요약만 보이다가 누르면 전체 내용이 펼쳐집니다.
  * 날짜는 모든 광고가 같은 주보 날짜라 표시하지 않습니다.
  */
-function renderNotice(item, itemClass) {
+function renderNotice(item) {
   const title = item.title || '';
   const paragraphs = [item.summary, item.detail].filter(Boolean);
   const head = `
@@ -657,7 +681,7 @@ function renderNotice(item, itemClass) {
   `;
 
   if (!paragraphs.length) {
-    return `<li class="${itemClass}">${head}</li>`;
+    return `<li class="archive-item">${head}</li>`;
   }
 
   // 긴 문장을 줄인 제목("…")은 그 자체가 요약이므로 같은 말을 미리보기로 반복하지 않습니다.
@@ -665,7 +689,7 @@ function renderNotice(item, itemClass) {
   const preview = titleIsExcerpt ? '' : `<span class="notice-preview">${escapeHtml(paragraphs[0])}</span>`;
 
   return `
-    <li class="${itemClass}">
+    <li class="archive-item">
       <details class="notice-accordion">
         <summary>
           ${head}
@@ -759,7 +783,9 @@ async function initNewsAndEvents() {
       }
 
       if (homeNewsList) {
-        homeNewsList.innerHTML = announcements.slice(0, 4).map((item) => renderNotice(item, 'compact-item')).join('');
+        homeNewsList.innerHTML = pickHomeNotices(announcements)
+          .map((item) => renderHomeItem('announcements', `<span class="tag-pill">${escapeHtml(item.category)}</span>`, item.title))
+          .join('');
       }
 
       if (bulletinCard && newsData.bulletin) {
@@ -784,7 +810,7 @@ async function initNewsAndEvents() {
       renderPastBulletins(newsData.pastBulletins || []);
 
       if (fullNewsList) {
-        fullNewsList.innerHTML = announcements.map((item) => renderNotice(item, 'archive-item')).join('');
+        fullNewsList.innerHTML = announcements.map(renderNotice).join('');
       }
 
       if (volunteersBody && newsData.nextWeekVolunteers) {
@@ -816,18 +842,13 @@ async function initNewsAndEvents() {
         homeEventsList.innerHTML = !schedule.length
           ? '<li class="compact-item"><p class="compact-desc">새 일정이 정해지면 알려 드리겠습니다.</p></li>'
           : schedule
-          .slice(0, 3)
-          .map(
-            (evt) => `
-            <li class="compact-item">
-              <div class="compact-meta">
-                <span class="tag-pill">${escapeHtml(evt.dateLabel)}</span>
-                <span>${escapeHtml(evt.timeLabel)}</span>
-              </div>
-              <span class="compact-title">${escapeHtml(evt.title)}</span>
-              ${placeAndNote(evt) ? `<p class="compact-desc">${placeAndNote(evt)}</p>` : ''}
-            </li>
-          `
+          .slice(0, HOME_NEWS_ITEMS)
+          .map((evt) =>
+            renderHomeItem(
+              'schedule',
+              `<span class="tag-pill">${escapeHtml(evt.dateLabel)}</span><span>${escapeHtml(evt.timeLabel)}</span>`,
+              evt.title
+            )
           )
           .join('');
       }
