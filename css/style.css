@@ -1202,10 +1202,7 @@ button {
 }
 
 .news-all-btn {
-  display: flex;
-  max-inline-size: 28rem;
   min-block-size: 3.5rem;
-  margin: 1.75rem auto 0;
   font-size: 1.125rem;
 }
 
