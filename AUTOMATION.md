@@ -13,6 +13,7 @@ API 키 없이 YouTube 공식 RSS 피드만으로 최신 설교를 가져옵니�
 3. 매주 주일 오후(13시·16시·19시 KST) 및 매일 오전 10시에 자동 수집되며, **Actions → Sync YouTube Sermons (RSS) → Run workflow** 버튼으로 수동 실행도 가능합니다.
 4. 주일이 된 `data/preview.json`(말씀 미리 보기)은 금주의 말씀으로 옮기고, 있던 말씀은 아카이브로 내립니다.
 5. 주일 본문(`previewVerses`)와 묵상 글(`meditation`)은 기존에 작성해 둔 내용이 있으면 자동으로 보존됩니다.
+6. **쇼츠(Shorts) 자동 제외:** 일반 영상 피드(`UULF`) 우선 수집 + RSS `/shorts/` 링크·`#shorts`/`#쇼츠` 태그 필터 + `/shorts/{videoId}` HEAD 검증을 거쳐 쇼츠 영상은 연결하지 않습니다.
 
 ## 2. 주보 PDF 업로드 & 자동 파싱 (`parse-bulletin.yml`)
 

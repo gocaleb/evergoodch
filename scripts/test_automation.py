@@ -30,30 +30,52 @@ SAMPLE_YOUTUBE_XML = """<?xml version="1.0" encoding="UTF-8"?>
   <entry>
     <yt:videoId>skipLive001</yt:videoId>
     <title>늘좋은교회 실시간방송</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=skipLive001"/>
     <published>2026-12-25T05:00:00+00:00</published>
     <media:group>
       <media:description>#늘좋은교회 http://goodch.tv</media:description>
     </media:group>
   </entry>
   <entry>
-    <yt:videoId>iR02wYziqhA</yt:videoId>
-    <title>2026년 12월 25일 늘좋은교회 성탄감사예배</title>
-    <published>2026-12-25T03:00:00+00:00</published>
-    <media:group>
-      <media:description>"만군의 여호와의 열심으로 오신 예수 그리스도!" (이사야 9:1~7) #늘좋은교회 #김완식목사 http://goodch.tv</media:description>
-    </media:group>
-  </entry>
-  <entry>
     <yt:videoId>WFGOnt0sRrs</yt:videoId>
     <title>매일 참된 안식을 누리는 방법 [2026년 12월 20일 늘좋은교회 주일 2부 예배 - 하나님의 참된 안식을 누릴 오직의 믿음! (히브리서 4:1~13)]</title>
+    <link rel="alternate" href="https://www.youtube.com/shorts/WFGOnt0sRrs"/>
     <published>2026-12-23T03:00:00+00:00</published>
     <media:group>
       <media:description>하나님의 인도하심을 확신하며 오늘의 말씀과 기도, 전도를 실천하는 법을 확인해 보세요.</media:description>
     </media:group>
   </entry>
   <entry>
+    <yt:videoId>rh8z4iKcstw</yt:videoId>
+    <title>2026.11.1. 주일예배 선한일을 열심히 하는 제자들(딛2:7-15)#shorts</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=rh8z4iKcstw"/>
+    <published>2026-11-02T03:00:00+00:00</published>
+    <media:group>
+      <media:description>#늘좋은교회</media:description>
+    </media:group>
+  </entry>
+  <entry>
+    <yt:videoId>iR02wYziqhA</yt:videoId>
+    <title>2026년 12월 25일 늘좋은교회 성탄감사예배</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=iR02wYziqhA"/>
+    <published>2026-12-25T03:00:00+00:00</published>
+    <media:group>
+      <media:description>"만군의 여호와의 열심으로 오신 예수 그리스도!" (이사야 9:1~7) #늘좋은교회 #김완식목사 http://goodch.tv</media:description>
+    </media:group>
+  </entry>
+  <entry>
+    <yt:videoId>C2q8B6RMCZg</yt:videoId>
+    <title>2026년 12월 20일 늘좋은교회 주일 3부 예배</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=C2q8B6RMCZg"/>
+    <published>2026-12-20T07:00:00+00:00</published>
+    <media:group>
+      <media:description>"남은 자만 돌아오리라!" (이사야 10:20~23) #늘좋은교회 #김완식목사 http://goodch.tv</media:description>
+    </media:group>
+  </entry>
+  <entry>
     <yt:videoId>Q4OT0ai3xq8</yt:videoId>
     <title>20261225 늘좋은교회 새벽예배 | 히브리서 4:12~13</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=Q4OT0ai3xq8"/>
     <published>2026-12-24T21:00:00+00:00</published>
     <media:group>
       <media:description>#늘좋은교회 #새벽예배 말씀 : 히브리서 4:12~13 설교 : 윤종혁 목사 http://goodch.tv</media:description>
@@ -108,28 +130,69 @@ END:VCALENDAR
 class AutomationTests(unittest.TestCase):
     def test_youtube_rss_parsing_and_merge(self) -> None:
         entries = sync_youtube.parse_rss_entries(SAMPLE_YOUTUBE_XML)
-        # '늘좋은교회 실시간방송'은 자동 제외되어 3건만 파싱됨
+        # '늘좋은교회 실시간방송'과 쇼츠 2건(/shorts/ 링크, #shorts 태그)은 자동 제외되어 3건만 파싱됨
         self.assertEqual(len(entries), 3)
 
         by_id = {e["videoId"]: e for e in entries}
+        self.assertNotIn("WFGOnt0sRrs", by_id)
+        self.assertNotIn("rh8z4iKcstw", by_id)
         self.assertEqual(by_id["iR02wYziqhA"]["title"], "만군의 여호와의 열심으로 오신 예수 그리스도!")
         self.assertEqual(by_id["iR02wYziqhA"]["scripture"], "이사야 9장 1–7절")
-        self.assertEqual(by_id["WFGOnt0sRrs"]["date"], "2026-12-20")
-        self.assertEqual(by_id["WFGOnt0sRrs"]["partNum"], 2)
+        self.assertEqual(by_id["C2q8B6RMCZg"]["date"], "2026-12-20")
+        self.assertEqual(by_id["C2q8B6RMCZg"]["partNum"], 3)
         self.assertEqual(by_id["Q4OT0ai3xq8"]["preacher"], "윤종혁 부목사")
 
         existing = json.loads((ROOT_DIR / "data" / "sermons.json").read_text(encoding="utf-8"))
         merged = sync_youtube.merge_sermons_data(existing, entries, "UCNGH64ZQv0BFFgNmJsFX-qQ")
 
-        # 다가오는 주보 주일(2026-12-27)은 유지되고, 지난 주(2026-12-20) 아카이브에 실제 영상 링크가 연결됨
+        # 다가오는 주보 주일(2026-12-27)은 유지되고, 지난 주(2026-12-20) 3부 아카이브에 일반 영상 링크가 연결됨
         self.assertEqual(merged["currentSunday"]["date"], "2026-12-27")
         self.assertEqual(merged["youtubeChannelUrl"], "https://www.youtube.com/@EverGoodChurch")
-        dec20 = next(a for a in merged["archive"] if a["date"] == "2026-12-20" and "히브리서" in a["scripture"])
-        self.assertEqual(dec20["youtubeUrl"], "https://www.youtube.com/watch?v=WFGOnt0sRrs")
+        dec20_pm = next(a for a in merged["archive"] if a["date"] == "2026-12-20" and "이사야" in a["scripture"])
+        self.assertEqual(dec20_pm["youtubeUrl"], "https://www.youtube.com/watch?v=C2q8B6RMCZg")
 
         serialized = json.dumps(merged, ensure_ascii=False).lower()
         self.assertNotIn('"views"', serialized)
         self.assertNotIn('"vote"', serialized)
+
+    def test_youtube_shorts_excluded_and_cleaned(self) -> None:
+        # 링크가 /watch?v=라도 check_shorts_fn이 쇼츠로 판별하면 제외됨
+        entries = sync_youtube.parse_rss_entries(
+            SAMPLE_YOUTUBE_XML,
+            check_shorts_fn=lambda vid: vid == "Q4OT0ai3xq8",
+        )
+        self.assertEqual({e["videoId"] for e in entries}, {"iR02wYziqhA", "C2q8B6RMCZg"})
+
+        # 기존 sermons.json에 쇼츠 링크가 들어 있으면 자동 항목은 삭제, 수동 요약·금주 말씀은 채널 영상 목록으로 복원
+        sample = {
+            "currentSunday": {
+                "date": "2026-12-27",
+                "services": [
+                    {"id": "sun-2", "youtubeUrl": "https://www.youtube.com/shorts/shortSvc001"},
+                    {"id": "sun-3", "youtubeUrl": "https://www.youtube.com/watch?v=luQkspm2MKw"},
+                ],
+            },
+            "archive": [
+                {"id": "yt-shortAuto01", "youtubeUrl": "https://www.youtube.com/watch?v=shortAuto01"},
+                {"id": "arc-2026-12-20-am", "youtubeUrl": "https://www.youtube.com/watch?v=WFGOnt0sRrs"},
+                {"id": "arc-2026-12-20-pm", "youtubeUrl": "https://www.youtube.com/watch?v=C2q8B6RMCZg"},
+            ],
+        }
+        cleaned = sync_youtube.strip_shorts_from_sermons(
+            sample,
+            check_shorts_fn=lambda vid: vid in {"shortAuto01", "WFGOnt0sRrs"},
+        )
+        self.assertEqual(
+            cleaned["currentSunday"]["services"][0]["youtubeUrl"],
+            sync_youtube.DEFAULT_CHANNEL_VIDEOS_URL,
+        )
+        self.assertEqual(
+            cleaned["currentSunday"]["services"][1]["youtubeUrl"],
+            "https://www.youtube.com/watch?v=luQkspm2MKw",
+        )
+        self.assertEqual([a["id"] for a in cleaned["archive"]], ["arc-2026-12-20-am", "arc-2026-12-20-pm"])
+        self.assertEqual(cleaned["archive"][0]["youtubeUrl"], sync_youtube.DEFAULT_CHANNEL_VIDEOS_URL)
+        self.assertEqual(cleaned["archive"][1]["youtubeUrl"], "https://www.youtube.com/watch?v=C2q8B6RMCZg")
 
     def test_bulletin_preserves_phone_and_extracts_offering_accounts(self) -> None:
         announcements, volunteers, offering_accounts = parse_bulletin.parse_bulletin_text(

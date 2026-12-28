@@ -2,7 +2,7 @@
 """
 YouTube RSS 자동 연동 스크립트 (Step 2 — @EverGoodChurch 실데이터 최적화)
 - YouTube 공식 Atom RSS 피드에서 늘좋은교회(@EverGoodChurch) 최신 설교 영상을 수집합니다 (API 키 불필요).
-- 제목 없는 '늘좋은교회 실시간방송' 스트림과 비설교 영상은 자동 제외합니다.
+- 제목 없는 '늘좋은교회 실시간방송' 스트림, YouTube 쇼츠(Shorts), 비설교 영상은 자동 제외합니다.
 - 조회수(Views), 좋아요/투표(Vote) 등 불필요한 메타데이터는 수집하지 않습니다.
 - 이미 주보로 등록된 이번 주/다가오는 주일 말씀(previewVerses, meditation)은 보존합니다.
 """
@@ -14,8 +14,10 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -24,6 +26,7 @@ KST = ZoneInfo("Asia/Seoul")
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_SERMONS_JSON = ROOT_DIR / "data" / "sermons.json"
 DEFAULT_CHANNEL_HANDLE_URL = "https://www.youtube.com/@EverGoodChurch"
+DEFAULT_CHANNEL_VIDEOS_URL = "https://www.youtube.com/@EverGoodChurch/videos"
 
 XML_NS = {
     "atom": "http://www.w3.org/2005/Atom",
@@ -60,6 +63,57 @@ PART_INFO = {
 
 SERMON_KEYWORDS = ("주일", "수요예배", "금요기도회", "철야기도회", "새벽예배", "성탄감사예배", "송구영신", "감사예배", "설교")
 SKIP_TITLES_RE = re.compile(r"^(?:늘좋은교회\s*실시간\s*방송)$")
+SHORTS_TAG_RE = re.compile(
+    r"(?:#shorts(?![a-z0-9_])|#short(?![a-z0-9_])|#쇼츠|[\[\(]\s*(?:shorts|쇼츠)\s*[\]\)])",
+    re.IGNORECASE,
+)
+VIDEO_ID_RE = re.compile(r"(?:[?&]v=|/shorts/)([A-Za-z0-9_-]{11})")
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
+
+
+def extract_video_id(url: str) -> str | None:
+    match = VIDEO_ID_RE.search(url or "")
+    return match.group(1) if match else None
+
+
+def is_shorts_entry(link_href: str, title: str, description: str) -> bool:
+    """RSS 링크(/shorts/) 또는 제목·설명의 쇼츠 표시로 쇼츠 여부를 판별합니다."""
+    if "/shorts/" in (link_href or "").lower():
+        return True
+    if SHORTS_TAG_RE.search(title or "") or SHORTS_TAG_RE.search(description or ""):
+        return True
+    return False
+
+
+def is_youtube_short(video_id: str, timeout: int = 10) -> bool:
+    """
+    YouTube /shorts/{video_id} HEAD 요청으로 쇼츠 여부를 확인합니다.
+    - 쇼츠: HTTP 200 응답 (리다이렉트 없음)
+    - 일반 영상: HTTP 303으로 /watch?v=... 리다이렉트
+    """
+    if not video_id:
+        return False
+    req = urllib.request.Request(
+        f"https://www.youtube.com/shorts/{video_id}",
+        method="HEAD",
+        headers={"User-Agent": "EvergoodChurchBot/1.0 (+https://github.com/gocaleb/evergoodch)"},
+    )
+    try:
+        with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
+            return resp.status == 200
+    except urllib.error.HTTPError as err:
+        if 300 <= err.code < 400:
+            return False
+        return False
+    except OSError:
+        return False
 
 
 def sanitize_description(text: str) -> str:
@@ -75,6 +129,8 @@ def sanitize_description(text: str) -> str:
 def is_sermon_video(title: str) -> bool:
     stripped = title.strip()
     if not stripped or SKIP_TITLES_RE.match(stripped):
+        return False
+    if SHORTS_TAG_RE.search(stripped):
         return False
     if any(k in stripped for k in ("율동", "전야축제", "FAMILY FESTIVAL", "특송")):
         return False
@@ -196,60 +252,138 @@ def format_korean_sunday(date_str: str) -> str:
         return f"{date_str} 주일 말씀"
 
 
-def fetch_rss_xml(channel_id: str) -> str:
-    url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+def _fetch_url_text(url: str, timeout: int = 20) -> str:
     req = urllib.request.Request(
         url,
         headers={"User-Agent": "EvergoodChurchBot/1.0 (+https://github.com/gocaleb/evergoodch)"},
     )
-    with urllib.request.urlopen(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8")
 
 
-def parse_rss_entries(xml_text: str) -> list[dict]:
-    root = ET.fromstring(xml_text)
+def fetch_rss_xml(channel_id: str) -> str:
+    return _fetch_url_text(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}")
+
+
+def fetch_rss_xmls(channel_id: str) -> list[str]:
+    """
+    일반 영상 전용 피드(UULF)와 채널 전체 피드를 함께 수집합니다.
+    UULF는 쇼츠를 제외하므로 쇼츠가 많이 올라와도 일반 설교 15편을 놓치지 않습니다.
+    """
+    xmls: list[str] = []
+    if channel_id.startswith("UC") and len(channel_id) > 2:
+        longform_url = f"https://www.youtube.com/feeds/videos.xml?playlist_id=UULF{channel_id[2:]}"
+        try:
+            xmls.append(_fetch_url_text(longform_url))
+        except (urllib.error.URLError, OSError):
+            pass
+    xmls.append(fetch_rss_xml(channel_id))
+    return xmls
+
+
+def parse_rss_entries(
+    xml_sources: str | list[str],
+    *,
+    check_shorts_fn: Callable[[str], bool] | None = None,
+) -> list[dict]:
+    sources = [xml_sources] if isinstance(xml_sources, str) else list(xml_sources)
     entries: list[dict] = []
+    seen_ids: set[str] = set()
 
-    for entry in root.findall("atom:entry", XML_NS):
-        video_id = (entry.findtext("yt:videoId", default="", namespaces=XML_NS) or "").strip()
-        raw_title = (entry.findtext("atom:title", default="", namespaces=XML_NS) or "").strip()
-        published = (entry.findtext("atom:published", default="", namespaces=XML_NS) or "").strip()
-        media_group = entry.find("media:group", XML_NS)
-        description = ""
-        if media_group is not None:
-            description = media_group.findtext("media:description", default="", namespaces=XML_NS) or ""
+    for xml_text in sources:
+        root = ET.fromstring(xml_text)
+        for entry in root.findall("atom:entry", XML_NS):
+            video_id = (entry.findtext("yt:videoId", default="", namespaces=XML_NS) or "").strip()
+            if not video_id or video_id in seen_ids:
+                continue
 
-        if not video_id or not is_sermon_video(raw_title):
-            continue
+            raw_title = (entry.findtext("atom:title", default="", namespaces=XML_NS) or "").strip()
+            published = (entry.findtext("atom:published", default="", namespaces=XML_NS) or "").strip()
+            link_el = entry.find("atom:link[@rel='alternate']", XML_NS)
+            link_href = link_el.attrib.get("href", "") if link_el is not None else ""
+            media_group = entry.find("media:group", XML_NS)
+            description = ""
+            if media_group is not None:
+                description = media_group.findtext("media:description", default="", namespaces=XML_NS) or ""
 
-        date_kst = extract_sermon_date(raw_title, published)
-        part_num, part_label = detect_service_part(raw_title)
-        scripture = extract_scripture(raw_title, description)
-        preacher = extract_preacher(description)
-        clean_title = extract_clean_title(raw_title, description, part_label, scripture)
-        clean_desc = sanitize_description(description)
-        summary = (
-            clean_desc[:150] + ("..." if len(clean_desc) > 150 else "")
-            if len(clean_desc) >= 12
-            else f"{scripture} 본문으로 나눈 {part_label} 말씀입니다."
-        )
+            if is_shorts_entry(link_href, raw_title, description):
+                seen_ids.add(video_id)
+                continue
+            if not is_sermon_video(raw_title):
+                seen_ids.add(video_id)
+                continue
+            if check_shorts_fn is not None and check_shorts_fn(video_id):
+                seen_ids.add(video_id)
+                continue
 
-        entries.append(
-            {
-                "videoId": video_id,
-                "date": date_kst,
-                "partNum": part_num,
-                "partLabel": part_label,
-                "preacher": preacher,
-                "title": clean_title,
-                "scripture": scripture,
-                "youtubeUrl": f"https://www.youtube.com/watch?v={video_id}",
-                "summary": summary,
-            }
-        )
+            seen_ids.add(video_id)
+            date_kst = extract_sermon_date(raw_title, published)
+            part_num, part_label = detect_service_part(raw_title)
+            scripture = extract_scripture(raw_title, description)
+            preacher = extract_preacher(description)
+            clean_title = extract_clean_title(raw_title, description, part_label, scripture)
+            clean_desc = sanitize_description(description)
+            summary = (
+                clean_desc[:150] + ("..." if len(clean_desc) > 150 else "")
+                if len(clean_desc) >= 12
+                else f"{scripture} 본문으로 나눈 {part_label} 말씀입니다."
+            )
+
+            entries.append(
+                {
+                    "videoId": video_id,
+                    "date": date_kst,
+                    "partNum": part_num,
+                    "partLabel": part_label,
+                    "preacher": preacher,
+                    "title": clean_title,
+                    "scripture": scripture,
+                    "youtubeUrl": f"https://www.youtube.com/watch?v={video_id}",
+                    "summary": summary,
+                }
+            )
 
     entries.sort(key=lambda item: (item["date"], item["partNum"] or 0), reverse=True)
     return entries
+
+
+def strip_shorts_from_sermons(
+    existing: dict,
+    *,
+    check_shorts_fn: Callable[[str], bool] | None = None,
+) -> dict:
+    """
+    기존 data/sermons.json에 쇼츠 링크가 들어 있으면 정리합니다.
+    - 자동 추가된 항목(yt-*)은 목록에서 제거합니다.
+    - 주보 요약 등 수동 항목이나 이번 주 말씀은 내용만 남기고 채널 영상 목록 주소로 되돌립니다.
+    """
+    cleaned = json.loads(json.dumps(existing, ensure_ascii=False))
+
+    def is_short_url(url: str) -> bool:
+        if not url:
+            return False
+        if "/shorts/" in url.lower():
+            return True
+        if check_shorts_fn is None:
+            return False
+        vid = extract_video_id(url)
+        return bool(vid and check_shorts_fn(vid))
+
+    for svc in cleaned.get("currentSunday", {}).get("services", []):
+        if is_short_url(svc.get("youtubeUrl", "")):
+            svc["youtubeUrl"] = DEFAULT_CHANNEL_VIDEOS_URL
+
+    cleaned_archive: list[dict] = []
+    for item in cleaned.get("archive", []):
+        if is_short_url(item.get("youtubeUrl", "")):
+            if str(item.get("id", "")).startswith("yt-"):
+                continue
+            item["youtubeUrl"] = DEFAULT_CHANNEL_VIDEOS_URL
+        cleaned_archive.append(item)
+
+    if "archive" in cleaned:
+        cleaned["archive"] = cleaned_archive
+    return cleaned
 
 
 def promote_preview(sermons: dict, preview: dict) -> dict:
@@ -359,7 +493,7 @@ def merge_sermons_data(existing: dict, entries: list[dict], channel_id: str | No
         if s.get("youtubeUrl") and "watch?v=" in s.get("youtubeUrl", "")
     }
 
-    archive_list: list[dict] = list(existing.get("archive", []))
+    archive_list: list[dict] = list(updated.get("archive", []))
     used_video_urls: set[str] = set(featured_urls)
 
     for item in archive_list:
@@ -407,10 +541,24 @@ def main() -> int:
         print("YOUTUBE_CHANNEL_ID가 설정되지 않아 YouTube RSS 동기화를 건너뜁니다.")
         return 0
 
-    xml_text = args.sample_xml.read_text(encoding="utf-8") if args.sample_xml else fetch_rss_xml(args.channel_id)
-    entries = parse_rss_entries(xml_text)
+    shorts_cache: dict[str, bool] = {}
+
+    def check_shorts_cached(video_id: str) -> bool:
+        if video_id not in shorts_cache:
+            shorts_cache[video_id] = is_youtube_short(video_id)
+        return shorts_cache[video_id]
+
+    if args.sample_xml:
+        xml_sources: list[str] = [args.sample_xml.read_text(encoding="utf-8")]
+        check_shorts_fn: Callable[[str], bool] | None = None
+    else:
+        xml_sources = fetch_rss_xmls(args.channel_id)
+        check_shorts_fn = check_shorts_cached
+
+    entries = parse_rss_entries(xml_sources, check_shorts_fn=check_shorts_fn)
 
     existing = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else {}
+    existing = strip_shorts_from_sermons(existing, check_shorts_fn=check_shorts_fn)
     preview_path = args.output.parent / "preview.json"
     if preview_path.exists():
         existing = promote_preview(existing, json.loads(preview_path.read_text(encoding="utf-8")))
