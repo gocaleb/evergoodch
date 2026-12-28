@@ -485,6 +485,18 @@ async function initSermons() {
   }
 }
 
+// 예배시간 바로가기로 들어오면 접어 둔 예배시간표를 펼쳐 둡니다.
+function initWorshipTimes() {
+  const times = document.querySelector('.times-details');
+  if (!times) return;
+
+  const openTimes = () => {
+    times.open = true;
+  };
+  if (window.location.hash === '#worship-times') openTimes();
+  document.querySelector('.jump-links [href="#worship-times"]').addEventListener('click', openTimes);
+}
+
 /* ==========================================================================
    Daily Prayer Card (index.html)
    - 잠깐 보고 하루 종일 마음에 머물 수 있도록 핵심 한 문장과 짧은 말씀만 먼저 노출
@@ -959,6 +971,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initCleanAddress,
     initLanguage,
     initNavbar,
+    initWorshipTimes,
     initSermons,
     initDailyPrayer,
     initNewsAndEvents,
