@@ -20,7 +20,7 @@ test('모양이 정해진 말은 번역기 없이 영어로 바뀝니다', () =>
     '1월 3일 주일 말씀 미리 보기': 'Sermon Preview for Sunday, January 3',
     '2026년 12월 27일 주보 (2026-52호)': 'Bulletin for December 27, 2026 (No. 2026-52)',
     '주일 오후 02:00': 'Sunday 2:00 PM',
-    '김완식 위임목사': 'Senior Pastor Kim Wan-Sik',
+    '김완식 담임목사': 'Senior Pastor Kim Wan-Sik',
     '1부 유형철 안수집사,': '1st Service: Ordained Deacon Yoo Hyeong-Cheol,',
     '3부 4여전도회': "3rd Service: Women's Mission Group 4",
     '주일 · 오늘의 기도 · 2027 언약기도 · 표어와 미션': "Sunday · Today's Prayer · 2027 Covenant Prayer · Theme and Mission",

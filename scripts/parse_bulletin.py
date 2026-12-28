@@ -417,7 +417,7 @@ def parse_sermons(raw_text: str) -> list[dict]:
                 "time": time,
                 "title": title,
                 "scripture": scripture,
-                "preacher": preachers.get(number, "김완식 위임목사"),
+                "preacher": preachers.get(number, "김완식 담임목사"),
             }
         )
     return services

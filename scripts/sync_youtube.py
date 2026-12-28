@@ -185,13 +185,13 @@ def extract_preacher(description: str) -> str:
     if match:
         name = match.group(1).strip()
         if "김완식" in name:
-            return "김완식 위임목사"
+            return "김완식 담임목사"
         if "윤종혁" in name:
             return "윤종혁 부목사"
         return name
     if "윤종혁" in (description or ""):
         return "윤종혁 부목사"
-    return "김완식 위임목사"
+    return "김완식 담임목사"
 
 
 def extract_sermon_date(title: str, published_iso: str) -> str:
