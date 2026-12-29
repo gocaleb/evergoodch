@@ -43,7 +43,7 @@
 </style>
 <style>
 /* 입력 화면 */
-:root{color-scheme:light dark;--bg:light-dark(#dfe3e1,#141816);--pn:light-dark(#fff,#1f2522);--ink:light-dark(#1a1d1b,#eef1ef);--mut:light-dark(#565e59,#aab4ae);--ln:light-dark(#bfc7c2,#48524c);--fld:light-dark(#fff,#161b18);--bad:light-dark(#a4261b,#ff9d92)}
+:root{color-scheme:light dark;--bg:light-dark(#dfe3e1,#141816);--pn:light-dark(#fff,#1f2522);--ink:light-dark(#1a1d1b,#eef1ef);--mut:light-dark(#565e59,#aab4ae);--ln:light-dark(#bfc7c2,#48524c);--fld:light-dark(#fff,#161b18);--bad:light-dark(#a4261b,#ff9d92);--nd:light-dark(#9a4a00,#ffb95e);--ndb:light-dark(#fff3df,#3a2c17);--okc:light-dark(#1d6b45,#86d3a8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
@@ -88,9 +88,15 @@ summary{font-size:18px;font-weight:700;padding:14px 0;cursor:pointer;min-height:
 .wait{display:grid;place-content:center;gap:4px;padding:12px;border:2px dashed var(--ln);border-radius:6px;min-height:200px;text-align:center;font-size:15px}
 .btn.main{background:var(--tm,#234438);color:#fff;border-color:transparent;font-size:17px;min-height:50px}
 .fold>summary{font-size:15px;padding:10px 0}.fold .pick{padding-bottom:8px}
-.grp{font-size:20px;margin:22px 0 2px}.grp+.hint{margin-bottom:6px}.sec>summary i{float:right;font-style:normal;font-size:14px;font-weight:600;color:var(--mut)}.sec>summary i.todo{color:var(--bad)}
+.grp{font-size:20px;margin:22px 0 2px}.grp+.hint{margin-bottom:6px}.sec>summary i{float:right;font-style:normal;font-size:14px;font-weight:600;color:var(--mut)}.sec>summary i.todo{color:var(--nd)}
 .fx{border:1px solid var(--ln);border-radius:6px;padding:10px 12px;display:flex;gap:12px;align-items:flex-start}.fx.on{display:grid;gap:12px;border-width:2px}.fx>.btn{flex:none;padding:0 14px}
 .kept{margin:0;flex:1;min-width:0;font-size:15px;display:grid;gap:4px}.kept dt{font-weight:600}.kept dd{margin:0;color:var(--mut);overflow-wrap:anywhere}.kept.in>div{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:8px}
+.tag{font-style:normal;font-size:14px;font-weight:700;line-height:1.3;border-radius:4px;padding:2px 7px;margin-left:8px;white-space:nowrap;display:inline-block}.tag:empty{display:none}
+.tag.todo{background:var(--nd);color:var(--pn)}.tag.ex{border:1.5px dashed var(--nd);color:var(--nd);padding:1px 6px}.tag.ok{color:var(--okc);padding-left:0}.tag.opt{color:var(--mut);font-weight:500;padding-left:0}
+#form .is-todo:is(input,textarea),#form .fx.is-todo{border:2px solid var(--nd)!important;background:var(--ndb)!important}#form .is-ex:is(input,textarea),#form .fx.is-ex{border:2px dashed var(--nd)!important}
+.two{align-items:end}#form .ops .btn[aria-pressed=true]{background:var(--tm,#234438);color:#fff;border-color:transparent;font-weight:700}
+#form ::placeholder{color:var(--mut);opacity:1}
+.fx .tag{margin:0 0 6px}.fx .kept .tag{justify-self:start}
 .tabs{display:none}
 @media(max-width:900px){main{display:block}#form{position:static;height:auto;padding-bottom:90px}#view{padding:16px 12px 90px}
  body[data-tab=form] #view,body[data-tab=view] #form{display:none}
@@ -201,7 +207,7 @@ const pages=(d,only)=>{const k=themeOf(d),t={...look(d)},F=k=='family'&&!look(d)
  const pg=(n,sec,b,ex='')=>`<section class="pg" data-sec="${sec}" ${ex}><div class="fit">${b}</div><i class="end"></i><div class="foot ${n%2?'r':''}">${n%2?`체험용 주보 &nbsp;${n}`:`${n}&nbsp; 체험용 주보 · 예시 내용`}</div>${F?`<div style="position:absolute;${n%2?'left':'right'}:12mm;bottom:6.5mm">${MAY.edge}</div>`:''}</section>`;
  const who=v=>esc(v).split(' · ').map(x=>x.replace(/^([123]부) (.*)$/,'<span class="pt">$1</span>$2')).map(x=>`<span style="white-space:nowrap">${x}</span>`).join(' &nbsp; ');
  const song=v=>br(v).replace(/^(\d+장) ?\((통) ?(\d+장)\) ?(.*)$/,'<b>$1</b> $4 <i>($2 $3)</i>');
- const rows=a=>{const q=a.filter(r=>r.s!=null||r.v||r.p||r.k&&!r.opt);let first=true;return q.map((r,i)=>{
+ const rows=a=>{const q=a.filter(r=>r.s!=null||!r.off&&(r.v||r.p||r.k));let first=true;return q.map((r,i)=>{
   if(r.s!=null){if(i&&q[i-1].s!=null)return'';const g=[];for(let n=i;q[n]?.s!=null;n++){const h=S.find(v=>v.i==q[n].s);if(h)g.push(h)}const f=first?' n':'';first=false;
    return `<div class="od${f}"><span>${esc(r.k)||'설교'}</span><span>${g.map((h,n)=>`<div style="display:flex${n?';margin-top:1mm':''}">${g.length>1?`<span class="pt" style="flex:none">${h.p}</span>`:''}<div><b style="display:block;text-wrap:balance">${esc(h.title)}</b><i>${esc(h.ref)}</i></div></div>`).join('')}</span><span>${esc(c.pastor)} 목사</span></div>`}
   const cl=first?' n':r.k?'':' c';first=false;return `<div class="od${cl}"><span>${esc(r.k)}</span><span>${song(r.v)}</span><span>${who(r.p)}</span></div>`}).join('')};
@@ -225,7 +231,7 @@ ${x?pic(x,`${W84};object-fit:cover;object-position:50% ${x.cy>=0&&x.cy<=100?+x.c
  :`<section class="pg" data-sec="s1" style="padding:16mm 12mm">${top}<div class="s" style="font-size:39pt;line-height:1.3;margin-top:13mm">${say}</div><div style="font-size:14pt;margin:4mm 0 0;color:var(--o);font-weight:600">${esc(c.mottoRef)}</div><svg viewBox="0 -18 176 150" style="position:absolute;left:12mm;bottom:38mm;width:186mm;height:150mm">${t.art()}</svg>${bot('inherit')}</section>`;
  const ev=d.events.filter(e=>okDate(e.s)&&e.t&&(okDate(e.e)?e.e:e.s)>=d.date).sort((a,b)=>a.s<b.s?-1:1);
  const N=d.next,M=nx.getMonth()+1,j=a=>a.filter(x=>x[1]).map(x=>`<span style="white-space:nowrap;margin-right:5mm"><span class="pt">${x[0]}</span>${esc(x[1])}</span>`).join(' ');
- const hp=[['다음 주 기도',j([['1부',N.p1],['2부',N.p2],['3부',N.p3]])],['다음 주 특송',esc(N.choir)],[M+'월 봉헌',esc(d.month.offer)],[M+'월 헌금',j([['1부',d.month.o1],['2부',d.month.o2],['3부',d.month.o3]])],[M+'월 안내',esc(d.month.guide)]].filter(x=>x[1]);
+ const hp=[['다음 주 기도',j([['1부',N.p1],['2부',N.p2],['3부',N.p3]])],['다음 주 특송',N.choirOff?'':esc(N.choir)],[M+'월 봉헌',esc(d.month.offer)],[M+'월 헌금',j([['1부',d.month.o1],['2부',d.month.o2],['3부',d.month.o3]])],[M+'월 안내',esc(d.month.guide)]].filter(x=>x[1]);
  const nb=v=>v.replace(/\([^)]*\)/g,'<span style="white-space:nowrap">$&</span>');
  const bl=['하나님의 자녀 (요 1:12)','성령의 내주, 성령인도<br>(고전 3:16, 요 16:13)','기도응답, 성령충만 (요 16:24)','영생 얻음, 천국시민<br>(요 5:24, 빌 3:20)','천사도움, 보좌의 축복 (히 1:14)','흑암세력 꺾는 권세, 성도의 권세<br>(눅 10:19-20, 막 3:15)','세계복음화, 전도의 축복<br>(마 28:18-20, 행 1:8)'],un=['마귀의 자녀 (요 8:44)','마귀의 종노릇 (엡 2:2)','정신, 영이 시달림 (엡 2:3)','육신의 고통 (행 8:4-8)','내세의 문제 (눅 16:19-31)','영적유산, 저주의 대물림<br>(출 20:4-5, 고전 10:20)'];
  if(only)return[cover];
@@ -253,21 +259,22 @@ ${F?MAY.fam:''}<svg viewBox="0 0 210 20" style="display:block;width:210mm;height
 /* ---------- 입력 화면 ---------- */
 let doc,docs={},db=null,touched=false,ready=false,opened='s2',saveT,drawT;
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],doc),put=(p,v)=>{const a=p.split('.'),l=a.pop();a.reduce((o,k)=>o[k],doc)[l]=v};
-const F=(p,l,o={})=>`<label class="f"><span>${l}</span>${o.area?`<textarea id="f-${p}" data-p="${p}" rows="${o.area}" placeholder="${o.ph||''}">${esc(get(p))}</textarea>`:`<input id="f-${p}" data-p="${p}" type="${o.type||'text'}" value="${esc(get(p))}" placeholder="${o.ph||''}">`}</label>`;
+const F=(p,l,o={})=>`<label class="f"><span>${l}<em class="tag"></em></span>${o.area?`<textarea id="f-${p}" data-p="${p}" rows="${o.area}" placeholder="${o.ph||''}">${esc(get(p))}</textarea>`:`<input id="f-${p}" data-p="${p}" type="${o.type||'text'}" value="${esc(get(p))}" placeholder="${o.ph||''}">`}</label>`;
 const ops=(list,i)=>`<button type="button" class="btn" data-a="up" data-l="${list}" data-i="${i}" ${i?'':'disabled'}>위로</button><button type="button" class="btn" data-a="del" data-l="${list}" data-i="${i}">삭제</button>`;
 const plus=(list,t)=>`<div class="ops"><button type="button" class="btn" data-a="add" data-l="${list}">${t}</button></div>`;
 // 늘 같은 내용은 채워진 모습만 보여 주고, "수정"을 눌렀을 때만 칸을 보여 줌
 const editing=new Set(),forget=l=>editing.forEach(k=>k.startsWith(l+'.')&&editing.delete(k));
 const fixed=(key,name,list,form,wide=1)=>editing.has(key)?`<div class="fx on">${form()}<button type="button" class="btn main" data-a="done" data-v="${key}">수정 마치기</button></div>`
- :`<div class="fx"><dl class="kept${wide?' in':''}">${list.filter(x=>x[0]&&String(x[1]||'').trim()).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${br(v)}</dd></div>`).join('')||'<div><dd>아직 비어 있어요</dd></div>'}</dl><button type="button" class="btn" data-a="edit" data-v="${key}" aria-label="${esc(name)} 수정">수정</button></div>`;
+ :`<div class="fx" data-k="${key}"><dl class="kept${wide?' in':''}"><em class="tag"></em>${list.filter(x=>x[0]&&String(x[1]||'').trim()).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${br(v)}</dd></div>`).join('')||'<div><dd>아직 비어 있어요</dd></div>'}</dl><button type="button" class="btn" data-a="edit" data-v="${key}" aria-label="${esc(name)} 수정">수정</button></div>`;
 const num=r=>(String(r.v).match(/교독문\s*(\d+)/)||[])[1]||'';
+const onoff=(p,on,name)=>`<div class="f" role="group" aria-label="${name}"><span>${name}</span><div class="ops">${[[1,'있음'],[0,'없음']].map(([v,n])=>`<button type="button" class="btn" data-a="has" data-l="${p}" data-v="${v}" aria-pressed="${!!v==on}">${!!v==on?'✓ ':''}${n}</button>`).join('')}</div>${on?'':'<p class="hint">주보에서 특송 줄이 빠져요. 적어 둔 내용은 지워지지 않아요.</p>'}</div>`;
 const wrow=l=>{let k='',n=0;return doc[l].map((r,i)=>{if(r.k){k=r.k;n=1}else n++;if(!r.w||r.s!=null)return'';const p=`${l}.${i}`,N=esc(k);
- if(r.r)return `<label class="f"><span>교독문 번호</span><input id="r-${p}" data-r="${p}" inputmode="numeric" value="${num(r)}" placeholder="예: 87"></label>`;
+ if(r.r)return `<label class="f"><span>교독문 번호<em class="tag"></em></span><input id="r-${p}" data-r="${p}" inputmode="numeric" value="${num(r)}" placeholder="예: 87"></label>`;
  if(r.w=='pray')return F(p+'.p',`${N} 맡은 분`,l=='o12'?{ph:'예: 1부 이름 직분 · 2부 이름 직분'}:{});
- if(r.w=='choir'||r.opt)return `<div class="two">${F(p+'.v',`${N} 제목`)}${F(p+'.p',`${N} 맡은 분`)}</div>${r.opt?'<p class="hint">3부 특송이 없는 날에는 비워 두세요. 그 줄이 주보에 나오지 않아요.</p>':''}`;
+ if(r.w=='choir'||r.opt)return onoff(p,!r.off,N)+(r.off?'':`<div class="two">${F(p+'.v',`${N} 제목`)}${F(p+'.p',`${N} 맡은 분`)}</div>${r.opt?'<p class="hint">제목이나 맡은 분 중 하나만 적어도 돼요.</p>':''}`);
  return F(p+'.v',n>1?`${N} (이어지는 곡)`:N,{ph:'예: 23장(통23장) 만 입이 내게 있으면'})}).join('')};
 const same12=l=>doc[l].filter(r=>!r.w&&r.s==null).map(r=>[r.k,[r.v,r.p].filter(Boolean).join(' · ')]);
-const orow=l=>`<div class="kv o3 hint" aria-hidden="true"><span>순서</span><span>찬송, 제목</span><span>맡은 분</span></div>`+doc[l].map((r,i)=>r.s!=null?!talks(doc).some(x=>x.i==r.s)?'':`<div class="kv"><span>${esc(r.k)||'설교'}</span><span class="hint">${talks(doc).find(x=>x.i==r.s).p} 설교는 "오늘의 말씀"에서 입력해요</span></div>`:`<div class="kv o3">${[['k','순서 이름'],['v',(esc(r.k)||'이어지는 순서')+' 내용'],['p',(esc(r.k)||'이어지는 순서')+' 맡은 분']].map(([q,n])=>`<input id="f-${l}.${i}.${q}" data-p="${l}.${i}.${q}" value="${esc(r[q])}" aria-label="${n}">`).join('')}</div>`).join('');
+const orow=l=>`<div class="kv o3 hint" aria-hidden="true"><span>순서</span><span>찬송, 제목</span><span>맡은 분</span></div>`+doc[l].map((r,i)=>r.off?`<div class="kv"><span>${esc(r.k)}</span><span class="hint">이번 주는 "없음"으로 골랐어요</span></div>`:r.s!=null?!talks(doc).some(x=>x.i==r.s)?'':`<div class="kv"><span>${esc(r.k)||'설교'}</span><span class="hint">${talks(doc).find(x=>x.i==r.s).p} 설교는 "오늘의 말씀"에서 입력해요</span></div>`:`<div class="kv o3">${[['k','순서 이름'],['v',(esc(r.k)||'이어지는 순서')+' 내용'],['p',(esc(r.k)||'이어지는 순서')+' 맡은 분']].map(([q,n])=>`<input id="f-${l}.${i}.${q}" data-p="${l}.${i}.${q}" value="${esc(r[q])}" aria-label="${n}">`).join('')}</div>`).join('');
 const SEC=[
 ['s1','날짜와 디자인',()=>{const a=season(doc.date);return `${F('date','주일 날짜',{type:'date'})}<p class="hint" id="dinfo"></p>
 <div class="f" id="maker"><span>이번 주 표지 샘플</span><p class="hint">체험용에는 미리 그려 둔 표지 4가지와 아래의 절기별 그림이 들어 있어요. 실제 페이지에서는 그 주의 설교 제목과 절기에 맞춰 새로 그릴 수 있어요.</p></div>
@@ -277,31 +284,43 @@ const SEC=[
 ${F('phrase','그림을 크게 할 때 큰 글씨 (비워 두면 절기에 맞는 문구가 들어가요)',{area:2,ph:esc(chosen(doc)?.say||T[themeOf(doc)].say||doc.church.motto)})}</div></details>`}],
 ['s2','오늘의 말씀',()=>{const m=['same','two'].includes(doc.mode)?doc.mode:'auto';return `<div class="f"><span>1부와 2부 설교</span><div class="ops">${[['auto','자동'],['same','같아요'],['two','달라요']].map(([v,n])=>`<button type="button" class="btn" data-a="mode" data-v="${v}" aria-pressed="${m==v}">${m==v?'✓ ':''}${n}</button>`).join('')}</div><p class="hint">자동은 그 달 마지막 주일에만 1부와 2부를 따로 실어요. 이번 주는 ${same(doc)?'같은 설교 하나로':'1부와 2부를 따로'} 실려요.</p></div>`+talks(doc).map(x=>F(`sermons.${x.i}.title`,`${x.p} 설교 제목`)+F(`sermons.${x.i}.ref`,`${x.p} 성경 본문`,{ph:'예: 히브리서 4장 14–16절'})).join('')}],
 ['s3','예배순서',()=>editing.has('order')?`<p class="hint">순서 이름과 내용을 모두 고칠 수 있어요. 1부와 2부의 맡은 분이 다르면 "1부 이름 · 2부 이름"으로 적어 주세요.</p><b>주일 1·2부</b>${orow('o12')}<b>주일 3부</b>${orow('o3')}<button type="button" class="btn main" data-a="done" data-v="order">수정 마치기</button>`
- :`<p class="hint">이번 주에 바뀌는 순서만 적으세요. 지난주에 적은 "다음 주 기도와 특송"은 이미 들어가 있어요.</p><b>주일 1·2부</b>${wrow('o12')}<b>주일 3부</b>${wrow('o3')}<b>매주 같은 순서</b>${fixed('order','예배순서',[...same12('o12'),...same12('o3').map(x=>['3부 '+x[0],x[1]])])}`],
+ :`<p class="hint">지난주에 적은 "다음 주 기도와 특송"은 이미 들어가 있어요.</p><b>주일 1·2부</b>${wrow('o12')}<b>주일 3부</b>${wrow('o3')}<b>매주 같은 순서</b>${fixed('order','예배순서',[...same12('o12'),...same12('o3').map(x=>['3부 '+x[0],x[1]])])}`],
 ['s10','평일예배와 기관예배',()=>fixed('week','평일예배와 기관예배',[...doc.weekday,...doc.schools].map(w=>[w.k,w.t]).concat([['이번 주 알림',doc.schoolNote]]),()=>`<p class="hint">소개 글은 두 줄까지가 보기 좋아요.</p>${doc.weekday.map((w,i)=>`<div class="item"><b>${esc(w.k)}</b>${F(`weekday.${i}.t`,'시간')}${F(`weekday.${i}.v`,'말씀이나 인도자 (비워 두면 나오지 않아요)')}${F(`weekday.${i}.m`,'소개 글',{area:2})}</div>`).join('')}${doc.schools.map((w,i)=>`<div class="item"><b>${esc(w.k)}</b>${F(`schools.${i}.t`,'시간')}${F(`schools.${i}.m`,'소개 글',{area:2})}${F(`schools.${i}.p`,'장소나 인도자 (비워 두면 나오지 않아요)')}</div>`).join('')}${F('schoolNote','이번 주 기관예배 알림 (이번 주만 나와요)',{area:2})}`)],
 ['s4','교회소식 (광고)',()=>{const one=(n,i)=>`${F(`news.${i}.t`,'제목')}${F(`news.${i}.b`,'내용',{area:2})}${F(`news.${i}.f`,'첫 면에 실을 한 줄 (중요한 소식 3개까지만)',{ph:'예: 12월 31일(목) 밤 11시'})}<div class="ops"><label class="chk"><input type="checkbox" id="f-news.${i}.keep" data-p="news.${i}.keep" ${n.keep?'checked':''}>다음 주에도 싣기</label>${ops('news',i)}</div>`,pick=k=>doc.news.map((n,i)=>!!n.keep==k?[n,i]:0).filter(Boolean),K=pick(true);
  return `<b>이번 주 광고</b>${pick(false).map(([n,i])=>`<div class="item">${one(n,i)}</div>`).join('')||'<p class="hint">이번 주에만 싣는 광고가 있으면 추가하세요.</p>'}${plus('news','광고 추가')}${K.length?`<b>늘 싣는 광고</b>${K.map(([n,i])=>fixed('news.'+i,n.t,[[n.t||'제목 없음',n.b||' ']].map(x=>[x[0],String(x[1]).trim()||'내용 없음']),()=>one(n,i),0)).join('')}`:''}`}],
 ['s5','다가오는 일정',()=>`<p class="hint">요일은 자동으로 들어가고, 지난 일정은 저절로 빠져요.</p>${doc.events.map((e,i)=>okDate(e.e||e.s)&&(e.e||e.s)<doc.date&&!editing.has('events.'+i)?'':fixed('events.'+i,e.t||'일정',[[e.t||'이름 없음',span(e.s,e.e)||'날짜 없음']],()=>`${F(`events.${i}.t`,'일정 이름')}<div class="two">${F(`events.${i}.s`,'날짜',{type:'date'})}${F(`events.${i}.e`,'끝나는 날 (여러 날일 때)',{type:'date'})}</div><div class="ops">${ops('events',i)}</div>`,0)).join('')}${plus('events','일정 추가')}`],
-['s6','다음 주 섬기는 분들',()=>{const m=add(D(doc.date),7).getMonth()+1,M=doc.month,form=()=>`${F('month.offer','봉헌')}${F('month.o1','1부 헌금')}${F('month.o2','2부 헌금')}${F('month.o3','3부 헌금')}${F('month.guide','안내')}`;return `<p class="hint">여기에 적으면 다음 주 주보의 예배순서에 저절로 들어가요.</p><div class="two">${F('next.p1','1부 기도')}${F('next.p2','2부 기도')}${F('next.p3','3부 기도')}${F('next.choir','특송')}</div><b>${m}월 봉사자</b><p class="hint">한 달에 한 번만 적으면 돼요.</p>${['o1','o2','o3','guide'].every(k=>M[k])||editing.has('month')?fixed('month',m+'월 봉사자',[['봉헌',M.offer],['1부 헌금',M.o1],['2부 헌금',M.o2],['3부 헌금',M.o3],['안내',M.guide]],form):form()}`}],
-['s7','지난 주 메시지',()=>`<label class="f"><span>설교 요약 붙여넣기</span><textarea id="pastein" rows="4" placeholder="설교 요약을 복사해서 여기에 붙여 넣으세요"></textarea></label><p class="hint">두 편을 한꺼번에 붙여도 돼요. 제목, 본문, 요약, 결론으로 저절로 나뉘어요.</p><div id="pasteinfo" role="status">${pasteNote()}</div>${[0,1].map(i=>{const m=doc.last[i],b=lines(m.body).length,e=lines(m.end).length;return fixed('last.'+i,`${i?'오른쪽':'왼쪽'} 설교`,[[m.title||`${i?'오른쪽':'왼쪽'} 설교`,[m.ref,b?`요약 ${b}줄, 결론 ${e}줄`:'아직 요약이 없어요'].filter(Boolean).join('\n')]],()=>F(`last.${i}.title`,'설교 제목')+F(`last.${i}.ref`,'성경 본문')+F(`last.${i}.body`,'요약',{area:8})+F(`last.${i}.end`,'결론 (한 줄에 하나씩)',{area:3}),0)}).join('')}`],
+['s6','다음 주 섬기는 분들',()=>{const m=add(D(doc.date),7).getMonth()+1,M=doc.month,form=()=>`${F('month.offer','봉헌')}${F('month.o1','1부 헌금')}${F('month.o2','2부 헌금')}${F('month.o3','3부 헌금')}${F('month.guide','안내')}`;return `<p class="hint">여기에 적으면 다음 주 주보의 예배순서에 저절로 들어가요.</p><div class="two">${F('next.p1','1부 기도')}${F('next.p2','2부 기도')}${F('next.p3','3부 기도')}</div>${onoff('next',!doc.next.choirOff,'다음 주 1·2부 특송')}${doc.next.choirOff?'':F('next.choir','특송 맡은 분')}<b>${m}월 봉사자</b><p class="hint">한 달에 한 번만 적으면 돼요.</p>${['o1','o2','o3','guide'].every(k=>M[k])||editing.has('month')?fixed('month',m+'월 봉사자',[['봉헌',M.offer],['1부 헌금',M.o1],['2부 헌금',M.o2],['3부 헌금',M.o3],['안내',M.guide]],form):form()}`}],
+['s7','지난 주 메시지',()=>`<label class="f"><span>설교 요약 붙여넣기<em class="tag"></em></span><textarea id="pastein" rows="4" placeholder="설교 요약을 복사해서 여기에 붙여 넣으세요"></textarea></label><p class="hint">두 편을 한꺼번에 붙여도 돼요. 제목, 본문, 요약, 결론으로 저절로 나뉘어요.</p><div id="pasteinfo" role="status">${pasteNote()}</div>${[0,1].map(i=>{const m=doc.last[i],b=lines(m.body).length,e=lines(m.end).length;return fixed('last.'+i,`${i?'오른쪽':'왼쪽'} 설교`,[[m.title||`${i?'오른쪽':'왼쪽'} 설교`,[m.ref,b?`요약 ${b}줄, 결론 ${e}줄`:'아직 요약이 없어요'].filter(Boolean).join('\n')]],()=>F(`last.${i}.title`,'설교 제목')+F(`last.${i}.ref`,'성경 본문')+F(`last.${i}.body`,'요약',{area:8})+F(`last.${i}.end`,'결론 (한 줄에 하나씩)',{area:3}),0)}).join('')}`],
 ['s8','기도제목',()=>fixed('pray','기도제목',[[doc.prayerTitle,`${lines(doc.prayer).length}가지`],...doc.missions.map(m=>[m.place,`${m.name} · ${lines(m.body).length}가지`])],()=>`<p class="hint">한 줄에 하나씩 적어 주세요.</p>${F('prayerTitle','제목')}${F('prayer','교회 기도제목',{area:6})}${doc.missions.map((m,i)=>`<div class="item"><div class="two">${F(`missions.${i}.place`,'선교지')}${F(`missions.${i}.name`,'선교사')}</div>${F(`missions.${i}.body`,'기도제목',{area:4})}<div class="ops">${ops('missions',i)}</div></div>`).join('')}${plus('missions','선교지 추가')}`)],
 ['s9','교회 정보',()=>{const c=doc.church;return fixed('church','교회 정보',[['올해 표어',c.motto],['표어 말씀',c.mottoRef],['담임목사',c.pastor],['부목사',c.assistant],['장로',c.elders],['파송선교사',c.missionaries],['주소',c.address],['연락처',c.contact],['온라인 헌금',c.bank]],()=>`${F('church.motto','올해 표어',{area:2})}${F('church.mottoRef','표어 말씀')}${F('church.pastor','담임목사')}${F('church.elders','장로')}${F('church.assistant','부목사')}${F('church.missionaries','파송선교사')}${F('church.address','주소')}${F('church.contact','연락처',{area:3})}${F('church.bank','온라인 헌금',{area:2})}${F('church.map','오시는 길 QR코드 주소')}${F('church.site','홈페이지 QR코드 주소')}`)}],
 ['s0','보관과 불러오기',()=>`<p class="hint">입력한 내용은 저절로 저장돼요. 다른 컴퓨터로 옮기거나 따로 보관할 때만 쓰세요.</p><div class="ops"><button type="button" class="btn" data-a="export">내용 파일로 보관</button><label class="btn" style="display:inline-flex;align-items:center">보관한 파일 열기<input type="file" id="imp" accept=".json" hidden></label><button type="button" class="btn" data-a="drop">이 주보 지우기</button></div>`]];
 const thumb=k=>k=='family'?`<svg viewBox="0 0 210 84" preserveAspectRatio="xMidYMid slice">${MAY.child}</svg>`:k=='plain'?`<svg viewBox="0 -18 176 150" preserveAspectRatio="xMidYMid slice">${T.plain.art()}</svg>`:`<svg viewBox="0 0 210 190" preserveAspectRatio="xMidYMax slice" style="background:${T[k].bg}">${T[k].art(4)}</svg>`;
 // 매주 채울 것을 위에, 늘 같은 내용을 아래에 둠
-const GRP=[['이번 주에 채울 것','',['s2','s3','s4','s5','s6','s7']],['표지 고르기','',['s1']],['늘 같은 내용','이미 채워져 있어요. 바뀔 때만 "수정"을 누르세요.',['s10','s8','s9','s0']]];
+const GRP=[['이번 주에 채울 것','"입력하세요"라고 적힌 칸만 채우면 돼요. "예시"는 미리 넣어 둔 글이니 바꿔 적으세요. "선택"은 비워 두어도 돼요.',['s2','s3','s4','s5','s6','s7']],['표지 고르기','',['s1']],['늘 같은 내용','이미 채워져 있어요. 바뀔 때만 "수정"을 누르세요.',['s10','s8','s9','s0']]];
 let guideOpen=true;
 const GUIDE=()=>`<details class="guide" ${guideOpen?'open':''}><summary>처음이시면 이 순서로 해 보세요</summary><ol>
 <li>지금 보이는 것은 완성된 예시예요. 위의 <b>다음 주 주보 만들기</b>를 눌러 보세요. 늘 같은 내용은 그대로 있고, 바뀌는 칸만 비어 있어요.</li>
-<li><b>이번 주에 채울 것</b>을 위에서부터 채워 보세요. 남은 칸 수가 옆에 나와요. 휴대폰에서는 아래 "미리보기"를 누르면 주보가 보여요.</li>
+<li><b>이번 주에 채울 것</b>에서 "입력하세요"라고 적힌 칸을 채워 보세요. "예시"는 미리 넣어 둔 글이라 바꿔 적으면 되고, "선택"은 비워 두어도 돼요. 휴대폰에서는 아래 "미리보기"를 누르면 주보가 보여요.</li>
 <li><b>표지 고르기</b>에서 마음에 드는 그림을 골라 보세요.</li>
 <li>위의 <b>접는 주보 PDF 받기</b>를 누르세요. A4 두 장에 양면, 짧은 쪽으로 넘기기, 실제 크기로 인쇄해 반으로 접으면 돼요.</li></ol>
 <p>교회 정보와 예배 시간은 실제 내용이고, 성도님과 선교사님 이름, 소식은 예시예요. 마음껏 고쳐도 괜찮아요. 적은 내용은 지금 쓰는 기기에만 저장되고 다른 사람에게는 보이지 않아요.</p></details>`;
 const drawForm=()=>{const f=$('#form'),y=f.scrollTop;f.innerHTML=GUIDE()+GRP.map(([h,p,ids])=>`<h2 class="grp">${h}</h2>${p?`<p class="hint">${p}</p>`:''}${ids.map(id=>SEC.find(q=>q[0]==id)).map(([id,t,b])=>`<details class="sec" id="${id}" ${opened==id?'open':''}><summary>${t} <i></i></summary><div class="in">${b()}</div></details>`).join('')}`).join('');f.scrollTop=y;info();marks();drawSamples()};
 // 구역마다 아직 비어 있는 칸 수를 알려 줌
-const blanks=()=>({s2:talks(doc).flatMap(x=>[x.title,x.ref]),s3:[...doc.o12,...doc.o3].filter(r=>r.w&&!r.opt&&(r.k||r.r)).map(r=>r.w=='pray'?r.p:r.v),s6:[...['p1','p2','p3','choir'].map(k=>doc.next[k]),...['o1','o2','o3','guide'].map(k=>doc.month[k])],s7:doc.last.map(m=>m.body)});
-const marks=()=>{const b=blanks();for(const id in b){const e=$(`#${id}>summary i`);if(!e)continue;const n=b[id].filter(v=>!String(v||'').trim()).length;e.textContent=n?`${n}칸 남음`:'✓ 다 채웠어요';e.className=n?'todo':''}
- const n=doc.news.filter(x=>!x.keep).length,e=$('#s4>summary i');if(e)e.textContent=n?`이번 주 ${n}개`:'있을 때만'};
+const EXAMPLE=true,txt=v=>String(v||'').trim();
+const needs=()=>{const a=[],q=(sec,p,ok)=>{const v=txt(get(p)?.r?get(p).v:get(p));a.push({sec,p,s:!v&&!ok?'todo':EXAMPLE&&v&&doc.date==SAMPLE.date&&v===txt((x=>typeof x=='object'?x?.v:x)(p.split('.').reduce((o,k)=>o?.[k],SAMPLE)))?'ex':v?'ok':'opt'})};
+ talks(doc).forEach(x=>{q('s2',`sermons.${x.i}.title`);q('s2',`sermons.${x.i}.ref`)});
+ for(const l of ['o12','o3'])doc[l].forEach((r,i)=>{if(!r.w||r.s!=null||r.off)return;const p=`${l}.${i}`;if(r.r)q('s3',p);else if(r.w=='pray')q('s3',p+'.p');else if(r.opt){q('s3',p+'.v',txt(r.p));q('s3',p+'.p',1)}else{q('s3',p+'.v',!r.k);if(r.w=='choir')q('s3',p+'.p',1)}});
+ doc.news.forEach((n,i)=>{if(!n.keep){q('s4',`news.${i}.t`);q('s4',`news.${i}.b`)}});
+ doc.events.forEach((e,i)=>{if(!(okDate(e.e||e.s)&&(e.e||e.s)<doc.date)){q('s5',`events.${i}.t`);q('s5',`events.${i}.s`)}});
+ ['p1','p2','p3'].forEach(k=>q('s6','next.'+k));if(!doc.next.choirOff)q('s6','next.choir');['offer','o1','o2','o3','guide'].forEach(k=>q('s6','month.'+k));
+ doc.last.forEach((m,i)=>q('s7',`last.${i}.body`));return a};
+const TAG={todo:'입력하세요',ex:'예시',ok:'✓ 입력됨',opt:'선택'},worst=a=>['todo','ex','ok'].find(k=>a.some(x=>x.s==k));
+const mark=(e,t,k)=>{e.classList.toggle('is-todo',k=='todo');e.classList.toggle('is-ex',k=='ex');if(t){const c='tag'+(k?' '+k:''),x=TAG[k]||'';if(t.className!=c)t.className=c;if(t.textContent!=x)t.textContent=x}};
+const marks=()=>{const N=needs(),by={};N.forEach(x=>by[x.p]=x.s);
+ document.querySelectorAll('#form label.f').forEach(l=>{const e=l.querySelector('input,textarea'),t=l.querySelector('.tag');if(!e||!t)return;const p=e.dataset.p||e.dataset.r;mark(e,t,e.id=='pastein'?worst(N.filter(x=>x.sec=='s7')):by[p]||(/^(wish|phrase|news\.\d+\.f|events\.\d+\.e)$/.test(p)?'opt':''))});
+ document.querySelectorAll('#form .fx[data-k]').forEach(e=>mark(e,e.querySelector('.tag'),worst(N.filter(x=>x.p.startsWith(e.dataset.k+'.')))));
+ for(const id of ['s2','s3','s4','s5','s6','s7']){const e=$(`#${id}>summary i`),a=N.filter(x=>x.sec==id),n=a.filter(x=>x.s=='todo').length,m=a.filter(x=>x.s=='ex').length;if(!e)continue;
+  e.textContent=[n&&`${n}칸 남음`,m&&`예시 ${m}칸`].filter(Boolean).join(' · ')||(a.length?id=='s4'?`이번 주 ${doc.news.filter(x=>!x.keep).length}개`:'✓ 다 채웠어요':'있을 때만');e.className=n||m?'todo':''}};
 // 붙여 넣은 설교 요약을 제목, 본문, 요약, 결론으로 나눔. 두 편이면 두 편으로 나눔
 const isRef=l=>/^[(\[]?\s*(본문|성경|말씀)?\s*[:：]?\s*[가-힣]+\s*\d*\s*[가-힣]*\s*\d+\s*(장|편|:)\s*\d+[\d\s절~–,:\-]*[)\]]?$/.test(l)&&l.length<45;
 const sermonsIn=t=>{const L=lines(t),out=[],isOne=l=>/^1\s*\.\s*\S/.test(l||'');let c=null,st='';const start=()=>{out.push(c={title:'',ref:'',body:[],end:[]});st='head'};
@@ -325,10 +344,10 @@ const info=()=>{const e=$('#dinfo');if(e&&okDate(doc.date)){const d=D(doc.date);
 
 /* ---------- 미리보기와 확인 ---------- */
 const checks=()=>{const out=[];talks(doc).forEach(s=>{if(!s.title)out.push([`${s.p} 설교 제목이 비어 있어요.`]);else if(!s.ref)out.push([`${s.p} 성경 본문이 비어 있어요.`])});
- [...doc.o12,...doc.o3].forEach(r=>{if(r.k&&!r.opt&&!r.v&&!r.p&&r.s==null)out.push([`예배순서의 "${r.k}" 칸이 비어 있어요.`])});
+ [...doc.o12,...doc.o3].forEach(r=>{if(r.k&&!r.off&&!r.v&&!r.p&&r.s==null)out.push([`예배순서의 "${r.k}" 칸이 비어 있어요.`])});
  if(doc.o12.some(r=>r.r&&!r.v))out.push(['교독문 번호가 비어 있어요.']);
  doc.last.forEach(m=>{if(!lines(m.body).length)out.push([`지난 주 메시지 "${m.title||'제목 없음'}"의 요약이 비어 있어요.`])});
- if(!Object.values(doc.next).some(Boolean))out.push(['다음 주 기도와 특송 담당이 비어 있어요.']);
+ if(!['p1','p2','p3','choir'].some(k=>doc.next[k]))out.push(['다음 주 섬기는 분들이 비어 있어요.']);
  const nf=doc.news.filter(n=>String(n.f||'').trim()).length;if(nf>3)out.push([`첫 면에 실을 소식이 ${nf}개예요. 앞의 3개만 실려요.`,1]);else if(!nf&&coverOf(doc)=='front')out.push(['첫 면에 실을 소식이 비어 있어요.']);
  if(D(doc.date).getDay())out.push([`주보 날짜가 주일이 아니에요.`,1]);
  const base=D(doc.date),re=/(\d{1,2})월\s*(\d{1,2})일\s*\((주일|[일월화수목금토])\)/g;
@@ -367,7 +386,7 @@ const flush=()=>{clearTimeout(saveT);if(touched&&ready&&okDate(doc.date)){doc.sa
 const okSample=x=>x&&/^\w+$/.test(x.id)&&LAY[x.lay]&&[x.g,x.o,x.p,x.fg].every(h=>HEX.test(h))&&typeof x.svg=='string'&&x.svg.length<70000&&Array.isArray(x.z)&&x.z.length==3&&x.z.every(z=>/^#[0-9a-f]{6}$/i.test(z.c)&&(!z.p||/^#[0-9a-f]{8}$/i.test(z.p)));
 // 예전에 저장한 주보는 내용 칸에 섞여 있던 맡은 분을 따로 옮김
 const split=a=>a.flatMap(r=>{if(r.s!=null||r.p!=null)return[r];const v=String(r.v||'');if(r.w=='pray'||/(인도자|다같이|일동|목사|전도사|장로|권사|집사|렘넌트)$/.test(v))return[{...r,v:'',p:v}];return[{...r,p:''}]});
-const upgrade=d=>{const n=fill(d);n.o12=split(n.o12).reduce((a,r)=>{const l=a[a.length-1];if(l&&!r.k&&r.v=='사도신경'&&/^교독문 *\d+번$/.test(l.v))l.v+=' · 사도신경';else a.push(r);return a},[]);n.o3=split(n.o3).map(r=>r.k=='특송'?{...r,opt:1}:r);
+const upgrade=d=>{const n=fill(d);n.o12=split(n.o12).reduce((a,r)=>{const l=a[a.length-1];if(l&&!r.k&&r.v=='사도신경'&&/^교독문 *\d+번$/.test(l.v))l.v+=' · 사도신경';else a.push(r);return a},[]);n.o3=split(n.o3).map(r=>r.k=='특송'||r.opt?{...r,opt:1,off:r.off??!(r.v||r.p)}:r);
  const rd=SAMPLE.o12.findIndex(r=>/^교독문/.test(r.v));n.o12.forEach((r,i)=>{if(!r.r&&!r.k&&r.w&&(/^교독문/.test(r.v)||!r.v&&i==rd&&n.o12.length==SAMPLE.o12.length))r.r=1});
  if((d.v||1)<2){n.v=2;n.weekday.forEach(w=>w.v='');n.month={...n.month,offer:n.month.offer||n.next.p4||''};delete n.next.p4;n.church.mottoRef=String(n.church.mottoRef||'').replace(/\s*·\s*\d{4}년 표어$/,'')}
  return n};
@@ -381,7 +400,7 @@ const open=(d)=>{stopAll();editing.clear();pasted=null;said='';doc=upgrade(d);to
 const nextWeek=o=>{const n=clone(o);n.date=iso(add(D(o.date),7));n.schoolNote='';n.theme='auto';n.phrase='';n.wish='';n.samples=clone(SAMPLE.samples);n.pick='';
  n.mode='auto';n.last=[same(o)?0:1,2].map(i=>({...o.sermons[i],body:'',end:''}));n.sermons=[0,1,2].map(()=>({title:'',ref:''}));
  const N=o.next,p12=[N.p1&&'1부 '+N.p1,N.p2&&'2부 '+N.p2].filter(Boolean).join(' · ');
- n.o12.forEach(r=>{if(r.w){r.v='';r.p=r.w=='pray'?p12:r.w=='choir'?N.choir:''}});n.o3.forEach(r=>{if(r.w){r.v='';r.p=r.w=='pray'?N.p3:''}});
+ n.o12.forEach(r=>{if(r.w){r.v='';r.p=r.w=='pray'?p12:r.w=='choir'&&!N.choirOff?N.choir:'';if(r.w=='choir')r.off=!!N.choirOff}});n.o3.forEach(r=>{if(r.w){r.v='';r.p=r.w=='pray'?N.p3:'';if(r.opt)r.off=true}});
  n.next={p1:'',p2:'',p3:'',choir:''};
  if(add(D(n.date),7).getMonth()!=add(D(o.date),7).getMonth())n.month={offer:'',o1:'',o2:'',o3:'',guide:''};
  n.news=o.news.filter(x=>x.keep);n.events=o.events.filter(e=>(e.e||e.s)>=n.date);delete n.savedAt;return n};
@@ -395,13 +414,23 @@ const printable=book=>{const s=$('#sheets'),links=[...document.querySelectorAll(
 
 /* ---------- 새 표지 샘플 ---------- */
 // 매번 다른 방향을 섞어 주어 비슷한 그림만 나오지 않게 함
-const WAYS=['성경 본문의 장면이나 배경을 넓은 풍경으로 단순하게 그리기','말씀을 상징하는 물건 하나를 화면에 크게 그리기','색종이를 오려 붙인 듯한 겹겹의 모양으로 표현하기','스테인드글라스처럼 색면을 나누어 표현하기','굵은 선 하나로 이어 그린 듯한 선화와 넓은 여백','한국의 산, 들, 강, 나무에 지금 계절을 담기','빛과 어둠의 큰 대비로 표현하기','반복되는 작은 모양으로 만든 무늬','동양화처럼 먹빛 번짐과 여백을 살리기','목판화처럼 굵고 또렷한 면으로 표현하기'];
+const WAYS=['성경 본문의 장면이나 배경을 넓은 풍경으로 단순하게 그리기','말씀을 상징하는 물건 하나를 화면에 크게 그리기','색종이를 오려 붙인 듯한 겹겹의 모양으로 표현하기','문이나 아치, 창으로 들어오는 빛을 겹겹의 색면으로 그리기','멀리 이어지는 길과 그 길을 걷는 작은 사람 그리기','한국의 산, 들, 강, 나무에 지금 계절을 담기','빛과 어둠의 큰 대비로 표현하기','커다란 원이나 언덕 위에 작은 모양들을 둘러 세우기'];
 const MOOD=['밝고 따뜻한 색','깊고 차분한 색','맑고 시원한 색','흙과 나무 같은 자연의 색','흰 바탕에 강한 색 하나','부드러운 새벽빛 색'];
 const mix=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
 let ask=null,jobs=[],note='';
 const clean=v=>String(v||'').slice(0,300);
 const facts=()=>`- 주일: ${doc.date}\n- 절기: ${T[themeOf(doc)].n}\n${talks(doc).map(x=>`- ${x.p} 설교: ${clean(x.title)||'(아직 없음)'} / ${clean(x.ref)}`).join('\n')}\n- 올해 표어: ${clean(lines(doc.church.motto).join(' '))}`;
-const RULES=l=>{const [x,y,w,h]=LAY[l].t;return `그림 규칙
+const STYLE=`그림체 (모든 표지에 똑같이 지키기)
+- 색종이를 오린 듯한 평평한 색면을 뒤에서 앞으로 3~6겹 쌓습니다. 모양에 외곽선을 두르지 않습니다.
+- 언덕과 길은 크고 부드러운 곡선으로, 건물과 계단은 반듯한 단순한 모양으로 그립니다.
+- 먼 곳은 옅고 가까운 곳은 진하게 칠해 깊이를 나타냅니다. 그림자, 질감, 붓 자국, 입체 효과는 넣지 않습니다.
+- 그라데이션은 하늘과 불빛 번짐에만 2개까지 씁니다. 가는 선은 줄기, 별자리, 지구의 줄 같은 작은 곳에만 씁니다.
+- 색은 같은 계열 3~5가지에 강조색 1~2가지와 따뜻한 크림색을 더합니다. 형광색과 순검정(#000000)은 쓰지 않습니다.
+- 빛, 길, 십자가처럼 가장 밝거나 또렷한 곳을 한 군데만 두어 눈이 모이게 합니다.
+- 사람은 작게, 둥근 머리와 단순한 몸으로만 그리고 얼굴은 그리지 않습니다.`;
+const RULES=l=>{const [x,y,w,h]=LAY[l].t;return `${STYLE}
+
+그림 규칙
 - viewBox="0 0 210 297"인 A4 세로 한 면 전체를 빈틈없이 채우는 SVG 하나. 첫 도형은 화면 전체를 덮는 배경.
 - 그림 위에 글자를 따로 얹습니다. SVG 안에는 글자, 숫자, 로고를 절대 넣지 마세요.
 - 글자가 놓일 세 자리는 잔잔한 한 가지 색조로 비워 두세요: 맨 위 y 0~34 전체 폭, 제목 자리 x ${x}~${x+w} y ${y}~${y+h}, 맨 아래 y 268~297 전체 폭.
@@ -464,6 +493,7 @@ $('#form').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  if(a=='into'){const x=pasted;pasted=null;if(v=='x'){said='';drawForm();return}into(+v,x);said='바꾸어 넣었어요. 미리보기에서 확인해 주세요.'}
  else if(a=='theme'){doc.theme=v;doc.pick=''}else if(a=='pick')doc.pick=v;else if(a=='gen'){generate();return}else if(a=='stop'){stopAll();return}else if(a=='fix'){refine();return}
  else if(a=='cover')doc.cover=v;
+ else if(a=='has'){if(l=='next')doc.next.choirOff=v=='0';else get(l).off=v=='0';edited();drawForm();draw();$(`[data-a=has][data-l="${l}"][data-v="${v}"]`)?.focus({preventScroll:true});return}
  else if(a=='mode'){doc.mode=v;const q=doc.sermons;if(same(doc)&&!q[0].title&&q[1].title)q[0]={...q[1]}}
  else if(a=='add')doc[l].push({news:{t:'',b:'',f:'',keep:false},events:{t:'',s:'',e:''},missions:{place:'',name:'',body:''}}[l]),l=='events'&&editing.add('events.'+(doc.events.length-1));
  else if(a=='del'){forget(l);doc[l].splice(+i,1)}else if(a=='up'){forget(l);let j=i-1;if(l=='news')while(j>=0&&!doc.news[j].keep!=!doc.news[i].keep)j--;if(j>=0)[doc[l][j],doc[l][+i]]=[doc[l][+i],doc[l][j]]}
