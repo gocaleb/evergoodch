@@ -30,15 +30,15 @@
 .pg .wh h2{color:#fff;font-size:20pt}.pg .wh span{font-size:14.1pt;font-weight:700}
 .pg .wk{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-top:1.6mm}
 .pg .wk>div{padding:0 2mm}.pg .wk>div+div{border-left:.25mm solid #c9cfc8}
-.pg .wk .s{font-size:17pt;line-height:1.25;color:var(--g)}.pg .wk .tm{font-size:15pt;font-weight:700;line-height:1.35}
-.pg .wk p{font-size:13.3pt;line-height:1.28;margin-top:.6mm}.pg .wk .by{font-size:13.3pt;line-height:1.3;margin-top:.4mm;letter-spacing:-.04em;color:#3d443f}
+.pg .wk .s{font-size:15.5pt;line-height:1.25;color:var(--g)}.pg .wk .tm{font-size:14pt;font-weight:700;line-height:1.35}
+.pg .wk p{font-size:12.6pt;line-height:1.26;margin-top:.4mm}.pg .wk .by{font-size:13.3pt;line-height:1.3;margin-top:.4mm;letter-spacing:-.04em;color:#3d443f}
 .pg .sc{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;padding-top:1.2mm}
-.pg .sc .s{font-size:15pt;line-height:1.25;color:var(--g)}.pg .sc .tm{font-size:13.5pt;font-weight:700;line-height:1.35;letter-spacing:-.02em}.pg .sc p{font-size:13.3pt;line-height:1.26;letter-spacing:-.03em;margin-top:.3mm}
+.pg .sc .s{font-size:14.2pt;line-height:1.25;color:var(--g)}.pg .sc .tm{font-size:13.5pt;font-weight:700;line-height:1.35;letter-spacing:-.02em}.pg .sc p{font-size:13.3pt;line-height:1.26;letter-spacing:-.03em;margin-top:.3mm}
 .pg .nw{display:grid;grid-template-columns:36mm 1fr;column-gap:3mm;border-top:.3mm solid #c9cfc8;padding:.8mm 0;font-size:13.6pt;line-height:1.3;letter-spacing:-.03em}.pg .nw>span{font-size:min(14.2pt,calc(14.85pt/var(--z,1)));line-height:1.4}.pg .nw>b{font-size:max(13.6pt,min(14.2pt,calc(14.85pt/var(--z,1))))}.pg .nw b{color:var(--g)}
 .pg .svc{display:flex;justify-content:space-between;align-items:baseline;border-top:.6mm solid var(--g);padding:2mm 0 1.2mm}
 .pg .svc span{font-size:13pt;font-weight:600}
 .pg .ln{height:9.5mm;border-bottom:.25mm solid #aeb6ae}
-.pg .opt{padding:5mm 0 2mm;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}.pg .mt{font-size:44pt;line-height:1.3;color:var(--g);white-space:nowrap;letter-spacing:-.02em}
+.pg .opt{padding:12mm 0 6mm;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}.pg .mt{font-size:44pt;line-height:1.42;color:var(--g);white-space:nowrap;letter-spacing:-.02em}
 .pg .sv{position:absolute;left:12mm;right:12mm;bottom:15mm}.pg .sv h1{font-size:20.5pt;margin-bottom:1mm}
 .pg .evg{display:grid;grid-template-columns:calc(19.7mm/var(--z,1)) 1fr;padding:1.6mm 0;font-size:min(14.8pt,calc(15.4pt/var(--z,1)));line-height:1.36}.pg .evg+.evg{border-top:.25mm solid #c9cfc8}.pg .evg>b{font-weight:700;margin:0}
 .pg .evg>div{display:grid;grid-auto-flow:column;grid-template-columns:max-content 1fr max-content 1fr;gap:1mm calc(3.2mm/var(--z,1))}.pg .evg p{margin:0;grid-column:span 2;display:grid;grid-template-columns:subgrid}.pg .evg p>span{color:#4d524d;white-space:nowrap}.pg .evg p>b{font-weight:600}
@@ -259,10 +259,10 @@ ${ev.length?`<div data-go="s5"><div class="svc" style="margin-top:4mm"><h2>다�
 <div>4. <b>어떻게 구원받아야 하는가?</b> &nbsp;영접 (요 1:12) · 시인 (롬 10:9) · 언제-지금 (잠 27:1)</div><div style="background:var(--p);padding:3.5mm 5mm;margin-top:4mm"><h2 style="font-size:14pt">영접기도</h2>사랑의 하나님, 하나님의 놀라운 사랑과 구원의 계획에 감사드립니다. 이제 나는 죄인인 것을 깨닫고 회개합니다. 지금 나는 내 마음의 문을 열고 예수님을 나의 구주, 나의 하나님으로 영접합니다. 나의 죄를 용서해 주시고, 나를 구원해 주셔서 감사합니다. 이제부터 하나님의 뜻에 순종하며 살게 하여 주옵소서. 예수님의 이름으로 기도합니다. 아멘.</div>
 <div style="margin-top:4mm;letter-spacing:-.045em"><b>기억해야 할 성경구절</b><br>${['구원 (요일 5:10-13)','사죄 (요일 1:9)','승리 (고전 10:13)','기도응답 (렘 33:1-3)','성령인도 (잠 3:5-6)'].map(x=>`<span style="white-space:nowrap">${x}</span>`).join(' · ')}</div>
 </div>`,'data-k="1.16"'),
- `<section class="pg" data-sec="s9"><div class="fit"><div data-go="s10"><div class="hd" style="margin-bottom:1.4mm"><h1 style="font-size:20pt">평일예배와 기관예배</h1><span>기관예배는 주일에 드려요</span></div>${sky}<div class="wk">${[...d.weekday].sort((a,b)=>ord(a)-ord(b)).map(w=>{const [a,p]=lead(w.v);return `<div><div class="s">${esc(w.k)}</div><div class="tm">${esc(w.t)}</div><p>${br(w.m)}</p><div class="by">${[a&&esc(a),p&&esc(p)].filter(Boolean).join(' · ')}</div></div>`}).join('')}</div>
+ `<section class="pg" data-sec="s9"><div class="fit"><div data-go="s10"><div class="hd" style="margin-bottom:1.4mm"><h1 style="font-size:17.5pt">평일예배와 기관예배</h1><span>기관예배는 주일에 드려요</span></div>${sky}<div class="wk">${[...d.weekday].sort((a,b)=>ord(a)-ord(b)).map(w=>{const [a,p]=lead(w.v);return `<div><div class="s">${esc(w.k)}</div><div class="tm">${esc(w.t)}</div><p>${br(w.m)}</p><div class="by">${[a&&esc(a),p&&esc(p)].filter(Boolean).join(' · ')}</div></div>`}).join('')}</div>
 <div style="margin-top:1mm">${grow}</div><div class="sc">${d.schools.map(q=>`<div><div class="s">${esc(q.k)}</div><div class="tm">${esc(q.t).replace(/^주일 /,'')}</div>${q.p?`<p style="color:#3d443f">${br(q.p)}</p>`:''}</div>`).join('')}</div>${d.schoolNote?`<div style="background:var(--p);text-align:center;font-weight:600;font-size:13pt;line-height:1.35;padding:1mm 4mm;margin-top:1.6mm">${br(d.schoolNote)}</div>`:''}</div></div><i class="end"></i>
-<div class="btm" style="position:absolute;left:0;right:0;bottom:0;background:var(--p)"><div class="opt"><div class="s mt">${br(c.motto)}</div><div style="font-size:16pt;color:var(--o);font-weight:700;margin-top:2mm">${esc(c.mottoRef)}</div></div>
-${F?MAY.fam.replace('margin-bottom:-14mm','margin:-3mm 0 -11mm'):''}<svg viewBox="0 0 210 20" preserveAspectRatio="none" style="display:block;width:210mm;height:14mm;margin-bottom:-.2mm"><path d="M0 9C40 0 78 2 112 8S178 13 210 5V20H0Z" fill="var(--g)" opacity=".35"/><path d="M0 14C50 5 90 9 125 13S185 15 210 11V20H0Z" fill="var(--g)"/></svg>
+<div class="btm" style="position:absolute;left:0;right:0;bottom:0"><div class="opt"><div class="s mt">${br(c.motto)}</div><div style="font-size:16pt;color:var(--o);font-weight:700;margin-top:4mm">${esc(c.mottoRef)}</div></div>
+${F?MAY.fam.replace('margin-bottom:-14mm','margin:0 0 -12mm'):''}<svg viewBox="0 0 210 20" preserveAspectRatio="none" style="display:block;width:210mm;height:14mm;margin-bottom:-.2mm"><path d="M0 9C40 0 78 2 112 8S178 13 210 5V20H0Z" fill="var(--g)" opacity=".35"/><path d="M0 14C50 5 90 9 125 13S185 15 210 11V20H0Z" fill="var(--g)"/></svg>
 <div style="background:var(--g);color:#fff;padding:1mm 12mm 8mm;font-size:14.8pt;line-height:1.36"><div style="display:grid;grid-template-columns:1fr 41mm 33mm;gap:4mm"><div><div style="white-space:nowrap;letter-spacing:-.04em"><span class="s" style="font-size:21pt;line-height:1.3;letter-spacing:0">늘좋은교회</span> &nbsp;오직 예수 그리스도만 높이는 교회</div><div style="font-size:15pt;font-weight:700;margin:.8mm 0;letter-spacing:-.04em">${esc(c.address)}</div>${lines(c.contact).map(l=>l.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')).join('<br>')}<div style="margin-top:2mm"><b>온라인 헌금</b> ${br(c.bank)}</div></div>${[[c.map,'오시는 길',41],[c.site,'홈페이지',33]].map(q=>`<div style="text-align:center;font-weight:700">${q[0]&&qr(q[0])?`<div style="background:#fff;padding:2mm;width:${q[2]}mm;height:${q[2]}mm;margin-bottom:1.5mm">${qr(q[0],q[2]-4)}</div>${q[1]}`:''}</div>`).join('')}</div>
 <div style="border-top:.25mm solid #ffffff80;margin-top:2.4mm;padding-top:2mm">담임목사 ${esc(c.pastor)} · 부목사 ${esc(c.assistant)}<br>장로 ${esc(c.elders)}<br>파송선교사 ${esc(c.missionaries)}<br><span style="font-size:13.5pt;letter-spacing:-.03em">한국기독교총연합회(한기총) 회원교단 대한예수교장로회 총회(개혁) 소속</span></div></div></div></section>`]};
 
@@ -381,7 +381,7 @@ const fit=()=>{const out=[];document.querySelectorAll('#sheets .pg').forEach((p,
  k=+p.dataset.k||k;
  if(p.querySelector('.mt')){ // 표어는 줄 너비와 남는 자리에 맞춰 가장 크게
   const opt=p.querySelector('.opt'),mt=p.querySelector('.mt');let z=46;const set=()=>{mt.style.fontSize=z+'pt'};k=1.0625;
-  for(set();z>23&&(mt.offsetWidth>W||!ok());z--,set());for(;k>1&&!ok();k-=.0125);
+  const room=()=>[[12,6,1.42],[8,4,1.36],[5,3,1.3],[3,1,1.26]].some(([a,b,l])=>{opt.style.padding=`${a}mm 0 ${b}mm`;mt.style.lineHeight=l;return ok()});for(set();z>23&&(mt.offsetWidth>W*.9||!room());z--,set());for(;k>1&&!ok();k-=.0125);
   if(!ok())out.push(['8면 내용이 너무 많아요. 기관예배 알림이나 교회 정보를 줄여 주세요.',1]);else{const h=foot.offsetTop-end.offsetTop-15;if(h>0)opt.style.minHeight=opt.offsetHeight+h+'px'}
   return}
  if(p.querySelector('.more .nw')){k=1;const g=[...p.querySelectorAll('.nt')],c=x=>x.querySelectorAll('.ln');while(!ok()&&c(g[0]).length>1)g.forEach(x=>c(x)[0].remove());
