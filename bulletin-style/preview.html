@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>주보 그림 스타일</title>
+<style>
+@font-face{font-family:JS;src:url(../jubo-demo/fonts/serif.woff)}
+@font-face{font-family:JT;src:url(../jubo-demo/fonts/regular.woff)}
+@font-face{font-family:JT;font-weight:600 700;src:url(../jubo-demo/fonts/semibold.woff)}
+*{box-sizing:border-box}
+body{margin:0;background:#faf8f4;color:#201e1b;font:18px/1.6 JT,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 72px}
+h1,h2{font-family:JS,serif;color:#234438;line-height:1.3;margin:0}h1{font-size:34px}h2{font-size:25px;margin:52px 0 6px}
+p{margin:6px 0 16px;max-width:46em}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}.g.w{grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr))}
+figure{margin:0}figure img{display:block;width:100%}figcaption{margin-top:6px}
+.sw{display:flex;gap:6px;margin-top:4px}.sw i{width:30px;height:30px;border:1px solid #0002}
+.cv{position:relative;aspect-ratio:210/297;overflow:hidden;container-type:inline-size}.cv>img{position:absolute;inset:0;width:100%;height:100%}
+.cv div{position:absolute;line-height:1.28}.cv .a{left:0;right:0;top:0;padding:6.7cqw 5.7cqw 2cqw;display:flex;justify-content:space-between;align-items:flex-end}
+.cv .c{left:0;right:0;bottom:0;padding:2cqw 5.7cqw 5.7cqw;display:flex;justify-content:space-between;align-items:flex-end;font-size:2.5cqw}
+.cv .a b,.cv .b{font-family:JS,serif;font-weight:400;white-space:pre-line}.cv .a b{font-size:4.2cqw}.cv .a span{font-size:2.7cqw}.cv .b{font-size:6.9cqw;display:flex;flex-direction:column}
+label{display:block;margin:0 0 12px;font-weight:600}input,select,textarea,button{font:inherit;min-height:48px;padding:8px 12px;border:1px solid #8a867d;border-radius:4px;background:#fff;color:inherit;width:100%}
+input[type=file]{padding:9px}button{background:#234438;color:#fff;border:0;font-weight:600;width:auto;padding:8px 22px}
+:focus-visible{outline:3px solid #c25a00;outline-offset:2px}
+.two>*{min-width:0}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px;align-items:start}
+textarea{height:260px;resize:vertical;font-size:16px}#res{margin:0;padding-left:22px}
+</style>
+</head>
+<body><main>
+<h1>주보 그림 스타일</h1>
+<p>새 주보의 그림은 모두 이 모습에 맞춥니다. 아래 그림은 코드로 그린 것이라 어디에서 열어도 똑같습니다. 만드는 방법은 같은 폴더의 README.md에 있습니다.</p>
+<h2>표지 본보기</h2><p>새 표지를 그릴 때 이 네 장과 나란히 놓아 한 사람이 그린 것처럼 보여야 합니다.</p><div class="g" id="covers"></div>
+<h2>절기별 그림과 색</h2><p>색은 왼쪽부터 주색, 보조색, 옅은 바탕입니다. 평상시를 뺀 절기 분위기는 아직 제안입니다.</p><div class="g" id="seasons"></div>
+<h2>3면의 하늘과 나무</h2><p>새벽, 낮, 밤의 하늘은 평일예배를, 새싹이 나무로 자라는 모습은 기관예배를 나타냅니다.</p><div class="g w" id="inside"></div>
+<h2>가정의 달 작은 그림</h2><p>제목 옆, 쪽 번호 옆, 뒷면 언덕에 들어갑니다.</p><div class="g w" id="small"></div>
+<h2>새로 그린 표지 확인하기</h2><p>SVG 파일을 고르면 실제 글자를 얹어 보여 주고 규칙에 맞는지 살핍니다. 파일은 어디에도 올라가지 않습니다.</p>
+<div class="two"><div><label>SVG 파일<input type="file" id="file" accept=".svg,image/svg+xml"></label><label>제목 글자 자리<select id="lay"><option value="top">위 (top)</option><option value="low">아래 (low)</option><option value="mid">가운데 (mid)</option></select></label><label>표지 문구<input id="say" value="한 해의 끝, / 주님과 걷는 길"></label><ul id="res" role="status"></ul></div><div class="cv" id="try" style="max-width:380px;background:#e6ece6"></div></div>
+<h2>표지 요청문 만들기</h2><p>그 주 내용을 적고 복사해 그림을 그릴 AI에게 그대로 보냅니다.</p>
+<div class="two"><div><label>주일<input type="date" id="d" value="2027-01-10"></label><label>1·2부 설교 제목과 본문<input id="s1" value="날마다 새로워지는 믿음의 걸음 (예시) / 고린도후서 4장 16–18절"></label><label>3부 설교 제목과 본문<input id="s3" value="서로 사랑하라 (예시) / 요한복음 13장 34–35절"></label><label>원하는 느낌<input id="wish"></label><label>그림의 방향<select id="way"></select></label><label>색의 느낌<select id="mood"></select></label></div><div><label>요청문<textarea id="out" readonly></textarea></label><button type="button" id="copy">요청문 복사</button> <span id="copied" role="status"></span></div></div>
+</main>
+<script src="art.js"></script>
+<script>
+{
+const A=BulletinArt,$=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uri=s=>'data:image/svg+xml,'+encodeURIComponent(s);
+const fig=(s,t,x='')=>`<figure><img alt="${esc(t)}" src="${uri(s)}"><figcaption>${esc(t)}${x}</figcaption></figure>`;
+// 표지에 얹는 글자의 자리는 실제 주보와 같음
+const cover=(src,lay,say,z)=>{const L=A.LAY[lay],c=i=>`color:${z[i].c};${z[i].p?`background:${z[i].p};`:''}`;
+ return `<img alt="" src="${esc(src)}"><div class="a" style="${c(0)}"><b>늘좋은교회</b><span>2027년 1월 10일</span></div><div class="b" style="${c(1)}left:${L.t[0]/2.1}%;width:${L.t[2]/2.1}%;top:${L.t[1]/2.97}%;min-height:${L.t[3]/2.97}%;text-align:${L.al};justify-content:${lay=='low'?'flex-end':'center'}">${esc(say.split(/\s*\/\s*/).join('\n'))}</div><div class="c" style="${c(2)}"><span>하나님 나라의 여정을 따라 영원한 작품을 남기자!</span><span>담임목사 김완식</span></div>`};
+const S=[['lamp-upper-room','다락방의 불빛','top','함께 모여 / 기도에 힘쓰니',['#fdf1d3','#fdf1d3','#fdf1d3']],['throne-of-grace','은혜의 보좌로','low','담대히 / 은혜 앞으로',['#fff2cd','#fff2cd','#fff2cd']],['lord-of-nations','온 땅의 주님','top','역사를 / 이끄시는 하나님',['#1f3f47','#1f3f47','#ffffff']],['snow-road','눈길 위의 여정','top','한 해의 끝, / 주님과 걷는 길',['#26394a','#26394a','#ffffff']]];
+$('#covers').innerHTML=S.map(x=>`<figure><div class="cv">${cover(`covers/${x[0]}.svg`,x[2],x[3],x[4].map(c=>({c})))}</div><figcaption>${x[1]}</figcaption></figure>`).join('');
+$('#seasons').innerHTML=Object.entries(A.T).map(([k,t])=>fig(A.seasonArt(k),t.n,`<div class="sw">${[t.g,t.o,t.p].map(c=>`<i style="background:${c}" title="${c}"></i>`).join('')}</div>`)).join('');
+$('#inside').innerHTML=['plain','family'].flatMap(k=>[fig(A.sky(k),A.T[k].n+' 하늘'),fig(A.grow(k),A.T[k].n+' 나무')]).join('');
+$('#small').innerHTML=fig(A.family(),'뒷면 언덕의 가족')+fig(A.edge(),'쪽 번호 옆 무늬')+`<div style="display:flex;flex-wrap:wrap;gap:18px">${[0,1,2,3].map(i=>`<img alt="작은 그림 ${i+1}" style="width:92px" src="${uri(A.icon(i))}">`).join('')}</div>`;
+// 글자가 놓일 세 자리의 색을 재서 글자색을 고름
+const zones=(img,lay)=>{const c=document.createElement('canvas');c.width=210;c.height=297;const q=c.getContext('2d',{willReadFrequently:true});q.fillStyle='#fff';q.fillRect(0,0,210,297);q.drawImage(img,0,0,210,297);
+ return [[10,8,190,26],A.LAY[lay].t,[10,270,190,20]].map(b=>{const d=q.getImageData(...b).data,px=[];for(let i=0;i<d.length;i+=28)px.push([d[i],d[i+1],d[i+2]]);
+  return ['#ffffff','#1b1b1b'].map(h=>{const s=px.map(p=>A.con(A.rgb(h),p)).sort((x,y)=>x-y);return{c:h,v:s[s.length*.04|0]}}).sort((x,y)=>y.v-x.v)[0]})};
+let svg='';const NM=['맨 위','제목','맨 아래'];
+const test=()=>{if(!svg)return;const im=new Image(),lay=$('#lay').value;im.onerror=()=>{$('#res').innerHTML='<li>그림을 열 수 없어요. 태그가 바르게 닫혔는지 보세요.</li>';$('#try').innerHTML=''};
+ im.onload=()=>{const z=zones(im,lay),e=[...A.check(svg),...z.map((q,i)=>q.v<4.5?`${NM[i]} 글자 자리의 색이 고르지 않거나 어중간해 글자가 흐려요 (${q.v.toFixed(1)}, 4.5 이상이어야 해요)`:'').filter(Boolean)];$('#try').innerHTML=cover(im.src,lay,$('#say').value,z);$('#res').innerHTML=e.length?e.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>규칙에 모두 맞아요. 위의 본보기와 나란히 놓고 같은 그림체인지 눈으로 봐 주세요.</li>'};const x=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement;x.setAttribute('width',840);x.setAttribute('height',1188);im.src=uri(new XMLSerializer().serializeToString(x))};
+$('#file').onchange=async e=>{svg=await e.target.files[0]?.text()||'';test()};$('#lay').onchange=()=>{test();ask()};$('#say').oninput=test;
+$('#way').innerHTML=A.WAYS.map(x=>`<option>${x}</option>`).join('');$('#mood').innerHTML=A.MOOD.map(x=>`<option>${x}</option>`).join('');
+const one=(p,v)=>{const [t,r='']=v.split(/\s+\/\s+/);return{p,title:t,ref:r}};
+const ask=()=>{$('#out').value=A.prompt({date:$('#d').value||'2027-01-10',sermons:[one('1·2부',$('#s1').value),one('3부',$('#s3').value)],motto:'하나님 나라의 여정을 따라 영원한 작품을 남기자!',wish:$('#wish').value},$('#lay').value,$('#way').value,$('#mood').value);$('#copied').textContent=''};
+['d','s1','s3','wish','way','mood'].forEach(i=>$('#'+i).addEventListener('input',ask));ask();
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').value)}catch{$('#out').select();document.execCommand('copy')}$('#copied').textContent='복사했어요'};
+}
+</script></body></html>
