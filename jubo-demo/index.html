@@ -120,6 +120,7 @@ summary{font-size:18px;font-weight:700;padding:14px 0;cursor:pointer;min-height:
  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--pn);border-top:1px solid var(--ln)}
  .tabs button{flex:1;min-height:56px;border:0;background:none;font-weight:700;font-size:17px}.tabs button[aria-pressed=true]{background:var(--tm,#234438);color:#fff}
  header.bar{position:static;padding:12px 16px}.bar h1{width:100%}}
+body.one #form,body.one .tabs,body.one .bar .btn,body.one .bar select,body.one .bar .st,body.one #msg{display:none!important}body.one main{display:block}body.one #view{display:block!important}a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @media print{body{background:#fff}header.bar,#form,#msg,.tabs{display:none!important}main,#view,#sheets{display:block!important;padding:0!important}
  .shell{width:210mm;height:297mm;box-shadow:none;break-after:page;overflow:hidden}.shell:last-child{break-after:auto}.shell .pg{transform:none}}
 </style></head>
@@ -822,7 +823,7 @@ const ask=async t=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),900
  const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:j.error||'ai'};return j.t||[]}finally{clearTimeout(k)}};
 const translateAll=async()=>{const all=[...missing].filter(k=>k.length<=900),out={};for(let i=0;i<all.length;){const g=[];let n=0;while(i<all.length&&g.length<120&&n+all[i].length<12000)n+=all[i].length,g.push(all[i++]);
   let t;try{t=await ask(g.map(k=>{const r=refs(k);return hasKorean(r)?r:k}))}catch(e){e.done=out;throw e}g.forEach((k,j)=>{if(t[j])out[k]=t[j]})}return out};
-return {MN,WE,MS,doc,page,tune,load,translateAll,left,SZ,used:()=>used,missing:()=>missing}})();
+return {MN,WE,MS,doc,page,tune,load,translateAll,left,SZ,used:()=>used,missing:()=>missing,own:OWN}})();
 
 /* ---------- 입력 화면 ---------- */
 let doc,docs={},db=null,touched=false,ready=false,opened='s2',saveT,drawT;
@@ -966,7 +967,7 @@ const later=()=>{clearTimeout(drawT);drawT=setTimeout(draw,250)};
 
 /* ---------- 저장 ---------- */
 const KEY='evergood-bulletins-demo',st=t=>$('#st').textContent=t;
-const local={read(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},write(){try{localStorage.setItem(KEY,JSON.stringify(docs));return true}catch(e){return false}}};
+const local=/*ONE*/false?{read:()=>({}),write:()=>true}:{read(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},write(){try{localStorage.setItem(KEY,JSON.stringify(docs));return true}catch(e){return false}}};
 const list=()=>{const ks=Object.keys(docs).sort().reverse();if(!ks.includes(doc.date))ks.unshift(doc.date);$('#pickdoc').innerHTML=ks.map(k=>`<option value="${esc(k)}" ${k==doc.date?'selected':''}>${esc(k)} 주보</option>`).join('')};
 let busy=Promise.resolve();
 const store=(date,val)=>{if(val)docs[date]=clone(val);else delete docs[date];const okL=local.write();
@@ -1121,21 +1122,39 @@ const EWHY={day:'오늘 번역할 수 있는 양을 다 썼어요. 내일 다시
 const enList=()=>{const U=[...ENG.used()],row=([k,v])=>`<label class="f"><span lang="ko">${esc(k)}</span><textarea rows="1" lang="en" data-en="${esc(k)}" class="${v.h=='none'?'is-todo':''}" placeholder="영어로 적어 주세요">${esc(v.h=='none'?'':v.en)}</textarea></label>`,a=U.filter(x=>x[1].h!='set'),b=U.filter(x=>x[1].h=='set'),n=a.filter(x=>x[1].h=='none');
  return `${a.length?`<details class="fold" ${n.length||enGo==1?'open':''}><summary>번역 확인하고 고치기 (${a.length}개)</summary><div class="enl">${[...n,...a.filter(x=>x[1].h!='none')].map(row).join('')}</div></details>`:''}<details class="fold"><summary>이름과 정해 둔 영어 고치기 (${b.length}개)</summary><div class="enl">${b.map(row).join('')}</div></details>`};
 const enBar=()=>{const e=$('#en');$('#mk-en').setAttribute('aria-pressed',enOn||!!enSaid);if(!enOn&&!enSaid){e.hidden=true;e.innerHTML='';return}e.hidden=false;
- if(!enOn){e.innerHTML=`<b>영어 주보</b><p>${enSaid}</p><div class="ops"><button type="button" class="btn main" data-n="file">내용을 파일로 받기</button><button type="button" class="btn" data-n="off">닫기</button></div>`;return}
- e.innerHTML=`<b>영어 주보</b><p role="status" id="ensay"></p><div class="ops"><button type="button" class="btn main" data-n="book">접는 영어 주보 PDF 받기</button><button type="button" class="btn" data-n="print">큰 글자 영어 PDF</button><button type="button" class="btn" data-n="go" id="engo">번역하기</button><button type="button" class="btn" data-n="off">한글 주보로 돌아가기</button></div>${enList()}`;enNote()};
+ if(!enOn){e.innerHTML=`<b>영어 주보</b><p>${enSaid}</p><div class="ops"><a class="btn main" id="enagain" target="_blank" rel="noopener" href="${esc(enHref)}">새 창이 안 열리면 여기를 누르세요</a><button type="button" class="btn" data-n="off">닫기</button></div>`;return}
+ e.innerHTML=`<b>영어 주보</b><p role="status" id="ensay"></p><div class="ops"><button type="button" class="btn main" data-n="book">접는 영어 주보 PDF 받기</button><button type="button" class="btn" data-n="print">큰 글자 영어 PDF</button><button type="button" class="btn" data-n="go" id="engo">번역하기</button>${ONE?'':'<button type="button" class="btn" data-n="off">한글 주보로 돌아가기</button>'}</div>${enList()}`;enNote()};
 const enNote=()=>{const s=$('#ensay');if(!s)return;const n=ENG.missing().size;s.textContent=enBusy||enSaid||(n?`아직 한글인 글이 ${n}개 있어요. "번역하기"를 누르거나 아래 칸에 직접 적어 주세요.`:'자동 번역이라 틀린 곳이 있을 수 있어요. 받기 전에 아래에서 확인하고 고쳐 주세요. 고친 영어는 다음 주에도 그대로 쓰여요.');
  $('#engo').hidden=!n;$('#en').querySelectorAll('.btn').forEach(b=>b.disabled=!!enBusy&&b.dataset.n!='off')};
 const enOff=()=>{if(!enOn&&!enSaid)return;enOn=false;enSaid=enBusy='';enGo=0;enBar();draw()};
-const enRun=async()=>{const d=doc;enSaid='';enBusy='영어로 바꾸는 중이에요. 10초쯤 걸려요.';enNote();await ENG.load();if(doc!==d||!enOn)return;draw();
+const enRun=async()=>{const d=doc;enSaid='';enBusy='영어로 바꾸는 중이에요. 10초쯤 뒤에 PDF가 받아져요.';enNote();await ENG.load();if(doc!==d||!enOn)return;draw();
  if(ENG.missing().size){let got={};try{got=await ENG.translateAll()}catch(e){got=e.done||{};enSaid=EWHY[e.code]||'번역하지 못했어요. 잠시 뒤에 다시 눌러 주세요.'}
   if(doc!==d)return;const E=d.en||{u:{},m:{}},U=ENG.used(),m={},u={};for(const k in E.m)if(U.has(k))m[k]=E.m[k];for(const k in E.u)if(U.has(k)||k.length<30)u[k]=E.u[k];
   d.en={u,m:{...m,...got}};if(Object.keys(got).length)edited()}
  enBusy='';if(!enOn)return;enGo=1;draw();enBar()};
-$('#mk-en').addEventListener('click',()=>{if(enOn){enOff();return}tab('view');
- if(framed&&self.claude){enSaid='이 페이지는 claude.ai 안에서 열려서 번역에 연결할 수 없어요. 먼저 아래에서 내용을 파일로 받으세요. 그다음 컴퓨터에 있는 "주보-만들기.html"을 열고 맨 아래 "보관과 불러오기"에서 그 파일을 고르면 영어 주보를 만들 수 있어요.';enBar();$('#en').scrollIntoView({block:'nearest'});return}
- enOn=true;enSaid='';enBar();enRun()});
-$('#en').addEventListener('click',e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(n=='off')enOff();else if(n=='go')enRun();else if(n=='file')save(`체험용-주보내용-${doc.date}.json`,JSON.stringify(doc,null,1));else if(n=='book'||n=='print')pdf(n=='book')});
-$('#en').addEventListener('input',e=>{const k=e.target.dataset.en;if(k==null)return;const v=e.target.value.trim();doc.en=doc.en||{u:{},m:{}};if(v)doc.en.u[k]=v;else delete doc.en.u[k];enSaid='';e.target.classList.toggle('is-todo',!v);edited();later()});
+const ONE=/*ONE*/false,ENPAGE='https://gocaleb.github.io/evergoodch/jubo-demo/en.html';
+const b64=u=>{let t='';for(let i=0;i<u.length;i+=9000)t+=String.fromCharCode(...u.subarray(i,i+9000));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const zip=async(u,k)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(k)).arrayBuffer());
+const pack=async o=>{const u=new TextEncoder().encode(JSON.stringify(o));try{return 'z'+b64(await zip(u,new CompressionStream('deflate-raw')))}catch(e){return 'p'+b64(u)}};
+const unpack=async t=>{const u=Uint8Array.from(atob(t.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(t[0]=='z'?await zip(u,new DecompressionStream('deflate-raw')):u))};
+const enLink=()=>{const d={...clone(doc),samples:(doc.samples||[]).filter(x=>x.id===doc.pick)},t=JSON.stringify(d),own={};for(const k in ENG.own)if(t.includes(JSON.stringify(k.slice(0,8)).slice(1,-1)))own[k]=ENG.own[k];return pack({d,own}).then(p=>ENPAGE+'#'+p)};
+const away=framed&&!!self.claude&&!ONE;let enHref='',enFor='',enT;
+const enReady=async()=>{const now=JSON.stringify(doc);if(enFor===now)return;const h=await enLink();enHref=h;enFor=now;const a=$('#mk-en');if(a.tagName=='A')a.href=h;const b=$('#enagain');if(b)b.href=h};
+if(away){const a=document.createElement('a');a.id='mk-en';a.className='btn';a.target='_blank';a.rel='noopener';a.textContent='영어 주보 만들기';$('#mk-en').replaceWith(a);setInterval(()=>{if(doc&&!document.hidden)enReady()},1000)}
+const enAuto=async()=>{if(enOn&&!enBusy&&!enSaid&&!ENG.missing().size){await pdf(true);if(enOn&&/PDF를 받았/.test($('#st').textContent)){enSaid='영어 주보 PDF를 받았어요. 자동 번역이라 틀린 곳이 있을 수 있으니 아래에서 확인해 주세요. 고친 뒤에는 "접는 영어 주보 PDF 받기"를 다시 누르세요.';enNote()}}};
+$('#mk-en').addEventListener('click',e=>{if(away){
+  if(enFor!==JSON.stringify(doc)){e.preventDefault();enReady().then(()=>$('#mk-en').click());return}
+  tab('view');enSaid='새 창이 열리고, 영어로 바꾼 PDF가 10초쯤 뒤에 받아져요.';enBar();$('#en').scrollIntoView({block:'nearest'});return}
+ if(enOn){enOff();return}tab('view');
+ enOn=true;enSaid='';enBar();enRun().then(enAuto)});
+$('#en').addEventListener('click',e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(n=='off')enOff();else if(n=='go')enRun().then(enAuto);else if(n=='book'||n=='print')pdf(n=='book')});
+$('#en').addEventListener('input',e=>{const k=e.target.dataset.en;if(k==null)return;const v=e.target.value.trim();doc.en=doc.en||{u:{},m:{}};if(v)doc.en.u[k]=v;else delete doc.en.u[k];if(ONE)enKeep(k,v);enSaid='';e.target.classList.toggle('is-todo',!v);edited();later()});
+const ENKEY='evergood-english-edits',enEdits=()=>{try{return JSON.parse(localStorage.getItem(ENKEY))||{}}catch(e){return{}}},enKeep=(k,v)=>{const m=enEdits();if(v)m[k]=v;else delete m[k];try{localStorage.setItem(ENKEY,JSON.stringify(m))}catch(e){}};
+const startOne=async()=>{document.body.classList.add('one');const none=()=>{$('#en').hidden=false;$('#en').innerHTML='<b>영어 주보</b><p>주보 만들기 페이지에서 "영어 주보 만들기"를 눌러 주세요. 그러면 이 창에서 영어 주보 PDF가 만들어져요.</p>'};
+ const t=location.hash.slice(1);if(!t){none();return}history.replaceState(null,'',location.pathname);
+ try{const {d,own}=await unpack(t);if(!okDate(d.date)||!Array.isArray(d.sermons))throw 0;for(const k in own||{})if(typeof own[k]=='string')ENG.own[k]=own[k];
+  doc=upgrade(d);doc.en={u:{...enEdits(),...(doc.en?.u||{})},m:doc.en?.m||{}}}catch(e){none();return}
+ enOn=true;draw();enBar();await document.fonts.ready;await enRun();enAuto()};
 addEventListener('pagehide',flush);
 const ro=new ResizeObserver(()=>{scale();document.documentElement.style.setProperty('--bh',$('header.bar').offsetHeight+'px')});ro.observe(document.body);ro.observe($('header.bar'));
 
@@ -1144,7 +1163,8 @@ const latest=()=>Object.values(docs).filter(d=>okDate(d.date)).sort((a,b)=>(b.sa
 const start=async back=>{docs=local.read();const f=latest();if(back?.doc){doc=upgrade(back.doc);opened=back.opened||'s2';touched=!!back.touched}else doc=upgrade(f||SAMPLE);
  drawForm();draw();list();document.fonts.ready.then(draw);
  ready=true;if(self.claude?.use)claude.use('downloads').then(d=>dl=d);if(touched)flush()};
+if(ONE){startOne();addEventListener('hashchange',()=>location.hash.length>1&&location.reload())}else{
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({doc,opened,touched}));
-hot?.ready?hot.ready(start):start(hot?.data);
+hot?.ready?hot.ready(start):start(hot?.data)}
 }
 </script></body></html>
