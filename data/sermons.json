@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "youtubeChannelUrl": "https://www.youtube.com/@EverGoodChurch",
   "liveStreamLabel": "주일예배 온라인 생방송 (YouTube)",
   "currentSunday": {
@@ -54,6 +54,16 @@
     ]
   },
   "archive": [
+    {
+      "id": "yt-ftCkA9n9KyY",
+      "date": "2026-12-29",
+      "part": "새벽예배",
+      "title": "새벽예배 (이사야 14장 1–5절)",
+      "scripture": "이사야 14장 1–5절",
+      "preacher": "김완식 담임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ftCkA9n9KyY",
+      "summary": "이사야 14장 1–5절 본문으로 나눈 새벽예배 말씀입니다."
+    },
     {
       "id": "yt-FFeLiPUNlvo",
       "date": "2026-12-28",
