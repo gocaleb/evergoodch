@@ -45,6 +45,13 @@
 .pg .memo{overflow:hidden;flex:1}
 .pg .li{display:flex}.pg .li>:first-child{flex:none;width:6.5mm}
 .pg .art{position:absolute;left:0;bottom:0;display:block}
+.en .pg{word-break:normal}
+.en .pg .od{grid-template-columns:44mm 1fr auto;font-size:14.8pt}.en .pg .od>:first-child{letter-spacing:-.02em}
+.en .pg .nw{grid-template-columns:40mm 1fr}
+.en .pg .evg{grid-template-columns:calc(27mm/var(--z,1)) 1fr}
+.en .pg .sc .s,.en .pg .wk .s{white-space:nowrap;letter-spacing:-.03em}.en .pg .sc .s{font-size:12pt}.en .pg .wk .s{font-size:12.2pt}
+.en .pg .btm .hd h1,.en .pg .hd h1{white-space:nowrap}
+.en .pg .wh h2,.en .pg .wh span{white-space:nowrap}.en .pg .wh h2{font-size:17pt;letter-spacing:-.02em}
 </style>
 <style>
 /* 입력 화면 */
@@ -65,6 +72,7 @@ header.bar{background:var(--tm,#234438);color:#fff;padding:12px 20px;display:fle
 main{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);align-items:start}
 #form{background:var(--pn);height:calc(100vh - var(--bh,68px));overflow:auto;padding:0 20px 60px;position:sticky;top:var(--bh,68px)}
 #view{padding:20px}
+#en{margin:0 0 16px;padding:14px 16px;background:var(--pn);border-radius:6px;border:2px solid var(--tm,#234438)}#en p{margin:4px 0 12px;font-size:16px;line-height:1.5}#en .fold{margin-top:8px}.enl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 16px;max-height:60vh;overflow:auto;padding:4px}.enl .f{align-content:start}.enl .f>span{font-weight:400;font-size:15px;white-space:pre-line}.enl textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--ln);border-radius:6px;background:var(--fld);color:inherit;font:inherit;font-size:16px;line-height:1.4;resize:vertical;field-sizing:content}.enl .is-todo{border:2px solid var(--nd);background:var(--ndb)}
 #msg{margin:0 0 16px;padding:12px 16px;background:var(--pn);border-radius:6px}
 #msg b{display:block}#msg ul{margin:4px 0 0;padding-left:20px}#msg .bad{color:var(--bad);font-weight:600}
 #sheets{display:grid;grid-template-columns:repeat(auto-fill,calc(794px*var(--s)));gap:20px;justify-content:center}
@@ -116,8 +124,8 @@ summary{font-size:18px;font-weight:700;padding:14px 0;cursor:pointer;min-height:
 <body data-tab="form">
 <header class="bar"><h1>주보 만들기 <small>체험용</small></h1><span class="st" id="st" role="status"></span>
 <select id="pickdoc" aria-label="저장된 주보 열기"></select>
-<button class="btn" id="new">다음 주 주보 만들기</button><button class="btn" id="print">큰 글자 PDF (한 면씩)</button><button class="btn go" id="book">접는 주보 PDF 받기</button></header>
-<main><form id="form" autocomplete="off"></form><section id="view" aria-label="주보 미리보기"><div id="msg" role="status"></div><div id="sheets"></div></section></main>
+<button class="btn" id="new">다음 주 주보 만들기</button><button class="btn" id="print">큰 글자 PDF (한 면씩)</button><button class="btn go" id="book">접는 주보 PDF 받기</button><button class="btn" id="mk-en">영어 주보 만들기</button></header>
+<main><form id="form" autocomplete="off"></form><section id="view" aria-label="주보 미리보기"><div id="en" hidden></div><div id="msg" role="status"></div><div id="sheets"></div></section></main>
 <div class="tabs"><button type="button" data-t="form" aria-pressed="true">입력</button><button type="button" data-t="view" aria-pressed="false">미리보기</button></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="pdf.js"></script>
@@ -133,11 +141,11 @@ const WD='일월화수목금토',D=s=>{const [y,m,d]=s.split('-').map(Number);re
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),days=(a,b)=>Math.round((a-b)/864e5);
 const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
-const md=d=>`${d.getMonth()+1}월 ${d.getDate()}일`,wd=d=>d.getDay()?`(${WD[d.getDay()]})`:'(주일)';
+let EN=0;const md=d=>EN?`${ENG.MN[d.getMonth()]} ${d.getDate()}`:`${d.getMonth()+1}월 ${d.getDate()}일`,wd=d=>EN?`(${ENG.WE[d.getDay()]})`:d.getDay()?`(${WD[d.getDay()]})`:'(주일)';
 // 다가오는 일정: 주보 날짜부터 토요일까지는 "이번 주", 그 뒤는 달별로 묶음
-const evs=(ev,date)=>{const end=iso(add(D(date),6)),g=[];for(const e of ev){const w=e.s<=end,k=w?'이번 주':D(e.s).getMonth()+1+'월',l=g[g.length-1];(l&&l.k==k?l:(g.push({k,w,a:[]}),g[g.length-1])).a.push(e)}
- const one=e=>{const a=D(e.s),b=okDate(e.e)&&e.e>e.s?D(e.e):0;return !b?a.getDate()+'일'+wd(a):a.getMonth()==b.getMonth()?`${a.getDate()}~${b.getDate()}일(${WD[a.getDay()]}~${WD[b.getDay()]})`:span(e.s,e.e).replace(/^\d+월 /,'')};
- return g.map(x=>`<div class="evg"><b class="${x.w?'pt':'t'}">${x.k}</b><div style="grid-template-rows:repeat(${Math.ceil(x.a.length/2)},auto)">${x.a.map(e=>`<p><span>${x.w?span(e.s,e.e):one(e)}</span> <b>${esc(e.t)}</b></p>`).join('')}</div></div>`).join('')};
+const evs=(ev,date)=>{const end=iso(add(D(date),6)),g=[];for(const e of ev){const w=e.s<=end,k=w?'이번 주':EN?ENG.MN[D(e.s).getMonth()]:D(e.s).getMonth()+1+'월',l=g[g.length-1];(l&&l.k==k?l:(g.push({k,w,a:[]}),g[g.length-1])).a.push(e)}
+ const one=e=>{const a=D(e.s),b=okDate(e.e)&&e.e>e.s?D(e.e):0;if(EN){const x=d=>`${ENG.WE[d.getDay()]}, ${ENG.MS[d.getMonth()]} ${d.getDate()}`;return !b?x(a):a.getMonth()==b.getMonth()?`${ENG.MS[a.getMonth()]} ${a.getDate()}–${b.getDate()}`:`${x(a)} – ${x(b)}`}return !b?a.getDate()+'일'+wd(a):a.getMonth()==b.getMonth()?`${a.getDate()}~${b.getDate()}일(${WD[a.getDay()]}~${WD[b.getDay()]})`:span(e.s,e.e).replace(/^\d+월 /,'')};
+ return g.map(x=>`<div class="evg"><b class="${x.w?'pt':'t'}">${x.k}</b><div style="grid-template-rows:repeat(${Math.ceil(x.a.length/2)},auto)">${x.a.map(e=>`<p><span>${x.w&&!EN?span(e.s,e.e):one(e)}</span> <b>${esc(e.t)}</b></p>`).join('')}</div></div>`).join('')};
 const span=(a,b)=>{if(!okDate(a))return'';const s=D(a);if(!okDate(b)||b<=a)return md(s)+wd(s);const e=D(b);return `${md(s)}${wd(s)}~${s.getMonth()==e.getMonth()?e.getDate()+'일':md(e)}${wd(e)}`};
 const issue=s=>{const d=D(s),doy=days(d,new Date(d.getFullYear(),0,1))+1;return `${d.getFullYear()}-${Math.ceil(doy/7)}호`};
 const easter=y=>{const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,f=(b+8)/25|0,g=(b-f+1)/3|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return new Date(y,(n/31|0)-1,n%31+1)};
@@ -208,7 +216,7 @@ const themeOf=d=>T[d.theme]?d.theme:season(d.date);
 
 /* ---------- 주보 8면 ---------- */
 const qr=(u,z=27)=>{try{const q=qrcode(0,'L');q.addData(unescape(encodeURIComponent(u)));q.make();const n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x} ${y}h1v1h-1z`;return `<svg viewBox="0 0 ${n} ${n}" width="${z}mm" height="${z}mm" shape-rendering="crispEdges"><path d="${p}"/></svg>`}catch(e){return''}};
-const li=a=>a.map((x,i)=>`<div class="li"><span>${i+1}.</span><span>${x}</span></div>`).join('');
+const li=(a,e='.')=>a.map((x,i)=>`<div class="li"><span>${i+1}${e}</span><span>${x}</span></div>`).join('');
 const rule=n=>Array(n).fill('<div class="ln"></div>').join('');
 const outline=t=>lines(t).map(l=>{const k=l.match(/^(\(\d+\)|\d+[.)]|[*•-])\s*/),L=/^\d+\./.test(l)?0:/^\d+\)/.test(l)?1:2;
  const x=esc(k?l.slice(k[0].length):l).replace(/\([^()]*\d:\d[^()]*\)/g,m=>`<span style="white-space:nowrap">${m}</span>`);
@@ -217,7 +225,7 @@ const pages=(d,only)=>{const k=themeOf(d),t={...look(d)},F=k=='family'&&!look(d)
  if(t.day)t.n=t.day(d.date);const hd=(x,ic)=>`<div class="hd"${F&&ic!=null?' style="position:relative"':''}><h1>${x}</h1><span>${F?'':k=='plain'?'':t.n}</span>${F&&ic!=null?`<svg viewBox="0 0 26 20" style="position:absolute;right:0;bottom:0;width:15.6mm;height:12mm">${MAY.icon[ic]}</svg>`:''}</div>`;
  const pg=(n,sec,b,ex='')=>`<section class="pg" data-sec="${sec}" ${ex}><div class="fit">${b}</div><i class="end"></i><div class="foot ${n%2?'r':''}">${n%2?`체험용 주보 &nbsp;${n}`:`${n}&nbsp; 체험용 주보 · 예시 내용`}</div>${F?`<div style="position:absolute;${n%2?'left':'right'}:12mm;bottom:6.5mm">${MAY.edge}</div>`:''}</section>`;
  const who=v=>esc(v).split(' · ').map(x=>x.replace(/^([123]부) (.*)$/,'<span class="pt">$1</span>$2')).map(x=>`<span style="white-space:nowrap">${x}</span>`).join(' &nbsp; ');
- const song=v=>br(v).replace(/^(\d+장) ?\((통) ?(\d+장)\) ?(.*)$/,'<b>$1</b> $4 <i>($2 $3)</i>');
+ const song=v=>br(v).replace(/^(\d+장) ?\((통) ?(\d+장)\) ?(.*)$/,'<b>$1</b> $4 <i>($2 $3)</i>').replace(/^(No\. \d+) (.*)$/,'<b>$1</b> $2');
  const rows=a=>{const q=a.filter(r=>r.s!=null||!r.off&&(r.v||r.p||r.k));let first=true;return q.map((r,i)=>{
   if(r.s!=null){if(i&&q[i-1].s!=null)return'';const g=[];for(let n=i;q[n]?.s!=null;n++){const h=S.find(v=>v.i==q[n].s);if(h)g.push(h)}const f=first?' n':'',rd=g.length==1&&g[0].i==2;first=false;
    return `${rd?`<div class="od${f}"><span>성경 봉독</span><span>${esc(g[0].ref)}</span><span></span></div>`:''}<div class="od${rd?'':f}"><span>${esc(r.k)||'설교'}</span><span>${g.map((h,n)=>`<div style="display:flex${n?';margin-top:1mm':''}">${g.length>1?`<span class="pt" style="flex:none">${h.p}</span>`:''}<div><b style="display:block;text-wrap:balance">${esc(h.title)}</b>${rd?'':`<i>${esc(h.ref)}</i>`}</div></div>`).join('')}</span><span>${esc(c.pastor)} 목사</span></div>`}
@@ -244,7 +252,7 @@ ${x?pic(x,`${W84};object-fit:cover;object-position:50% ${x.cy>=0&&x.cy<=100?+x.c
  const N=d.next,M=nx.getMonth()+1,j=a=>a.filter(x=>x[1]).map(x=>`<span style="display:inline-block;max-width:100%;margin-right:5mm"><span class="pt">${x[0]}</span>${esc(x[1])}</span>`).join(' ');
  const hp=[['다음 주 기도',j([['1부',N.p1],['2부',N.p2],['3부',N.p3]])],['다음 주 특송',N.choirOff?'':esc(N.choir)],[M+'월 헌금',j([['1부',d.month.o1],['2부',d.month.o2],['3부',d.month.o3]])],[M+'월 안내',esc(d.month.guide)]].filter(x=>x[1]);
  const nb=v=>v.replace(/\([^)]*\)/g,'<span style="white-space:nowrap">$&</span>');
- const bl=['하나님의 자녀 (요 1:12)','성령의 내주, 성령인도<br>(고전 3:16, 요 16:13)','기도응답, 성령충만 (요 16:24)','영생 얻음, 천국시민<br>(요 5:24, 빌 3:20)','천사도움, 보좌의 축복 (히 1:14)','흑암세력 꺾는 권세, 성도의 권세<br>(눅 10:19-20, 막 3:15)','세계복음화, 전도의 축복<br>(마 28:18-20, 행 1:8)'],un=['마귀의 자녀 (요 8:44)','마귀의 종노릇 (엡 2:2)','정신, 영이 시달림 (엡 2:3)','육신의 고통 (행 8:4-8)','내세의 문제 (눅 16:19-31)','영적유산, 저주의 대물림<br>(출 20:4-5, 고전 10:20)'];
+ const bl=['하나님의 자녀 (요 1:12)','성령의 내주, 성령인도<br>(고전 3:16, 요 16:13)','기도응답, 성령충만<br>(요 16:24)','영생 얻음, 천국시민<br>(요 5:24, 빌 3:20)','천사도움, 보좌의 축복 (히 1:14)','흑암세력 꺾는 권세, 성도의 권세<br>(눅 10:19-20, 막 3:15)','세계복음화, 전도의 축복<br>(마 28:18-20, 행 1:8)'],un=['마귀의 자녀 (요 8:44)','마귀의 종노릇 (엡 2:2)','정신, 영이 시달림 (엡 2:3)','육신의 고통 (행 8:4-8)','내세의 문제 (눅 16:19-31)','영적유산, 저주의 대물림<br>(출 20:4-5, 고전 10:20)'];
  if(only)return[cover];
  const first=coverOf(d)=='front'||!c.site||!qr(c.site)?cover:cover.replace(/<\/section>$/,()=>`<div style="position:absolute;right:12mm;bottom:26mm;width:27mm;background:#fff;color:#1a1d1b;padding:2mm 2mm 1mm;text-align:center;font-size:13.5pt;font-weight:700;line-height:1.35">${qr(c.site,23)}홈페이지</div></section>`);
  return [first,
@@ -255,9 +263,9 @@ ${x?pic(x,`${W84};object-fit:cover;object-position:50% ${x.cy>=0&&x.cy<=100?+x.c
 ${ev.length?`<div data-go="s5"><div class="svc" style="margin-top:4mm"><h2>다가오는 일정</h2></div>${evs(ev,d.date)}</div>`:''}<div class="more" data-go="s4"></div>`),
  pg(5,'s8',`${hd('함께 드리는 기도',1)}<div class="svc"><h2>${esc(d.prayerTitle)}</h2></div><div style="line-height:1.34;font-size:13.4pt">${li(lines(d.prayer).map(esc))}</div><div class="svc" style="margin-top:4mm"><h2>선교지 기도제목</h2></div>${d.missions.map((m,i)=>`<div style="display:grid;grid-template-columns:35mm 1fr;padding:1.3mm 0;line-height:1.33;font-size:13.4pt;${i?'border-top:.3mm solid #c9cfc8':''}"><div><b style="font-size:14pt;color:var(--g)">${esc(m.place)}</b><br>${esc(m.name)}</div><div>${li(lines(m.body).map(esc))}</div></div>`).join('')}`),
  pg(6,'s7',`${hd('지난 주 메시지',0)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm;font-size:13pt;line-height:1.24;letter-spacing:-.04em">${d.last.map(m=>`<div><div style="border-top:.6mm solid var(--g);padding-top:2mm;min-height:12mm"><h2 style="font-size:max(13.4pt,calc(14.6pt/var(--z,1)));letter-spacing:-.05em">${esc(m.title)}</h2>${esc(m.ref)}</div>${outline(m.body)}${lines(m.end).length?`<div style="background:var(--p);padding:1.2mm 3mm;margin-top:1.6mm"><b class="t">결론</b> &nbsp;${lines(m.end).map((e,i)=>`<span style="white-space:nowrap">${i+1}. ${esc(e)}</span>`).join(' &nbsp;')}</div>`:''}</div>`).join('')}</div>`,'data-min=".98"'),
- pg(7,'s9',`${hd('복음 메시지',3)}<div style="font-size:12.8pt;line-height:1.42"><div>1. <b>원래 인간</b> &nbsp;하나님의 형상, 축복 (창 1:27-28)</div><div>2. <b>문제 생김</b> &nbsp;인간의 범죄 (창 3:1-6, 요 8:44)</div><div>3. 하나님이 이 문제를 해결하실 수 있습니다.</div>
-<div style="display:grid;grid-template-columns:1fr 38mm 52mm;gap:3mm;margin:4mm 0;letter-spacing:-.03em"><div><h2 style="font-size:14pt">성도의 축복</h2>${li(bl.map(nb))}</div><div style="position:relative;color:#fff;text-align:center"><div style="position:absolute;left:7mm;right:7mm;top:0;bottom:0;background:var(--g)"></div><div style="position:absolute;left:0;right:0;top:14mm;height:17mm;background:var(--g);padding-top:2mm;font-weight:700;font-size:13.5pt;line-height:1.35">오직 한 길<br>예수 그리스도</div><div style="position:absolute;left:7mm;right:7mm;top:35mm;line-height:1.35">선지자<br>요 14:6<br>제사장<br>롬 8:2<br>왕<br>요일 3:8</div></div><div><h2 style="font-size:14pt">불신자 상태</h2>${li(un.map(nb))}</div></div>
-<div>4. <b>어떻게 구원받아야 하는가?</b> &nbsp;영접 (요 1:12) · 시인 (롬 10:9) · 언제-지금 (잠 27:1)</div><div style="background:var(--p);padding:3.5mm 5mm;margin-top:4mm"><h2 style="font-size:14pt">영접기도</h2>사랑의 하나님, 하나님의 놀라운 사랑과 구원의 계획에 감사드립니다. 이제 나는 죄인인 것을 깨닫고 회개합니다. 지금 나는 내 마음의 문을 열고 예수님을 나의 구주, 나의 하나님으로 영접합니다. 나의 죄를 용서해 주시고, 나를 구원해 주셔서 감사합니다. 이제부터 하나님의 뜻에 순종하며 살게 하여 주옵소서. 예수님의 이름으로 기도합니다. 아멘.</div>
+ pg(7,'s9',`${hd('복음 메시지',3)}<div style="font-size:12.8pt;line-height:1.42"><div style="font-size:10.36pt;line-height:1.5"><div>1. <b>원래 인간</b> &nbsp;하나님의 형상, 축복 (창 1:27-28)</div><div>2. <b>문제 생김</b> &nbsp;인간의 범죄 (창 3:1-6, 요 8:44)</div><div>3. 하나님이 이 문제를 해결하실 수 있습니다.</div></div>
+<div style="position:relative;display:flex;justify-content:space-between;min-height:88mm;margin:5mm 0;letter-spacing:-.03em"><div style="width:63mm"><h2 style="font-size:14pt">성도의 축복</h2>${li(bl.map(nb),')')}</div><div style="position:absolute;left:calc(50% - 24mm);top:0;width:48mm;height:100%;color:#fff;text-align:center"><div style="position:absolute;left:10mm;width:28mm;top:0;bottom:0;background:var(--g)"></div><div style="position:absolute;left:0;right:0;top:17mm;height:22mm;background:var(--g);display:flex;flex-direction:column;justify-content:center;font-weight:700;font-size:15pt;line-height:1.4"><div>오직 한 길</div><div>예수 그리스도</div></div><div style="position:absolute;left:10mm;width:28mm;top:39mm;bottom:0;display:flex;flex-direction:column;justify-content:center;line-height:1.35">${[['선지자','요 14:6'],['제사장','롬 8:2'],['왕','요일 3:8']].map((x,i)=>`<div style="margin-top:${i?2:0}mm"><b>${x[0]}</b></div><div>${x[1]}</div>`).join('')}</div></div><div style="width:53mm"><h2 style="font-size:14pt">불신자 상태</h2>${li(un.map(nb),')')}</div></div>
+<div style="font-size:10.36pt;line-height:1.5">4. <b>어떻게 구원받아야 하는가?</b> &nbsp;영접 (요 1:12) · 시인 (롬 10:9) · 언제-지금 (잠 27:1)</div><div style="background:var(--p);padding:3.5mm 5mm;margin-top:4mm"><h2 style="font-size:14pt">영접기도</h2><div style="font-size:10.36pt;line-height:1.5">사랑의 하나님, 하나님의 놀라운 사랑과 구원의 계획에 감사드립니다. 이제 나는 죄인인 것을 깨닫고 회개합니다. 지금 나는 내 마음의 문을 열고 예수님을 나의 구주, 나의 하나님으로 영접합니다. 나의 죄를 용서해 주시고, 나를 구원해 주셔서 감사합니다. 이제부터 하나님의 뜻에 순종하며 살게 하여 주옵소서. 예수님의 이름으로 기도합니다. 아멘.</div></div>
 <div style="margin-top:4mm;letter-spacing:-.045em"><b>기억해야 할 성경구절</b><br>${['구원 (요일 5:10-13)','사죄 (요일 1:9)','승리 (고전 10:13)','기도응답 (렘 33:1-3)','성령인도 (잠 3:5-6)'].map(x=>`<span style="white-space:nowrap">${x}</span>`).join(' · ')}</div>
 </div>`,'data-k="1.16"'),
  `<section class="pg" data-sec="s9"><div class="fit"><div data-go="s10" style="padding:0 13mm"><div class="hd" style="margin-bottom:1.2mm"><h1 style="font-size:15.6pt">평일예배와 기관예배</h1><span style="font-size:11.6pt">기관예배는 주일에 드려요</span></div>${sky}<div class="wk">${[...d.weekday].sort((a,b)=>ord(a)-ord(b)).map(w=>{const [a,p]=lead(w.v);return `<div><div class="s">${esc(w.k)}</div><div class="tm">${esc(w.t)}</div><p>${br(w.m)}</p><div class="by">${[a&&esc(a),p&&esc(p)].filter(Boolean).join(' · ')}</div></div>`}).join('')}</div>
@@ -266,6 +274,553 @@ ${ev.length?`<div data-go="s5"><div class="svc" style="margin-top:4mm"><h2>다�
 ${F?MAY.fam.replace('margin-bottom:-14mm','margin:0 0 -12mm'):''}<svg viewBox="0 0 210 20" preserveAspectRatio="none" style="display:block;width:210mm;height:14mm;margin-bottom:-.2mm"><path d="M0 9C40 0 78 2 112 8S178 13 210 5V20H0Z" fill="var(--g)" opacity=".35"/><path d="M0 14C50 5 90 9 125 13S185 15 210 11V20H0Z" fill="var(--g)"/></svg>
 <div style="background:var(--g);color:#fff;padding:1mm 12mm 8mm;font-size:14.8pt;line-height:1.36"><div style="display:grid;grid-template-columns:1fr 41mm;gap:8mm"><div><div style="white-space:nowrap;letter-spacing:-.04em"><span class="s" style="font-size:21pt;line-height:1.3;letter-spacing:0">늘좋은교회</span> &nbsp;오직 예수 그리스도만 높이는 교회</div><div style="font-size:15pt;font-weight:700;margin:.8mm 0;letter-spacing:-.04em">${esc(c.address)}</div>${lines(c.contact).map(l=>l.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')).join('<br>')}<div style="margin-top:2mm"><b>온라인 헌금</b> ${br(c.bank)}</div></div>${[[c.map,'오시는 길',41]].map(q=>`<div style="text-align:center;font-weight:700">${q[0]&&qr(q[0])?`<div style="background:#fff;padding:2mm;width:${q[2]}mm;height:${q[2]}mm;margin-bottom:1.5mm">${qr(q[0],q[2]-4)}</div>${q[1]}`:''}</div>`).join('')}</div>
 <div style="border-top:.25mm solid #ffffff80;margin-top:2.4mm;padding-top:2mm">담임목사 ${esc(c.pastor)} · 부목사 ${esc(c.assistant)}<br>장로 ${esc(c.elders)}<br>파송선교사 ${esc(c.missionaries)}<br><span style="font-size:13.5pt;letter-spacing:-.03em">한국기독교총연합회(한기총) 회원교단 대한예수교장로회 총회(개혁) 소속</span></div></div></div></section>`]};
+
+/* ---------- 영어 주보 ---------- */
+// 순서: 직접 고친 영어 → 정해 둔 영어(고정 영어 목록은 홈페이지와 같은 것) → 날짜·성경·이름 규칙 → 나머지만 자동 번역
+const ENG=(()=>{
+const BOOKS = Object.fromEntries(
+  (
+    '창세기 Genesis,출애굽기 Exodus,레위기 Leviticus,민수기 Numbers,신명기 Deuteronomy,여호수아 Joshua,사사기 Judges,룻기 Ruth,' +
+    '사무엘상 1 Samuel,사무엘하 2 Samuel,열왕기상 1 Kings,열왕기하 2 Kings,역대상 1 Chronicles,역대하 2 Chronicles,에스라 Ezra,느헤미야 Nehemiah,' +
+    '에스더 Esther,욥기 Job,시편 Psalm,잠언 Proverbs,전도서 Ecclesiastes,아가 Song of Songs,이사야 Isaiah,예레미야 Jeremiah,예레미야애가 Lamentations,' +
+    '에스겔 Ezekiel,다니엘 Daniel,호세아 Hosea,요엘 Joel,아모스 Amos,오바댜 Obadiah,요나 Jonah,미가 Micah,나훔 Nahum,하박국 Habakkuk,' +
+    '스바냐 Zephaniah,학개 Haggai,스가랴 Zechariah,말라기 Malachi,마태복음 Matthew,마가복음 Mark,누가복음 Luke,요한복음 John,' +
+    '사도행전 Acts,로마서 Romans,고린도전서 1 Corinthians,고린도후서 2 Corinthians,갈라디아서 Galatians,에베소서 Ephesians,빌립보서 Philippians,' +
+    '골로새서 Colossians,데살로니가전서 1 Thessalonians,데살로니가후서 2 Thessalonians,디모데전서 1 Timothy,디모데후서 2 Timothy,디도서 Titus,빌레몬서 Philemon,' +
+    '히브리서 Hebrews,야고보서 James,베드로전서 1 Peter,베드로후서 2 Peter,요한일서 1 John,요한이서 2 John,요한삼서 3 John,유다서 Jude,요한계시록 Revelation'
+  )
+    .split(',')
+    .map((pair) => {
+      const cut = pair.indexOf(' ');
+      return [pair.slice(0, cut), pair.slice(cut + 1)];
+    })
+);
+
+const MONTHS = 'January February March April May June July August September October November December'.split(' ');
+const WEEKDAYS = { 월: 'Mon', 화: 'Tue', 수: 'Wed', 목: 'Thu', 금: 'Fri', 토: 'Sat', 일: 'Sun', 주일: 'Sun' };
+const ORDINALS = { 1: '1st', 2: '2nd', 3: '3rd' };
+
+const TITLES = {
+  위임목사: 'Senior Pastor',
+  담임목사: 'Senior Pastor',
+  부목사: 'Associate Pastor',
+  목사: 'Pastor',
+  장로: 'Elder',
+  안수집사: 'Ordained Deacon',
+  권사: 'Kwonsa',
+  집사: 'Deacon',
+  전도사: 'Evangelist',
+};
+
+// 흔히 쓰는 성씨 표기. 나머지는 국어의 로마자 표기법을 따릅니다.
+const SURNAMES = {
+  김: 'Kim', 이: 'Lee', 박: 'Park', 최: 'Choi', 정: 'Jung', 조: 'Cho', 강: 'Kang', 윤: 'Yoon', 장: 'Jang', 임: 'Lim',
+  유: 'Yoo', 서: 'Seo', 한: 'Han', 오: 'Oh', 신: 'Shin', 권: 'Kwon', 안: 'Ahn', 송: 'Song', 현: 'Hyun', 노: 'Noh', 우: 'Woo', 구: 'Koo', 문: 'Moon',
+};
+const INITIALS = 'g,kk,n,d,tt,r,m,b,pp,s,ss,,j,jj,ch,k,t,p,h'.split(',');
+const VOWELS = 'a,ae,ya,yae,eo,e,yeo,ye,o,wa,wae,oe,yo,u,wo,we,wi,yu,eu,ui,i'.split(',');
+const FINALS = ',k,k,k,n,n,n,t,l,k,m,l,l,l,p,l,m,p,p,t,t,ng,t,t,k,t,p,t'.split(',');
+
+// Object.hasOwn이 없는 오래된 브라우저에서도 동작하도록
+const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const hasKorean = (text) => /[가-힣]/.test(text);
+const normalize = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
+
+function romanize(syllable) {
+  if (syllable === '우') return 'woo';
+  const code = syllable.charCodeAt(0) - 0xac00;
+  return INITIALS[Math.floor(code / 588)] + VOWELS[Math.floor((code % 588) / 28)] + FINALS[code % 28];
+}
+
+function romanizeName(name, dictionary) {
+  if (hasOwn(dictionary, name)) return dictionary[name];
+  const family = SURNAMES[name[0]] || romanize(name[0]).replace(/^./, (c) => c.toUpperCase());
+  const given = [...name.slice(1)].map((syllable) => romanize(syllable).replace(/^./, (c) => c.toUpperCase()));
+  return `${family} ${given.join('-')}`;
+}
+
+function translateScripture(text) {
+  const match = /^(\S+) (\d+)[장편](?: (\d+)(?:[–~-](\d+))?절)?$/.exec(text)
+    || /^(\S+) (\d+):(\d+)(?:[–~-](\d+))?$/.exec(text);
+  if (!match || !BOOKS[match[1]]) return null;
+  const [, book, chapter, from, to] = match;
+  return `${BOOKS[book]} ${chapter}${from ? `:${from}` : ''}${to ? `–${to}` : ''}`;
+}
+
+const DATE = String.raw`(?:(\d{4})년 )?(\d{1,2})월 (\d{1,2})일`;
+
+function formatDate(year, month, day) {
+  return `${MONTHS[month - 1]} ${Number(day)}${year ? `, ${year}` : ''}`;
+}
+
+const RULES = [
+  [new RegExp(String.raw`^${DATE}(?: \((월|화|수|목|금|토|일|주일)\))?$`), (m) =>
+    `${m[4] ? `${WEEKDAYS[m[4]]}, ` : ''}${formatDate(m[1], m[2], m[3])}`],
+  [new RegExp(String.raw`^${DATE} \((.)\) – (?:(\d{1,2})월 )?(\d{1,2})일 \((.)\)$`), (m) =>
+    `${WEEKDAYS[m[4]]}, ${formatDate('', m[2], m[3])} – ${WEEKDAYS[m[7]]}, ${formatDate(m[1], m[5] || m[2], m[6])}`],
+  [new RegExp(String.raw`^${DATE} 주일 말씀(?: \((.+)호\))?$`), (m) =>
+    `Sunday Messages for ${formatDate(m[1], m[2], m[3])}`],
+  [new RegExp(String.raw`^${DATE} 주일 말씀 미리 보기$`), (m) =>
+    `Sermon Preview for Sunday, ${formatDate(m[1], m[2], m[3])}`],
+  [new RegExp(String.raw`^${DATE} 주일 말씀은 금요일쯤 주보가 나오면 이곳에 올라옵니다\.$`), (m) =>
+    `Messages for Sunday, ${formatDate(m[1], m[2], m[3])} will be posted here around Friday, when the bulletin is ready.`],
+  [new RegExp(String.raw`^${DATE} 주보(?: \((.+)호\))?$`), (m) =>
+    `Bulletin for ${formatDate(m[1], m[2], m[3])}${m[4] ? ` (No. ${m[4]})` : ''}`],
+  [/^(주일|매일|수요|금요)? ?(오전|오후) (\d{1,2}):(\d{2})$/, (m) => {
+    const day = { 주일: 'Sunday ', 매일: 'Daily ', 수요: 'Wednesday ', 금요: 'Friday ' }[m[1]] || '';
+    return `${day}${Number(m[3])}:${m[4]} ${m[2] === '오전' ? 'AM' : 'PM'}`;
+  }],
+  [/^(\S+ \d+[장편].*절) 본문으로 나눈 새벽예배 말씀입니다\.$/, (m) => {
+    const passage = translateScripture(m[1]);
+    return passage && `Early morning message on ${passage}.`;
+  }],
+  [/^(?:주일 )?(\d)부$/, (m) => `${ORDINALS[m[1]] || `${m[1]}th`} Service`],
+  [/^(?:주일 )?(\d)부 예배$/, (m) => `Sunday ${ORDINALS[m[1]] || `${m[1]}th`} Service`],
+  [/^(\d+)여전도회$/, (m) => `Women's Mission Group ${m[1]}`],
+  [/^(\d+)남전도회$/, (m) => `Men's Mission Group ${m[1]}`],
+  [/^(\d{1,2})월 (헌금위원|안내위원)$/, (m) =>
+    `${MONTHS[m[1] - 1]} ${m[2] === '헌금위원' ? 'offering stewards' : 'ushers'}`],
+  [new RegExp(`^([가-힣]{2,4}) (${Object.keys(TITLES).join('|')})(?:님)?$`), (m, dictionary) =>
+    `${dictionary[m[2]] || TITLES[m[2]]} ${romanizeName(m[1], dictionary)}`],
+];
+
+function translate(raw, dictionary) {
+  const text = normalize(raw);
+  if (!hasKorean(text)) return text;
+  if (hasOwn(dictionary, text)) return dictionary[text];
+
+  const scripture = translateScripture(text);
+  if (scripture) return scripture;
+  for (const [pattern, build] of RULES) {
+    const match = pattern.exec(text);
+    const built = match && build(match, dictionary);
+    if (built) return built;
+  }
+
+  const quoted = /^"([^"]+)"( \(.+\))?$/.exec(text);
+  if (quoted) {
+    const inner = translate(quoted[1] + (quoted[2] || ''), dictionary);
+    if (inner) return inner;
+  }
+
+  const curly = /^“([^”]+)”$/.exec(text);
+  if (curly) {
+    const inner = translate(curly[1], dictionary);
+    return inner && `“${inner}”`;
+  }
+
+  const tail = /^(.*\S)( ·|,| [↗→↓])$/.exec(text);
+  if (tail) {
+    const inner = translate(tail[1], dictionary);
+    return inner && inner + tail[2];
+  }
+
+  // "1부 유형철 안수집사"
+  const duty = /^(\d부|봉헌) (.+)$/.exec(text);
+  if (duty && /[가-힣]{2,4} [가-힣]+$|전도회$/.test(duty[2])) {
+    const who = translate(duty[2], dictionary);
+    if (who) return `${translate(duty[1], dictionary)}: ${who}`;
+  }
+
+  // "주일 · 오늘의 기도 · 선교지 기도 · 네팔"처럼 이어 붙인 글은 아는 조각끼리 가장 길게 묶어 바꿉니다.
+  const parts = text.split(' · ');
+  if (parts.length > 1) {
+    const result = [];
+    for (let i = 0; i < parts.length; ) {
+      let end = parts.length;
+      let found = null;
+      for (; end > i; end--) {
+        if (i === 0 && end === parts.length) continue;
+        found = translate(parts.slice(i, end).join(' · '), dictionary);
+        if (found) break;
+      }
+      if (!found) return null;
+      result.push(found);
+      i = end;
+    }
+    return result.join(' · ');
+  }
+
+  // "새벽예배 (히브리서 4장 12–13절)", "예금주: 늘좋은교회"
+  const wrapped = /^([^()]+) \(([^()]+)\)$/.exec(text) || /^([^:]+): (.+)$/.exec(text);
+  if (wrapped) {
+    const first = translate(wrapped[1], dictionary);
+    const second = first && translate(wrapped[2], dictionary);
+    if (second) return text.includes(': ') ? `${first}: ${second}` : `${first} (${second})`;
+  }
+  return null;
+}
+
+const MN=MONTHS,WE='Sun Mon Tue Wed Thu Fri Sat'.split(' '),MS=MN.map(m=>m.slice(0,3)),ORD=ORDINALS,HOME='https://gocaleb.github.io/evergoodch/data/',API='https://evergood-bulletin-english.gocaleb.workers.dev/';
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),KEEP=/우리은행|늘좋은교회/g;
+const FIX={
+"주님 큰 영광 받으소서": "Lord, Receive the Great Glory",
+"인도자": "Leader",
+"다같이": "All",
+"주일": "Sunday",
+"입례송": "Entrance Song",
+"예배의 부름": "Call to Worship",
+"경배와 찬양": "Praise & Worship",
+"기도": "Prayer",
+"특송": "Special Song",
+"설교": "Sermon",
+"성경 봉독": "Scripture Reading",
+"결단의 기도": "Prayer of Response",
+"찬송": "Hymn",
+"성도의 교제": "Fellowship",
+"결단의 찬양": "Song of Response",
+"축도": "Benediction",
+"사도신경": "Apostles' Creed",
+"만 입이 내게 있으면": "O for a Thousand Tongues to Sing",
+"나 주의 도움 받고자": "Take Me As I Am",
+"주의 음성을 내가 들으니": "I Am Thine, O Lord",
+"수요예배": "Wednesday Service",
+"금요기도회": "Friday Night Prayer",
+"새벽기도회": "Early Morning Prayer",
+"한 주의 한가운데,\n말씀 앞에 다시 섭니다": "Midweek, we stand\nbefore the Word again",
+"한 주를 마치는 밤,\n함께 기도합니다": "As the week ends,\nwe pray together",
+"하루의 첫 시간을\n기도로 엽니다": "We open the day's\nfirst hour in prayer",
+"유치부": "Preschool",
+"유초등부": "Children",
+"청소년부": "Youth",
+"대학부": "College",
+"청년부": "Young Adults",
+"새가족 환영": "Welcome, Newcomers",
+"정기당회": "Session Meeting",
+"네팔": "Nepal",
+"에티오피아": "Ethiopia",
+"요르단": "Jordan",
+"페루": "Peru",
+"다니엘 목사": "Pastor Daniel",
+"킨다이 목사": "Pastor Kindai",
+"2027 언약기도": "2027 Covenant Prayer",
+"교회소식": "Announcements",
+"서울시 강남구 남부순환로365길 34 (06270)": "34, Nambusunhwan-ro 365-gil, Gangnam-gu, Seoul 06270",
+"하나님 나라의 여정을 따라\n영원한 작품을 남기자!": "On the journey of God's Kingdom,\nlet us leave an eternal masterpiece!",
+"[이름+헌금종류] 기재": "Write [name + offering type]",
+"새해, 새 여정을\n주님과 함께": "A new year, a new journey\nwith the Lord",
+"십자가의 길을\n따라갑니다": "We follow\nthe way of the cross",
+"주님께서\n다시 사셨습니다": "The Lord\nis risen indeed",
+"첫 열매를\n주님께 드립니다": "We bring our firstfruits\nto the Lord",
+"모든 것이\n주님의 은혜입니다": "All is by\nthe grace of the Lord",
+"오실 주님을\n기다립니다": "We wait for\nthe coming Lord",
+"구주가\n나셨습니다": "A Savior\nhas been born",
+"제직회": "Church Officers Meeting",
+"공동의회": "Congregational Meeting",
+"성찬식": "Holy Communion",
+"세례식": "Baptism Service",
+"일동": "All",
+"찬양대": "Choir",
+"성가대": "Choir",
+"찬양팀": "Praise Team",
+"담임목사": "Senior Pastor",
+"중고등부": "Middle & High School",
+"헌금": "Offering",
+"파송의 찬양": "Song of Sending",
+"봉헌": "Offering",
+"광고": "Announcements",
+"대표기도": "Prayer"
+},OWN={
+"순례자의 노래": "Song of the Pilgrim",
+"오늘 예배에 새로 오신 분들을 주님의 이름으로 환영합니다. 예배 후 3층 목양실에서 목사님 접견이 있을 예정입니다.": "We welcome those who are visiting for the first time today in the name of the Lord. There will be a meeting with the pastor in the Pastor's Office on the 3rd floor after the service.",
+"강남시찰 캠프 모임": "Gangnam District Camp Meeting",
+"매주 월요일 오후 2시에 9개 교회가 우리 교회에 모입니다. 복음운동을 위한 노회와 시찰회를 두고 함께 기도합시다.": "Every Monday at 2:00 PM, 9 churches gather at our church. Let us pray together for the Presbytery and District meetings for the Gospel movement.",
+"함께 기도해요": "Let us pray together",
+"하나님께서 주신 절대 미션을 발견하고 수행하기 위해 매주 한 번은 새벽예배에 기도로 힘을 모읍시다. 선교현장과 가족 삼기, 렘넌트들의 친구 삼기 운동에도 함께 참여합시다.": "To discover and carry out the absolute mission given by God, let us join in prayer at the Early Morning Service at least once a week. Let us also take part in becoming family with the mission fields and friends with Remnants.",
+"말씀의 여정(말씀을 따라 동행), 기도의 여정(성령인도 따라 미션), 전도의 여정(현장과 RT 작품)을 걷게 하소서!": "Let us walk the journey of the Word (walking with the Word), the journey of prayer (mission led by the Holy Spirit), and the journey of evangelism (a masterpiece in the field and with Remnants)!",
+"담임목사님께 세계 복음화할 성령 충만함과 제자 키우고 파송할 5력을 주시고, 함께하는 김장철, 정순자, 장우성, 강해열, 김용녀, 박성준, 조미영 장로님과 윤종혁 목사님에게도 동일한 응답을 주옵소서!": "Grant our Senior Pastor the fullness of the Holy Spirit to evangelize the world and the five powers to raise and send disciples, and give the same answers to Elders Kim Jang-Cheol, Jung Sun-Ja, Jang Woo-Seong, Kang Hae-Yeol, Kim Yong-Nyeo, Park Seong-Jun and Cho Mi-Yeong, and to Pastor Yoon Jong-Hyuk!",
+"강남지역 살릴 5000제자, 1000다락방, 200지교회, 200중직자의 응답 누리게 하소서!": "Let us enjoy the answers of 5,000 disciples, 1,000 Darakbangs, 200 branch churches, and 200 church officers to save the Gangnam area!",
+"현장을 정복할 지역 모임을 통해서 전도하는 5인 1조 팀 이루게 하소서!": "Through local meetings to conquer the field, let us form 5-person teams for evangelism!",
+"세계 복음화를 위해 전 세계에 전도제자가 세워지고 선교사 파송되고 교회 세워지게 하소서!": "For the evangelization of the world, let evangelism disciples be raised, missionaries be sent, and churches be established all over the world!",
+"날마다 새로워지는 믿음의 걸음": "Daily Steps of Renewing Faith",
+"서로 사랑하라": "Love One Another",
+"예시 찬송": "Example Hymn",
+"예시 특송 제목": "Example Special Song Title",
+"겨울 성경학교": "Winter Bible School",
+"1월 16일(토) 오전 10시 예시 교육관에서 열립니다. 준비물은 필기구입니다.": "January 16 (Sat) 10:00 AM at Example Education Center. Please bring writing utensils.",
+"문의: 정은혜 집사": "Inquiry: Deacon Jung Eun-Hye",
+"1월 16일(토) 오전 10시, 예시 교육관": "January 16 (Sat) 10:00 AM, Example Education Center",
+"떡국 나눔": "Rice Cake Soup Sharing",
+"오늘 2부 예배 후 식당에서 떡국을 나눕니다. 함께 식사하고 가세요.": "Today, rice cake soup will be shared in the cafeteria after the 2nd Service. Please join us for a meal.",
+"오늘 2부 예배 후 식당에서 함께 나눠요.": "Let's share together in the cafeteria after today's 2nd Service.",
+"봉사자 모임": "Volunteer Meeting",
+"1월 13일(수) 수요예배 후에 모입니다. 새로 봉사하실 분도 환영합니다.": "We will meet after the Wednesday Service on January 13 (Wed). New volunteers are welcome.",
+"청년부 수련회 (예시)": "Young Adult Retreat (Example)",
+"찬양 연습 (예시)": "Praise Practice (Example)",
+"예시 찬양대": "Example Choir",
+"예시 전도회": "Example Mission Group",
+"기쁨으로 시작하는 한 해": "A Year Starting with Joy",
+"기쁨으로 나아가라": "Go Forward with Joy",
+"감사로 여는 하루": "A Day Opened with Gratitude",
+"받은 은혜를 세어 보기": "Counting the Graces Received",
+"작은 일에도 감사하기": "Being Thankful Even in Small Things",
+"함께 드리는 예배": "Worshiping Together",
+"온 가족이 함께": "The Whole Family Together",
+"마음을 다하여": "With all your heart",
+"주님을 기억하라": "Remember the Lord",
+"우리를 지으신 분": "The One who created us",
+"나는 주님의 것": "I belong to the Lord",
+"우리는 주님의 백성": "We are the Lord's people",
+"변하지 않는 사랑": "Unchanging love",
+"어제도 오늘도 같은 사랑": "The same love yesterday and today",
+"다음 세대에 전할 사랑": "Love to pass on to the next generation",
+"한 주의 실천": "Weekly practice",
+"아침마다 말씀 한 구절": "One verse of the Word every morning",
+"한 사람에게 감사 인사": "A word of thanks to one person",
+"감사로 시작하기": "Starting with gratitude",
+"함께 예배하기": "Worshipping Together",
+"사랑을 전하기": "Sharing Love",
+"빛으로 사는 사람들": "People Living as Light",
+"우리는 세상의 빛": "We Are the Light of the World",
+"빛은 숨지 않는다": "Light Does Not Hide",
+"가정에서": "At Home",
+"일터에서": "At Work",
+"빛은 길을 보여 준다": "Light Shows the Way",
+"따뜻한 말 한마디": "A Single Warm Word",
+"먼저 내미는 손": "The Hand Reached Out First",
+"빛을 비추는 방법": "Ways to Shine the Light",
+"착한 행실": "Good Deeds",
+"이웃을 살피기": "Looking after neighbors",
+"약속을 지키기": "Keeping promises",
+"꾸준한 기도": "Consistent prayer",
+"하루 한 번 이웃을 위해": "Pray for neighbors once a day",
+"이웃에게 먼저 인사하기": "Greeting neighbors first",
+"도움이 필요한 곳 찾기": "Finding places in need",
+"먼저 인사하기": "Greeting first",
+"이웃을 위해 기도하기": "Praying for neighbors",
+"예시 선교지 1": "Example Mission Field 1",
+"현지 어린이들이 안전하게 배우도록": "So local children can learn safely",
+"말과 문화를 잘 익히도록": "So they can master the language and culture",
+"함께 섬길 동역자를 만나도록": "To meet co-workers to serve together",
+"예시 선교지 2": "Example Mission Field 2",
+"마을에 깨끗한 우물이 생기도록": "That a clean well may be established in the village",
+"선교사님 가정이 건강하도록": "That the missionary's family may be healthy",
+"작은 모임이 꾸준히 이어지도록": "That the small group meetings may continue steadily",
+"예시 선교지 3": "Example Mission Field 3",
+"청소년 모임이 즐겁게 시작되도록": "That the youth meetings may begin joyfully",
+"지역 교회와 잘 협력하도록": "That they may cooperate well with the local church",
+"예시 선교사 (예시 나라)": "Example Missionary (Example Country)",
+"함께 모여 기도에 힘쓰니": "Devoting themselves to prayer together",
+"담대히 은혜 앞으로": "Boldly before grace",
+"역사를 이끄시는 하나님": "God who leads history",
+"눈길을 따라 주님과 걷는 길": "Walking with the Lord following His gaze"
+},TXT={
+"늘좋은교회": "Ever Good Church",
+"꼭 알아 두세요": "Please Note",
+"홈페이지": "Website",
+"말씀 듣기": "Sermons",
+"주일 1·2부 예배순서": "Sunday 1st & 2nd Services",
+"주일 3부 예배순서": "Sunday 3rd Service",
+"설교": "Sermon",
+"성경 봉독": "Scripture Reading",
+"교회소식": "Church News",
+"섬기는 분들": "Serving Us",
+"다음 주 기도": "Prayer (next week)",
+"다음 주 특송": "Special Song (next week)",
+"이어지는 소식은 4면에 있어요": "More news on page 4",
+"교회소식 이어서": "Church News (continued)",
+"말씀 노트": "Sermon Notes",
+"이번 주 나의 여정": "My Journey This Week",
+"말씀": "The Word",
+"기도": "Prayer",
+"전도": "Evangelism",
+"다가오는 일정": "Coming Up",
+"이번 주": "This week",
+"함께 드리는 기도": "Praying Together",
+"선교지 기도제목": "Prayer for Missions",
+"지난 주 메시지": "Last Week's Messages",
+"결론": "Conclusion",
+"복음 메시지": "The Gospel",
+"원래 인간": "As we were created",
+"하나님의 형상, 축복 (Gen 1:27-28)": "God's image, blessing (Gen 1:27-28)",
+"문제 생김": "The problem",
+"인간의 범죄 (Gen 3:1-6, John 8:44)": "Human sin (Gen 3:1-6, John 8:44)",
+"3. 하나님이 이 문제를 해결하실 수 있습니다.": "3. God can solve this problem.",
+"성도의 축복": "Blessings of believers",
+"불신자 상태": "Without Christ",
+"하나님의 자녀": "Children of God",
+"성령의 내주, 성령인도": "The Holy Spirit's indwelling and guidance",
+"기도응답, 성령충만": "Answered prayer, fullness of the Holy Spirit",
+"영생 얻음, 천국시민": "Eternal life, citizens of heaven",
+"천사도움, 보좌의 축복": "Help of angels, blessing of the throne",
+"흑암세력 꺾는 권세, 성도의 권세": "Authority over the powers of darkness",
+"세계복음화, 전도의 축복": "World evangelization, blessing of evangelism",
+"마귀의 자녀": "Children of the devil",
+"마귀의 종노릇": "Slaves to the devil",
+"정신, 영이 시달림": "Troubled in mind and spirit",
+"육신의 고통": "Suffering in the body",
+"내세의 문제": "The problem of the afterlife",
+"영적유산, 저주의 대물림": "Spiritual inheritance, curses passed down",
+"오직 한 길": "The only way",
+"예수 그리스도": "Jesus Christ",
+"선지자": "Prophet",
+"제사장": "Priest",
+"왕": "King",
+"어떻게 구원받아야 하는가?": "How can we be saved?",
+"영접 (John 1:12) · 시인 (Rom 10:9) · 언제-지금 (Prov 27:1)": "Receive (John 1:12) · Confess (Rom 10:9) · When? Now (Prov 27:1)",
+"영접기도": "Prayer of Acceptance",
+"기억해야 할 성경구절": "Verses to remember",
+"구원 (1 John 5:10-13)": "Salvation (1 John 5:10-13)",
+"사죄 (1 John 1:9)": "Forgiveness (1 John 1:9)",
+"승리 (1 Cor 10:13)": "Victory (1 Cor 10:13)",
+"기도응답 (Jer 33:1-3)": "Answered prayer (Jer 33:1-3)",
+"성령인도 (Prov 3:5-6)": "Guidance (Prov 3:5-6)",
+"평일예배와 기관예배": "Weekday & Department Services",
+"기관예배는 주일에 드려요": "Departments: Sundays",
+"오직 예수 그리스도만 높이는 교회": "Lifting up Jesus Christ alone",
+"온라인 헌금": "Online Offering",
+"오시는 길": "Directions",
+"한국기독교총연합회(한기총) 회원교단 대한예수교장로회 총회(개혁) 소속": "Presbyterian Church in Korea (Reformed), member of the Christian Council of Korea",
+"대한예수교장로회 늘좋은교회": "Ever Good Presbyterian Church",
+"사랑의 하나님, 하나님의 놀라운 사랑과 구원의 계획에 감사드립니다. 이제 나는 죄인인 것을 깨닫고 회개합니다. 지금 나는 내 마음의 문을 열고 예수님을 나의 구주, 나의 하나님으로 영접합니다. 나의 죄를 용서해 주시고, 나를 구원해 주셔서 감사합니다. 이제부터 하나님의 뜻에 순종하며 살게 하여 주옵소서. 예수님의 이름으로 기도합니다. 아멘.": "God of love, thank You for Your amazing love and Your plan of salvation. I now realize that I am a sinner, and I repent. Right now I open the door of my heart and receive Jesus as my Savior and my God. Thank You for forgiving my sins and saving me. From now on, help me to live in obedience to Your will. I pray in the name of Jesus. Amen.",
+"(John 16:24)": "(John 16:24)",
+"자세한 소식은 3면에 있어요.": "See page 3 for the news.",
+"창립일 2000년 7월 14일": "Founded July 14, 2000",
+"체험용 · 성도 이름과 소식은 예시입니다": "Trial version · names and news are samples",
+"신년감사주일": "New Year's Sunday",
+"고난주간": "Passion Week",
+"부활주일": "Easter Sunday",
+"맥추감사주일": "Firstfruits Thanksgiving Sunday",
+"추수감사주일": "Thanksgiving Sunday",
+"대림절": "Advent",
+"성탄절": "Christmas",
+"가정의 달": "Family Month",
+"어린이주일": "Children's Sunday",
+"어버이주일": "Parents' Sunday"
+};
+let base={...FIX,...OWN},loaded=null,E={u:{},m:{}},used=new Map(),missing=new Set();
+const names=['창 창세기','출 출애굽기','레 레위기','민 민수기','신 신명기','수 여호수아','삿 사사기','룻 룻기','삼상 사무엘상','삼하 사무엘하','왕상 열왕기상','왕하 열왕기하','대상 역대상','대하 역대하','스 에스라','느 느헤미야','에 에스더','욥 욥기','시 시편','잠 잠언','전 전도서','아 아가','사 이사야','렘 예레미야','애 예레미야애가','겔 에스겔','단 다니엘','호 호세아','욜 요엘','암 아모스','옵 오바댜','욘 요나','미 미가','나 나훔','합 하박국','습 스바냐','학 학개','슥 스가랴','말 말라기','마 마태복음','막 마가복음','눅 누가복음','요 요한복음','행 사도행전','롬 로마서','고전 고린도전서','고후 고린도후서','갈 갈라디아서','엡 에베소서','빌 빌립보서','골 골로새서','살전 데살로니가전서','살후 데살로니가후서','딤전 디모데전서','딤후 디모데후서','딛 디도서','몬 빌레몬서','히 히브리서','약 야고보서','벧전 베드로전서','벧후 베드로후서','요일 요한일서','요이 요한이서','요삼 요한삼서','유 유다서','계 요한계시록'];
+const AB={};names.forEach(x=>{const [a,b]=x.split(' ');AB[a]=AB[b]=BOOKS[b]});
+const SH={창:'Gen',출:'Exod',마:'Matt',막:'Mark',눅:'Luke',요:'John',행:'Acts',롬:'Rom',고전:'1 Cor',엡:'Eph',빌:'Phil',히:'Heb',요일:'1 John',잠:'Prov',렘:'Jer'};
+const REF=new RegExp('(^|[^가-힣])('+Object.keys(AB).sort((a,b)=>b.length-a.length).join('|')+') ?(\\d+):(\\d+)(?:[-–~](\\d+))?','g');
+const refs=t=>t.replace(REF,(m,p,b,c,a,z)=>`${p}${AB[b]} ${c}:${a}${z?'–'+z:''}`).replace(/(\d+)-(\d+)절/g,'vv. $1–$2').replace(/(\d+)절-/g,'v. $1: ');
+const up=s=>/^our /.test(s)?'O'+s.slice(1):s;
+const JOB={렘넌트:'Remnant',선교사:'Missionary',성도:'',교사:'Teacher',간사:'Staff',청년:'',자매:'',형제:''};
+const person=n=>own(base,n)?base[n]:/^[가-힣]{2,4}$/.test(n)?translate(n+' 목사',{...base,목사:'~'}).replace('~ ',''):null;
+const rule=n=>{const r=translate(n,base);if(r)return r;let m=/^([가-힣]{2,4}|\S+ \S+) (렘넌트|선교사|성도|교사|간사|청년|자매|형제)님?$/.exec(n);if(m){const q=person(m[1]);if(q)return (JOB[m[2]]+' '+q).trim()}
+ m=/^(\d+)(남|여)전도회$/.exec(n);if(m)return `${m[2]=='남'?'Men':'Women'}'s Mission Group ${m[1]}`;return null};
+const tr=s=>{s=String(s??'');if(!hasKorean(s))return s;const k=normalize(s),n=normalize(refs(k));let r,h='set';
+ if(own(E.u,k)){r=E.u[k];h='mine'}else if(own(base,s))r=base[s];else if(own(base,k))r=base[k];else if(own(base,n))r=base[n];else if(own(E.m,k)){r=E.m[k];h='auto'}else r=rule(n);
+ if(r)r=up(r);if(!r||hasKorean(r.replace(KEEP,''))){missing.add(k);h='none'}used.set(k,{en:r||'',h});return r||k};
+const ls=s=>String(s||'').split('\n').map(tr).join('\n'),mark=/^(\(\d+\)|\d+[.)]|[*•-])\s*/;
+const time=s=>{const r=String(s||'').replace(/^(주일|매일|[월화수목금토]요일) /,(m,d)=>d=='주일'?'':d=='매일'?'Daily ':WEEKDAYS[d[0]]+' ').replace(/(오전|오후|낮|밤) (\d+)시(?: (\d+)분)?/,(m,a,h,i)=>`${h}:${i||'00'} ${a=='오전'||a=='밤'&&h==12?'AM':'PM'}`);return hasKorean(r)?tr(s):r};
+const people=s=>String(s||'').split(/, ?|·/).filter(Boolean).map(x=>{const m=/^([가-힣]{2,4}|\S+ \S+)\s?\(([가-힣]+)\)$/.exec(x);if(m&&!own(base,x)&&!own(E.u,x)){const q=own(base,m[1]+' 선교사')?base[m[1]+' 선교사']:person(m[1]);if(q)return `${up(q).replace(/^Missionary /,'')} (${tr(m[2])})`}
+ return /^[가-힣]{2,4}$/.test(x)&&!own(base,x)&&!own(E.u,x)&&SURNAMES[x[0]]?(used.set(x,{en:person(x),h:'set'}),person(x)):tr(x)}).join(', ');
+const WORD=[['교역자실',"Church Office"],['목양실',"Pastor's Office"],['팩스','Fax'],['휴대폰','Mobile'],['전화','Tel'],['이메일','Email'],['우리은행','Woori Bank (우리은행)'],['예금주','Account holder']];
+const bits=s=>String(s||'').split('\n').map(l=>l.split(' · ').map(x=>{if(own(E.u,normalize(x)))return tr(x);const w=WORD.find(w=>x.startsWith(w[0]+' '));if(!w)return tr(x);const r=x.slice(w[0].length+1);return w[1]+' '+(w[0]=='예금주'||!hasKorean(r)?r:tr(r))}).join(' · ')).join('\n');
+const doc=(d,say)=>{E={u:d.en?.u||{},m:d.en?.m||{}};used=new Map();missing=new Set();const e=clone(d),night=w=>/새벽/.test(w.k)?0:/금요|철야/.test(w.k)?2:1;
+ e.weekday.sort((a,b)=>night(a)-night(b));if(coverOf(d)=='art')e.phrase=tr(d.phrase||say||d.church.motto);
+ for(const s of talks(d)){const q=e.sermons[s.i];q.title=tr(s.title);q.ref=tr(s.ref)}
+ for(const l of ['o12','o3'])e[l].forEach(r=>{if(r.off)return;const h=hymn(r.v),g=/^교독문 (\d+)번( · 사도신경)?$/.exec(r.v||''),pp=v=>String(v||'').split(' · ').map(x=>{const m=/^(\d부) (.+)$/.exec(x);return m?`${m[1]} ${people(m[2])}`:people(x)}).join(' · ');
+  if(r.k)r.k=tr(r.k);if(g)r.v=`Responsive Reading ${g[1]}${g[2]?" · Apostles' Creed":''}`;else if(h.n)r.v=`No. ${h.n} ${tr(h.name)}`;else if(r.v)r.v=tr(r.v);if(r.p)r.p=pp(r.p)});
+ for(const w of e.weekday){w.k=tr(w.k);w.t=time(w.t);w.m=tr(w.m);w.v=tr(w.v)}
+ for(const w of e.schools){w.k=tr(w.k);w.t=time(w.t);w.p=ls(w.p)}e.schoolNote=ls(e.schoolNote);
+ for(const n of e.news){n.t=tr(n.t);n.b=ls(n.b);n.f=tr(n.f)}for(const v of e.events)if(okDate(v.s)&&(v.e||v.s)>=d.date)v.t=tr(v.t);
+ for(const k of ['p1','p2','p3','choir'])if(!(k=='choir'&&d.next.choirOff))e.next[k]=people(e.next[k]);for(const k of ['o1','o2','o3','guide'])e.month[k]=people(e.month[k]);
+ for(const m of e.last){m.title=tr(m.title);m.ref=tr(m.ref);m.body=String(m.body||'').split('\n').flatMap(l=>l.split(/ {2}(?=\(\d)/)).map(l=>{l=l.trim();const k=l.match(mark);return k?k[0].trim()+' '+tr(l.slice(k[0].length)):tr(l)}).join('\n');m.end=ls(m.end)}
+ e.prayerTitle=tr(e.prayerTitle);e.prayer=ls(e.prayer);for(const m of e.missions){m.place=tr(m.place);m.name=tr(m.name);m.body=ls(m.body)}
+ const c=e.church;c.motto=tr(c.motto);c.mottoRef=tr(c.mottoRef);for(const k of ['pastor','assistant','elders','missionaries'])c[k]=people(c[k]);c.address=tr(c.address);c.contact=bits(c.contact);c.bank=bits(c.bank);return e};
+const RX=[[/^(\d)부$/,m=>ORD[m[1]]],[/^1·2부$/,()=>'1st & 2nd'],[/^(오전|오후) (\d+)시$/,m=>`${m[2]}:00 ${m[1]=='오전'?'AM':'PM'}`],[/^1부 오전 9시 · 2부 오전 11시$/,()=>'1st 9:00 AM · 2nd 11:00 AM'],
+ [/^(\D+ \d+) 주일$/,m=>'Sunday, '+m[1]],[/^(\d{4})년 (\D+ \d+)$/,m=>`${m[2]}, ${m[1]}`],[/^(· )?(\d{4})년 · (\d+)호?$/,m=>`${m[1]||''}${m[2]} · No. ${m[3]}`],[/^(\d{4}-\d+)호$/,m=>'No. '+m[1]],
+ [/^담임목사 (.*) · 부목사 (.*)$/,m=>`Senior Pastor ${m[1]} · Associate Pastor ${m[2]}`],[/^담임목사 (.*)$/,m=>'Senior Pastor '+m[1]],[/^(.+) 목사$/,m=>'Pastor '+m[1]],[/^장로 (.*)$/,m=>'Elders '+m[1]],[/^파송선교사 (.*)$/,m=>'Missionaries '+m[1]],
+ [/^늘좋은교회 (\d)$/,m=>'Ever Good Church  '+m[1]],[/^(\d) 늘좋은교회$/,m=>m[1]+'  Ever Good Church'],[/^체험용 주보 (\d)$/,m=>'Trial bulletin  '+m[1]],[/^(\d) 체험용 주보 · 예시 내용$/,m=>m[1]+'  Trial bulletin · sample content'],
+ [/^(\d+)월 헌금$/,m=>MS[m[1]-1]+' Offering'],[/^(\d+)월 안내$/,m=>MS[m[1]-1]+' Ushers']];
+const short=t=>t.replace(/(고전|요일|[창출마막눅요행롬엡빌히잠렘]) ?(\d+:\d+)/g,(m,b,c)=>SH[b]+' '+c);
+const left=[];
+// 정해진 제목과 날짜는 화면에 그린 뒤 글자만 바꿈
+const page=root=>{left.length=0;const w=document.createTreeWalker(root,4),L=[];while(w.nextNode())L.push(w.currentNode);for(const n of L){const raw=n.data,t=raw.replace(/\s+/g,' ').trim();if(!t)continue;let r=t;
+ if(hasKorean(t)){r=own(TXT,t)?TXT[t]:null;if(r==null)for(const [p,f] of RX){const m=p.exec(t);if(m){r=f(m);break}}if(r==null){r=short(t);if(own(TXT,r))r=TXT[r]}if(hasKorean(r.replace(KEEP,'')))left.push(r)}
+ r=r.replace(/(\d) (AM|PM)\b/g,'$1\u00a0$2');if(r!=t)n.data=(/^\s/.test(raw)?raw.match(/^\s+/)[0]:'')+r+(/\s$/.test(raw)?raw.match(/\s+$/)[0]:'')}};
+// 영어는 한글보다 길어서 몇 곳만 글자와 칸 너비를 맞춤
+const SZ=[
+[
+"font-size:34pt;line-height:1.1;color:var(--g)",
+"font-size:28pt;white-space:nowrap;line-height:1.1;color:var(--g)"
+],
+[
+"font-size:21pt;font-weight:700\">",
+"font-size:18pt;white-space:nowrap;font-weight:700\">"
+],
+[
+"font-size:24pt;line-height:1.3;text-wrap:balance",
+"font-size:18.5pt;line-height:1.3;text-wrap:balance"
+],
+[
+"font-size:27pt;line-height:1.3;text-wrap:balance",
+"font-size:23pt;line-height:1.3;text-wrap:balance"
+],
+[
+"padding:5.6mm 0;",
+"padding:4.6mm 0;"
+],
+[
+"font-size:17pt;margin-top:.6mm",
+"font-size:15.5pt;margin-top:.4mm"
+],
+[
+"font-size:18.5pt;font-weight:700;line-height:1.3\">",
+"font-size:17pt;font-weight:700;line-height:1.3\">"
+],
+[
+"font-size:16pt;line-height:1.35\">",
+"font-size:14.8pt;line-height:1.35\">"
+],
+[
+"align-items:baseline;font-size:14.5pt\">\u003cspan>",
+"align-items:baseline;font-size:12.6pt\">\u003cspan>"
+],
+[
+"\u003cb style=\"font-size:15.5pt;font-weight:600;white-space:nowrap\">",
+"\u003cb style=\"font-size:13.6pt;font-weight:600;white-space:nowrap;flex:none;margin-left:6mm\">"
+],
+[
+"grid-template-columns:35mm 1fr;padding:1.3mm 0",
+"grid-template-columns:29mm 1fr;padding:1mm 0"
+],
+[
+"font-size:18pt;font-weight:600;white-space:nowrap\">",
+"font-size:14.5pt;font-weight:600;white-space:nowrap;flex:none;margin-left:5mm\">"
+],
+[
+"align-items:flex-end;font-size:15pt",
+"align-items:flex-end;font-size:13pt"
+],
+[
+"\u003cdiv style=\"width:63mm\">",
+"\u003cdiv style=\"width:55mm;font-size:12.2pt\">"
+],
+[
+"\u003cdiv style=\"width:53mm\">",
+"\u003cdiv style=\"width:53mm;font-size:12.2pt\">"
+],
+[
+"display:grid;grid-template-columns:30mm 1fr;",
+"display:grid;grid-template-columns:35mm 1fr;"
+],
+[
+"style=\"grid-template-columns:34mm 1fr;padding:1.1mm 0;font-size:15.4pt",
+"style=\"grid-template-columns:40mm 1fr;padding:.9mm 0;font-size:14.2pt"
+],
+[
+"font-size:42pt;line-height:1.28",
+"font-size:36pt;line-height:1.28"
+],
+[
+"font-size:41pt;line-height:1.28",
+"font-size:35pt;line-height:1.28"
+],
+[
+"font-size:39pt;line-height:1.3",
+"font-size:33pt;line-height:1.3"
+]
+];
+const tune=h=>SZ.reduce((a,[x,y])=>a.split(x).join(y),h).replace(/<span style="white-space:nowrap">(\d\. )/g,'<span style="display:inline-block">$1');
+const load=()=>loaded||(loaded=Promise.all(['en.json','en-glossary.json'].map(f=>fetch(HOME+f).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([h,g])=>{base={...h.auto,...h.fixed,...FIX,...g,...OWN}}).catch(e=>{loaded=null}));
+const ask=async t=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),90000);try{let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texts:t}),signal:c.signal})}catch(e){throw{code:'net'}}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:j.error||'ai'};return j.t||[]}finally{clearTimeout(k)}};
+const translateAll=async()=>{const all=[...missing].filter(k=>k.length<=900),out={};for(let i=0;i<all.length;){const g=[];let n=0;while(i<all.length&&g.length<120&&n+all[i].length<12000)n+=all[i].length,g.push(all[i++]);
+  let t;try{t=await ask(g.map(k=>{const r=refs(k);return hasKorean(r)?r:k}))}catch(e){e.done=out;throw e}g.forEach((k,j)=>{if(t[j])out[k]=t[j]})}return out};
+return {MN,WE,MS,doc,page,tune,load,translateAll,left,SZ,used:()=>used,missing:()=>missing}})();
 
 /* ---------- 입력 화면 ---------- */
 let doc,docs={},db=null,touched=false,ready=false,opened='s2',saveT,drawT;
@@ -375,8 +930,8 @@ const checks=()=>{const out=[];talks(doc).forEach(s=>{if(!s.title)out.push([`${s
 const fit=()=>{const out=[];document.querySelectorAll('#sheets .pg').forEach((p,i)=>{const f=p.querySelector('.fit');if(!f)return;const end=p.querySelector('.end'),foot=p.querySelector('.foot,.btm'),ads=[...p.querySelectorAll('.nw')],W=703;let k=1.3;
  const ok=()=>{f.style.zoom=k;f.style.setProperty('--z',k);f.style.width=W/k+'px';return end.offsetTop<=foot.offsetTop-(foot.classList.contains('sv')?18:6)};
  if(ads.length&&!p.querySelector('.more')){ // 광고는 12포인트보다 작아지지 않게 하고, 넘치면 맨 뒷면으로 이어서 실음
-  const more=$('#sheets .more'),n=ads.length;for(;;){for(k=1.2;k>1&&!ok();k-=.0125);if(ok()||!ads.length)break;{if(!p.querySelector('.to6'))ads[ads.length-1].insertAdjacentHTML('afterend','<div class="to6" style="text-align:right;font-weight:600;font-size:13.6pt;color:var(--o);padding-top:.6mm">이어지는 소식은 4면에 있어요</div>');more.prepend(ads.pop())}}
-  if(n>ads.length){more.insertAdjacentHTML('afterbegin','<div class="svc" style="margin-top:4mm"><h2>교회소식 이어서</h2></div>');out.push([`광고가 많아 뒤의 ${n-ads.length}개는 4면에 이어서 실었어요. 말씀 노트의 줄이 그만큼 줄었어요.`])}
+  const more=$('#sheets .more'),n=ads.length;for(;;){for(k=1.2;k>1&&!ok();k-=.0125);if(ok()||!ads.length)break;{if(!p.querySelector('.to6'))ads[ads.length-1].insertAdjacentHTML('afterend',`<div class="to6" style="text-align:right;font-weight:600;font-size:13.6pt;color:var(--o);padding-top:.6mm">${enOn?'More news on page 4':'이어지는 소식은 4면에 있어요'}</div>`);more.prepend(ads.pop())}}
+  if(n>ads.length){more.insertAdjacentHTML('afterbegin',`<div class="svc" style="margin-top:4mm"><h2>${enOn?'Church News (continued)':'교회소식 이어서'}</h2></div>`);out.push([`광고가 많아 뒤의 ${n-ads.length}개는 4면에 이어서 실었어요. 말씀 노트의 줄이 그만큼 줄었어요.`])}
   const h=Math.min(9,Math.max(0,(foot.offsetTop-end.offsetTop-24)/(2*ads.length)))/k;ads.forEach(x=>{x.style.paddingTop=x.style.paddingBottom=`calc(.8mm + ${h}px)`});
   return}
  k=+p.dataset.k||k;
@@ -397,10 +952,11 @@ const thumbs=()=>{const e=$('.smp>div');if(e?.clientWidth)$('#samples').style.se
 const scale=()=>{thumbs();const w=$('#view').clientWidth-40;if(w<=0)return;const n=w>1500?3:w>=640?2:1;$('#sheets').style.setProperty('--s',Math.min(1,(w-(n-1)*20)/n/794).toFixed(4))};
 const draw=()=>{clearTimeout(drawT);if(!okDate(doc.date))return;const t=look(doc);document.documentElement.style.setProperty('--tm',t.g);
  const s=$('#sheets');s.style.setProperty('--g',t.g);s.style.setProperty('--o',t.o);s.style.setProperty('--p',t.p);scale();
- s.innerHTML=pages(doc).map((p,i)=>`<div class="shell" tabindex="0" role="button" aria-label="${i+1}면, 누르면 입력할 곳으로 이동">${p}</div>`).join('');
- document.title='주보 '+doc.date;
+ EN=enOn?1:0;let P;try{P=EN?pages(ENG.doc(doc,look(doc).x?.say||look(doc).say)).map(ENG.tune):pages(doc)}finally{EN=0}s.className=enOn?'en':'';s.lang=enOn?'en':'ko';
+ s.innerHTML=P.map((p,i)=>`<div class="shell" tabindex="0" role="button" aria-label="${i+1}면, 누르면 입력할 곳으로 이동">${p}</div>`).join('');
+ if(enOn)ENG.page(s);document.title='주보 '+doc.date;
  const c=[...(s.offsetParent?fit():[]),...checks()].sort((a,b)=>(b[1]||0)-(a[1]||0));
- $('#msg').innerHTML=c.length?`<b>인쇄 전에 확인해 주세요 (${c.length})</b><ul>${c.map(x=>`<li class="${x[1]?'bad':''}">${esc(x[0])}</li>`).join('')}</ul>`:'<b>빠진 내용이 없어요. 인쇄해도 좋아요.</b>'};
+ $('#msg').innerHTML=c.length?`<b>인쇄 전에 확인해 주세요 (${c.length})</b><ul>${c.map(x=>`<li class="${x[1]?'bad':''}">${esc(x[0])}</li>`).join('')}</ul>`:'<b>빠진 내용이 없어요. 인쇄해도 좋아요.</b>';if(enOn)enNote()};
 const later=()=>{clearTimeout(drawT);drawT=setTimeout(draw,250)};
 
 /* ---------- 저장 ---------- */
@@ -426,7 +982,7 @@ const two=(d,a)=>{const i=a.findIndex(r=>r.r||/^교독문/.test(r.v||''));const 
 const real=d=>{const c={...d.church};for(const k in WAS)if(c[k]===WAS[k])c[k]=SAMPLE.church[k];const row=r=>r.p==='김하늘 목사'?{...r,p:'김완식 목사'}:r;return {...d,church:c,o12:two(d,(d.o12||SAMPLE.o12).map(row)),o3:(d.o3||SAMPLE.o3).map(row),...(d.prayerTitle==='올해의 기도 (예시)'?{prayerTitle:SAMPLE.prayerTitle,prayer:SAMPLE.prayer}:{})}};
 const fill=d=>filled(real(d));
 const filled=d=>({...clone(SAMPLE),...clone(d),samples:(Array.isArray(d.samples)?d.samples:[]).filter(okSample).map(x=>({...x,say:String(x.say),name:String(x.name)})),church:{...SAMPLE.church,...d.church},weekday:(d.weekday||SAMPLE.weekday).map(w=>({...w,m:w.m??SAMPLE.weekday.find(q=>q.k==w.k)?.m??''})),schoolNote:d.schoolNote??(d.date==SAMPLE.date?SAMPLE.schoolNote:'')});
-const open=(d)=>{stopAll();editing.clear();pasted=null;said='';doc=upgrade(d);touched=false;drawForm();draw();list()};
+const open=(d)=>{stopAll();enOn=false;enSaid=enBusy='';enBar();editing.clear();pasted=null;said='';doc=upgrade(d);touched=false;drawForm();draw();list()};
 
 // 지난 주보를 바탕으로 다음 주 주보를 만듦
 const nextWeek=o=>{const n=clone(o);n.date=iso(add(D(o.date),7));n.schoolNote='';n.theme='auto';n.phrase='';n.wish='';n.samples=clone(SAMPLE.samples);n.pick='';
@@ -442,7 +998,7 @@ let dl=null;
 const save=async(name,data)=>{if(framed){if(!dl){st('이 화면에서는 파일을 받을 수 없어요. 입력과 미리보기만 할 수 있어요');return false}try{await dl.save({filename:name,data});return true}catch(e){st(e.code=='declined'?'파일 받기를 취소했어요':'파일을 받지 못했어요. 다시 눌러 주세요');return false}}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();return true};
 const printable=book=>{const s=$('#sheets'),links=[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>`<link rel="stylesheet" href="${esc(l.href)}">`).join('');
- return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>주보 ${esc(doc.date)}${book?' 접는 인쇄용':''}</title>${links}<style>${$('#paper').textContent}body{margin:0;${s.getAttribute('style')}}.pg{break-after:page;margin:0 auto}.pg:last-of-type{break-after:auto}${book?'@page{size:297mm 210mm;margin:0}.sh>div{width:148.5mm;height:210mm;overflow:hidden;flex:none}.sh>div>.pg{transform:scale(.70714);transform-origin:0 0}.sh{width:297mm;height:210mm;display:flex;overflow:hidden;break-after:page}.sh:last-of-type{break-after:auto}.sh .pg{break-after:auto;margin:0;flex:none}':''}</style></head><body>${(q=>book?[[8,1],[2,7],[6,3],[4,5]].map(x=>`<div class="sh">${x.map(n=>`<div>${q[n-1]}</div>`).join('')}</div>`).join(''):q.join(''))([...s.querySelectorAll('.pg')].map(p=>p.outerHTML))}<script>addEventListener('load',()=>document.fonts.ready.then(()=>setTimeout(()=>print(),400)))<\/script></body></html>`};
+ return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>주보 ${esc(doc.date)}${book?' 접는 인쇄용':''}</title>${links}<style>${$('#paper').textContent}body{margin:0;${s.getAttribute('style')}}.pg{break-after:page;margin:0 auto}.pg:last-of-type{break-after:auto}${book?'@page{size:297mm 210mm;margin:0}.sh>div{width:148.5mm;height:210mm;overflow:hidden;flex:none}.sh>div>.pg{transform:scale(.70714);transform-origin:0 0}.sh{width:297mm;height:210mm;display:flex;overflow:hidden;break-after:page}.sh:last-of-type{break-after:auto}.sh .pg{break-after:auto;margin:0;flex:none}':''}</style></head><body class="${s.className}">${(q=>book?[[8,1],[2,7],[6,3],[4,5]].map(x=>`<div class="sh">${x.map(n=>`<div>${q[n-1]}</div>`).join('')}</div>`).join(''):q.join(''))([...s.querySelectorAll('.pg')].map(p=>p.outerHTML))}<script>addEventListener('load',()=>document.fonts.ready.then(()=>setTimeout(()=>print(),400)))<\/script></body></html>`};
 
 /* ---------- 새 표지 샘플 ---------- */
 // 매번 다른 방향을 섞어 주어 비슷한 그림만 나오지 않게 함
@@ -543,13 +1099,34 @@ $('#pickdoc').addEventListener('change',e=>{const v=e.target.value;flush();if(do
 $('#new').addEventListener('click',()=>{flush();if(ready&&!docs[doc.date])store(doc.date,{...doc,savedAt:Date.now()-1});const n=nextWeek(doc);if(docs[n.date]){open(docs[n.date]);st('이미 만든 다음 주 주보를 열었어요');return}opened='s2';open(n);touched=true;flush();tab('form')});
 // A4 두 장 양면: 겹쳐 접고 가운데를 찍으면 1~8면 순서가 됨. PDF를 만들지 못하면 인쇄용 파일로 대신 받음
 const W4=595.276,H4=841.89,BOOK=[[8,1],[2,7],[6,3],[4,5]];
-const pdf=async book=>{const bs=[$('#print'),$('#book')];flush();if(!$('#sheets').offsetParent)tab('view');else draw();bs.forEach(b=>b.disabled=true);st('PDF를 만드는 중이에요');const name=`체험용-주보-${doc.date}${book?'':'-큰글자'}`;
+const pdf=async book=>{const bs=[$('#print'),$('#book'),...document.querySelectorAll('#en .btn')];flush();if(!$('#sheets').offsetParent)tab('view');else draw();bs.forEach(b=>b.disabled=true);st('PDF를 만드는 중이에요');const name=enOn?`Bulletin-${doc.date}-English${book?'':'-Large'}`:`체험용-주보-${doc.date}${book?'':'-큰글자'}`;
  try{await document.fonts.ready;await new Promise(r=>setTimeout(r,60));let data;
-  try{data=await makePDF({pages:[...document.querySelectorAll('#sheets .pg')],title:`체험용 주보 ${doc.date}`,sheets:book?BOOK.map(q=>({w:H4,h:W4,cells:q.map((n,i)=>({n:n-1,x:i*H4/2,y:0,s:.70718}))})):Array.from({length:8},(_,n)=>({w:W4,h:H4,cells:[{n,x:0,y:0,s:1}]}))})}catch(e){console.error(e)}
+  try{data=await makePDF({pages:[...document.querySelectorAll('#sheets .pg')],title:enOn?`Ever Good Church Bulletin ${doc.date}`:`체험용 주보 ${doc.date}`,sheets:book?BOOK.map(q=>({w:H4,h:W4,cells:q.map((n,i)=>({n:n-1,x:i*H4/2,y:0,s:.70718}))})):Array.from({length:8},(_,n)=>({w:W4,h:H4,cells:[{n,x:0,y:0,s:1}]}))})}catch(e){console.error(e)}
   if(data){if(await save(name+'.pdf',new Blob([data],{type:'application/pdf'})))st(book?'PDF를 받았어요. A4 가로, 양면, 짧은 쪽으로 넘기기, 실제 크기로 인쇄하세요':'PDF를 받았어요')}
   else if(await save(name+'.html',printable(book)))st('PDF를 만들지 못해 인쇄용 파일로 받았어요. 열면 인쇄 창이 나와요')}
  finally{bs.forEach(b=>b.disabled=false)}};
-$('#print').addEventListener('click',()=>pdf(false));$('#book').addEventListener('click',()=>pdf(true));
+$('#print').addEventListener('click',()=>{enOff();pdf(false)});$('#book').addEventListener('click',()=>{enOff();pdf(true)});
+/* ---------- 영어 주보 화면 ---------- */
+let enOn=false,enBusy='',enSaid='',enGo=0;
+const EWHY={day:'오늘 번역할 수 있는 양을 다 썼어요. 내일 다시 하거나, 아래 칸에 직접 적어 주세요.',fast:'번역을 연달아 눌렀어요. 1분 뒤에 다시 눌러 주세요.',net:'번역에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'};
+const enList=()=>{const U=[...ENG.used()],row=([k,v])=>`<label class="f"><span lang="ko">${esc(k)}</span><textarea rows="1" lang="en" data-en="${esc(k)}" class="${v.h=='none'?'is-todo':''}" placeholder="영어로 적어 주세요">${esc(v.h=='none'?'':v.en)}</textarea></label>`,a=U.filter(x=>x[1].h!='set'),b=U.filter(x=>x[1].h=='set'),n=a.filter(x=>x[1].h=='none');
+ return `${a.length?`<details class="fold" ${n.length||enGo==1?'open':''}><summary>번역 확인하고 고치기 (${a.length}개)</summary><div class="enl">${[...n,...a.filter(x=>x[1].h!='none')].map(row).join('')}</div></details>`:''}<details class="fold"><summary>이름과 정해 둔 영어 고치기 (${b.length}개)</summary><div class="enl">${b.map(row).join('')}</div></details>`};
+const enBar=()=>{const e=$('#en');$('#mk-en').setAttribute('aria-pressed',enOn||!!enSaid);if(!enOn&&!enSaid){e.hidden=true;e.innerHTML='';return}e.hidden=false;
+ if(!enOn){e.innerHTML=`<b>영어 주보</b><p>${enSaid}</p><div class="ops"><button type="button" class="btn main" data-n="file">내용을 파일로 받기</button><button type="button" class="btn" data-n="off">닫기</button></div>`;return}
+ e.innerHTML=`<b>영어 주보</b><p role="status" id="ensay"></p><div class="ops"><button type="button" class="btn main" data-n="book">접는 영어 주보 PDF 받기</button><button type="button" class="btn" data-n="print">큰 글자 영어 PDF</button><button type="button" class="btn" data-n="go" id="engo">번역하기</button><button type="button" class="btn" data-n="off">한글 주보로 돌아가기</button></div>${enList()}`;enNote()};
+const enNote=()=>{const s=$('#ensay');if(!s)return;const n=ENG.missing().size;s.textContent=enBusy||enSaid||(n?`아직 한글인 글이 ${n}개 있어요. "번역하기"를 누르거나 아래 칸에 직접 적어 주세요.`:'자동 번역이라 틀린 곳이 있을 수 있어요. 받기 전에 아래에서 확인하고 고쳐 주세요. 고친 영어는 다음 주에도 그대로 쓰여요.');
+ $('#engo').hidden=!n;$('#en').querySelectorAll('.btn').forEach(b=>b.disabled=!!enBusy&&b.dataset.n!='off')};
+const enOff=()=>{if(!enOn&&!enSaid)return;enOn=false;enSaid=enBusy='';enGo=0;enBar();draw()};
+const enRun=async()=>{const d=doc;enSaid='';enBusy='영어로 바꾸는 중이에요. 10초쯤 걸려요.';enNote();await ENG.load();if(doc!==d||!enOn)return;draw();
+ if(ENG.missing().size){let got={};try{got=await ENG.translateAll()}catch(e){got=e.done||{};enSaid=EWHY[e.code]||'번역하지 못했어요. 잠시 뒤에 다시 눌러 주세요.'}
+  if(doc!==d)return;const E=d.en||{u:{},m:{}},U=ENG.used(),m={},u={};for(const k in E.m)if(U.has(k))m[k]=E.m[k];for(const k in E.u)if(U.has(k)||k.length<30)u[k]=E.u[k];
+  d.en={u,m:{...m,...got}};if(Object.keys(got).length)edited()}
+ enBusy='';if(!enOn)return;enGo=1;draw();enBar()};
+$('#mk-en').addEventListener('click',()=>{if(enOn){enOff();return}tab('view');
+ if(framed&&self.claude){enSaid='이 페이지는 claude.ai 안에서 열려서 번역에 연결할 수 없어요. 먼저 아래에서 내용을 파일로 받으세요. 그다음 컴퓨터에 있는 "주보-만들기.html"을 열고 맨 아래 "보관과 불러오기"에서 그 파일을 고르면 영어 주보를 만들 수 있어요.';enBar();$('#en').scrollIntoView({block:'nearest'});return}
+ enOn=true;enSaid='';enBar();enRun()});
+$('#en').addEventListener('click',e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(n=='off')enOff();else if(n=='go')enRun();else if(n=='file')save(`체험용-주보내용-${doc.date}.json`,JSON.stringify(doc,null,1));else if(n=='book'||n=='print')pdf(n=='book')});
+$('#en').addEventListener('input',e=>{const k=e.target.dataset.en;if(k==null)return;const v=e.target.value.trim();doc.en=doc.en||{u:{},m:{}};if(v)doc.en.u[k]=v;else delete doc.en.u[k];enSaid='';e.target.classList.toggle('is-todo',!v);edited();later()});
 addEventListener('pagehide',flush);
 const ro=new ResizeObserver(()=>{scale();document.documentElement.style.setProperty('--bh',$('header.bar').offsetHeight+'px')});ro.observe(document.body);ro.observe($('header.bar'));
 
