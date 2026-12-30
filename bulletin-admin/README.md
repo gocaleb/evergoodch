@@ -1,6 +1,6 @@
 # 주보 관리자
 
-초대받은 담당자 2~3명이 이름과 비밀번호로 로그인해, 여러 기기에서 같은 주보를 이어서 만드는 페이지입니다(2026-12-30 사용자 결정). Cloudflare Worker `evergoodch`로 돌아가며, 주소는 `/admin/`입니다. 홈페이지 정식 공개와는 별개인 시험용입니다.
+초대받은 담당자 2~3명이 이름과 비밀번호로 로그인해, 여러 기기에서 같은 주보를 이어서 만드는 페이지입니다(2026-12-30 사용자 결정). Cloudflare Worker `evergoodch`로 돌아가며, 주소는 `/admin/`입니다. 홈페이지 정식 공개와는 별개입니다. 지금 올라가 있는 것은 시험용이고, 정식은 담당자의 Cloudflare 계정 한 곳에만 둡니다(2026-12-30 사용자 결정).
 
 **이 저장소는 공개입니다.** 비밀번호, 설정 주소, 초대 주소, 실제 성도 이름이 든 주보 내용을 여기에 올리지 마세요. 실제 내용은 Cloudflare 안에만 있습니다.
 
@@ -8,18 +8,39 @@
 |---|---|
 | `worker.js` | 로그인, 담당자 초대와 삭제, 함께 쓰는 저장 공간(Durable Object `Office`), 화면 보내기 |
 | `store.js` | 주보 만들기 화면을 저장 공간에 연결. 여러 기기가 겹쳐 고치면 덮지 않고 물어봄 |
-| `build.mjs` | `jubo-demo/en.html`(체험용과 같은 코드)로 `app/index.html`을 만듦 |
+| `english.js` | 영어 주보 번역(Worker `evergood-bulletin-english`). 키는 없고, 올린 계정의 Workers AI를 씀 |
+| `build.mjs` | `jubo-demo/en.html`(체험용과 같은 코드)로 `app/index.html`을 만들고, 다른 계정에 올릴 묶음(`dist/`)도 만듦 |
 | `app/index.html` | 만들어진 결과. 직접 고치지 않음 |
 | `app/qrcode.js` | qrcode-generator 1.4.4 (MIT) |
 
 ## 고치는 방법
 
 1. 배치는 `jubo-demo/`에서 고칩니다. 그다음 `node bulletin-admin/build.mjs`를 실행합니다.
-2. 커밋하고 올린 뒤 `node bulletin-admin/build.mjs --app`이 보여 주는 값을 Worker의 `APP`에 넣어 다시 배포합니다. 화면 파일은 그 커밋에서 받아 확인한 뒤 KV에 보관합니다.
+2. 옮긴 뒤에는 아래 "다른 계정으로 옮기기"의 4번을 `--setup` 없이 다시 하면 됩니다. 계정, 비밀번호, 주보 내용은 그대로 남습니다.
+3. 지금 시험용은 방식이 다릅니다. 커밋하고 올린 뒤 `node bulletin-admin/build.mjs --app`이 보여 주는 값을 Worker의 `APP`에 넣어 다시 배포합니다. 화면 파일은 그 커밋에서 받아 확인한 뒤 KV에 보관합니다.
 
-Worker에 필요한 것: `APP`(json), `SETUP_HASH`와 `SETUP_UNTIL`(처음 설정 주소의 SHA-256과 기한), `KV`, `OFFICE`(Durable Object), `ENGLISH`(서비스 연결 `evergood-bulletin-english`). KV의 `seed`에는 처음 화면에 넣을 실제 내용(`sample`), 정한 영어(`own`), 옮겨 올 순서지(`docs`)가 있습니다.
+시험용 Worker에 필요한 것: `APP`(json), `SETUP_HASH`와 `SETUP_UNTIL`(처음 설정 주소의 SHA-256과 기한), `KV`, `OFFICE`(Durable Object), `ENGLISH`(서비스 연결 `evergood-bulletin-english`). KV의 `seed`에는 처음 화면에 넣을 실제 내용(`sample`), 정한 영어(`own`), 옮겨 올 순서지(`docs`)가 있습니다.
 
 관리자가 비밀번호를 잊으면 새 `SETUP_HASH`와 `SETUP_UNTIL`로 다시 배포하고, 그 주소로 관리자를 다시 정합니다. 주보 내용은 그대로 남습니다.
+
+## 다른 계정으로 옮기기
+
+계정이 바뀌어도 고칠 코드는 없습니다. 계정 번호, 주소, 키가 코드에 들어 있지 않고, 올리는 사람이 로그인한 계정에 저장 공간까지 새로 만들어집니다. **시험용은 사용자가 지우라고 하기 전까지 지우지 않습니다.**
+
+1. **담당자:** 자기 이메일로 Cloudflare에 가입하고, 올릴 사람을 계정 구성원으로 초대합니다. 비밀번호나 키는 서로 주고받지 않습니다. 새 계정이면 Workers 메뉴를 한 번 열어 `workers.dev` 주소 이름을 정합니다. 이 이름이 `https://evergoodch.<이름>.workers.dev/admin/` 주소에 들어갑니다.
+2. **시험용을 최신 코드로 다시 배포**하고, 관리자로 로그인해 "담당자 관리"의 "전체 내용 받기"로 파일을 받습니다. 성함이 들어 있으니 저장소에 올리거나 다른 사람에게 보내지 않습니다. 이때부터 새 주소로 옮길 때까지 시험용에서는 고치지 않습니다.
+3. 올릴 컴퓨터에서 `npx wrangler login`으로 로그인합니다. 들어갈 수 있는 계정이 여럿이면 `CLOUDFLARE_ACCOUNT_ID`를 담당자 계정 번호로 정해 엉뚱한 계정에 올라가지 않게 합니다.
+4. 저장소 맨 위 폴더에서 차례로 실행합니다. 번역을 먼저 올려야 관리자 페이지가 연결됩니다.
+   ```bash
+   node bulletin-admin/build.mjs --dist --setup
+   npx wrangler deploy -c bulletin-admin/dist/english.json
+   npx wrangler deploy -c bulletin-admin/dist/admin.json
+   ```
+   첫 줄이 보여 주는 "처음 설정 주소"는 한 번만 쓸 수 있고 7일 뒤에 끝납니다. 관리자가 될 분에게만 보냅니다. `dist/`는 커밋되지 않습니다.
+5. 관리자가 그 주소에서 이름과 비밀번호를 정하면 "담당자 관리"가 열립니다. 2번에서 받은 파일을 "파일 넣기"로 넣습니다. 계정과 비밀번호는 옮겨지지 않으니 담당자를 다시 초대합니다.
+6. 새 주소에서 로그인, 저장, 한글 PDF, 영어 PDF, 행사 순서지, 휴대폰 화면을 확인한 뒤 새 주소만 쓰기로 알립니다.
+
+**홈페이지도 함께 옮길 때** (정식 공개를 사용자가 정한 뒤에만): 4번의 첫 줄에 `--site`를 붙이면 같은 주소의 `/`에 홈페이지가, `/admin/`에 주보 관리자가 나옵니다. 이후에도 계속 `--site`를 붙여야 홈페이지가 빠지지 않습니다. 홈페이지는 주보와 유튜브 자동 갱신이 `main`에 커밋될 때마다 다시 올려야 하므로, 그때 GitHub 연결(자동 배포)을 함께 정합니다. 주보의 홈페이지 QR코드 주소도 새 주소로 바꿉니다.
 
 ## 정한 것
 

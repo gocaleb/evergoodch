@@ -1,9 +1,11 @@
 // 주보 관리자 화면을 체험용 페이지와 같은 코드(jubo-demo/en.html)에서 만듭니다. 배치를 고치면 이것도 다시 실행하세요.
 // node bulletin-admin/build.mjs          app/index.html 만들기
 // node bulletin-admin/build.mjs --check  다시 만들지 않고 최신인지만 확인
-// node bulletin-admin/build.mjs --app    Worker의 APP 값 (커밋한 뒤에)
-import { readFileSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+// node bulletin-admin/build.mjs --app    Worker의 APP 값 (커밋한 뒤에, 지금 시험용에만 씀)
+// node bulletin-admin/build.mjs --dist   어느 Cloudflare 계정에나 올릴 수 있는 묶음(dist/) 만들기. README의 "다른 계정으로 옮기기"
+//      --setup 을 붙이면 처음 설정 주소도 새로 만듦, --site 를 붙이면 홈페이지도 함께 넣음
+import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
 import { execSync } from 'node:child_process';
 
 const root = new URL('../', import.meta.url), read = (p) => readFileSync(new URL(p, root));
@@ -44,9 +46,27 @@ export const build = () => {
 const FILES = { 'index.html': ['bulletin-admin/app/index.html', 'text/html'], 'store.js': ['bulletin-admin/store.js', 'text/javascript'], 'qrcode.js': ['bulletin-admin/app/qrcode.js', 'text/javascript'], 'pdf.js': ['jubo-demo/pdf.js', 'text/javascript'], ...Object.fromEntries(['regular', 'semibold', 'bold', 'serif'].map((f) => [`fonts/${f}.woff`, [`jubo-demo/fonts/${f}.woff`, 'font/woff']])) };
 export const app = (commit) => ({ commit, files: Object.fromEntries(Object.entries(FILES).map(([k, [from, type]]) => [k, { from, type: type.startsWith('text') ? type + '; charset=utf-8' : type, sha: createHash('sha256').update(read(from)).digest('hex') }])) });
 
+const SITE = ['index', 'about', 'sermons', 'preview', 'news', 'gallery', 'welcome'].map((f) => f + '.html').concat('favicon.svg', '_redirects', 'css', 'js', 'images', 'data', 'bulletins');
+// 계정 번호나 키를 적지 않으므로, 올리는 사람이 로그인한 계정에 그대로 만들어짐
+export const dist = ({ setup, site } = {}) => {
+  const out = new URL('bulletin-admin/dist/', root), at = (p) => new URL(p, out), js = (p, v) => writeFileSync(at(p), JSON.stringify(v, null, 2) + '\n');
+  rmSync(out, { recursive: true, force: true }); mkdirSync(at('public/admin/fonts/'), { recursive: true });
+  if (site) for (const f of SITE) cpSync(new URL(f, root), at('public/' + f), { recursive: true, filter: (x) => !x.endsWith('.md') });
+  for (const [k, [from]] of Object.entries(FILES)) if (k !== 'index.html') copyFileSync(new URL(from, root), at('public/admin/' + k));
+  writeFileSync(at('public/admin/page.txt'), build());
+  const base = { compatibility_date: '2026-06-01', observability: { enabled: true }, preview_urls: false, keep_vars: true };
+  js('english.json', { ...base, name: 'evergood-bulletin-english', main: '../english.js', workers_dev: false, ai: { binding: 'AI' }, durable_objects: { bindings: [{ name: 'QUOTA', class_name: 'Quota' }] }, migrations: [{ tag: 'v1', new_sqlite_classes: ['Quota'] }], ratelimits: [{ name: 'RATE', namespace_id: '71401', simple: { limit: 6, period: 60 } }] });
+  const token = setup && randomBytes(24).toString('hex');
+  js('admin.json', { ...base, name: 'evergoodch', main: '../worker.js', workers_dev: true, assets: { directory: 'public', binding: 'ASSETS', run_worker_first: site ? ['/admin', '/admin/*'] : true }, durable_objects: { bindings: [{ name: 'OFFICE', class_name: 'Office' }] }, migrations: [{ tag: 'v1', new_sqlite_classes: ['Office'] }], services: [{ binding: 'ENGLISH', service: 'evergood-bulletin-english' }], vars: { SITE: site ? '1' : '', ...(setup ? { SETUP_HASH: createHash('sha256').update(token).digest('hex'), SETUP_UNTIL: Date.now() + 7 * 864e5 } : {}) } });
+  return token;
+};
+
 if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).href) {
   const out = new URL('bulletin-admin/app/index.html', root);
   if (process.argv[2] === '--app') console.log(JSON.stringify(app(execSync('git rev-parse HEAD', { cwd: root }).toString().trim())));
   else if (process.argv[2] === '--check') { if (readFileSync(out, 'utf8') !== build()) { console.error('bulletin-admin/app/index.html이 오래됐어요. node bulletin-admin/build.mjs를 실행하세요.'); process.exit(1); } }
-  else writeFileSync(out, build());
+  else if (process.argv[2] === '--dist') {
+    const token = dist({ setup: process.argv.includes('--setup'), site: process.argv.includes('--site') });
+    console.log('bulletin-admin/dist/를 만들었어요.' + (token ? `\n처음 설정 주소(한 번, 7일): https://<올린 주소>/admin/start#${token}` : ''));
+  } else writeFileSync(out, build());
 }
