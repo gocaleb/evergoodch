@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+from datetime import timedelta
 from io import BytesIO
 from pathlib import Path
 from unittest import mock
@@ -266,6 +267,22 @@ class AutomationTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError):
             sync_youtube.fetch_rss_xmls("UC1234567890", fetch_fn=always_fail, sleep_fn=lambda _: None)
 
+        # 처음에 모두 503이어도 잠시 뒤 회복되면 실패한 피드만 다시 읽어 성공함
+        calls: list[str] = []
+        waits: list[float] = []
+
+        def recovers_later(url: str) -> str:
+            calls.append(url)
+            if len(calls) <= 3:
+                raise urllib.error.HTTPError(url, 503, "Service Unavailable", {}, BytesIO(b""))
+            return url
+
+        xmls = sync_youtube.fetch_rss_xmls("UC1234567890", fetch_fn=recovers_later, sleep_fn=waits.append)
+        self.assertEqual(len(xmls), 2)
+        self.assertIn("playlist_id=UULF", xmls[0])
+        self.assertEqual(len(calls), 5)
+        self.assertEqual([w for w in waits if w > 1], [20.0, 60.0])
+
         # 기본 채널 ID는 주일예배·RT예배 전용 재생목록 피드까지 함께 조회함
         requested_urls: list[str] = []
 
@@ -292,6 +309,36 @@ class AutomationTests(unittest.TestCase):
             sync_youtube.detect_service_part("2026년 12월 27일 늘좋은교회ㅣRT예배"),
             (1, "주일 1부 예배"),
         )
+
+    def test_youtube_outage_keeps_data_and_alerts_only_when_stale(self) -> None:
+        """YouTube 전체 장애: 최근에 성공했으면 말씀을 그대로 두고 통과, 오래되면 실패로 알림"""
+        error = urllib.error.HTTPError("https://www.youtube.com", 503, "Service Unavailable", {}, BytesIO(b""))
+        today = sync_youtube.datetime.now(sync_youtube.KST)
+        for days, expected in ((0, 0), (3, 0), (4, 1)):
+            with self.subTest(days=days), tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp) / "sermons.json"
+                updated_at = (today - timedelta(days=days)).strftime("%Y-%m-%d")
+                original = json.dumps({"updatedAt": updated_at, "archive": []})
+                output.write_text(original, encoding="utf-8")
+                with (
+                    mock.patch.object(sync_youtube, "fetch_rss_xmls", side_effect=error),
+                    mock.patch.object(sys, "argv", ["sync_youtube.py", "--channel-id", "UCtest", "--output", str(output)]),
+                ):
+                    self.assertEqual(sync_youtube.main(), expected)
+                self.assertEqual(output.read_text(encoding="utf-8"), original)
+
+        # 장애 중에도 주보로 등록된 새 주일 말씀은 옮기고, 마지막 성공 날짜는 그대로 둠
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "sermons.json"
+            updated_at = today.strftime("%Y-%m-%d")
+            preview = {"date": updated_at, "services": [{"id": "sun-2", "part": "주일 2부 예배", "title": "새 말씀"}]}
+            (Path(tmp) / "preview.json").write_text(json.dumps(preview), encoding="utf-8")
+            old = {"updatedAt": "2020-01-01", "currentSunday": {"date": "2020-01-01", "services": []}}
+            output.write_text(json.dumps(old), encoding="utf-8")
+            self.assertEqual(sync_youtube.finish_without_feeds(output, error), 1)
+            saved = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(saved["currentSunday"]["date"], updated_at)
+            self.assertEqual(saved["updatedAt"], "2020-01-01")
 
     def test_bulletin_preserves_phone_and_extracts_offering_accounts(self) -> None:
         announcements, volunteers, offering_accounts = parse_bulletin.parse_bulletin_text(
