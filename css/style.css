@@ -211,6 +211,10 @@ button {
 }
 
 /* Buttons (Minimum 48px touch target) */
+.btn[hidden] {
+  display: none;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
