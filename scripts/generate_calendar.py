@@ -20,8 +20,6 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from sync_youtube import tidy_missionaries
-
 KST = ZoneInfo("Asia/Seoul")
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_EVENTS_JSON = ROOT_DIR / "data" / "events.json"
@@ -254,7 +252,6 @@ def main() -> int:
             merged_by_key[(ext["date"], ext["title"])] = ext
         schedule = sorted(merged_by_key.values(), key=lambda x: (x.get("date", ""), x.get("timeLabel", "")))
 
-    schedule = tidy_missionaries(schedule)
     for event in schedule:
         start_dt, end_dt = parse_start_end_kst(event)
         event["googleCalendarUrl"] = build_google_calendar_url(event, start_dt, end_dt)
