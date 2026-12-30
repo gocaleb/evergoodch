@@ -29,3 +29,9 @@ test('다른 Cloudflare 계정에 올릴 묶음에 계정 번호나 처음 설�
     assert.ok(existsSync(at('public/index.html')) && !existsSync(at('public/images/README.md')) && !existsSync(at('public/CLAUDE.md')));
   } finally { rmSync(at(''), { recursive: true, force: true }); }
 });
+
+test('홈페이지로 열리는 파일이 정해진 페이지와 폴더뿐입니다', () => {
+  const worker = readFileSync(new URL('../bulletin-admin/worker.js', import.meta.url), 'utf8'), pages = JSON.parse(worker.match(/PAGE_NAMES = (\[.*?\])/)[1].replaceAll("'", '"'));
+  const main = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), linked = new Set([...main.matchAll(/href="([a-z]+)\.html/g)].map((m) => m[1]).filter((x) => x !== 'index'));
+  assert.deepEqual([...linked].sort(), [...pages].sort());
+});

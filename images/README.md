@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | `sanctuary-hero.jpg` | `index.html` 첫 화면 | 1600×900 | **실제 사진:** 2017년 집중신학원, 본당 |
 | `worship-word.jpg` | `about.html` | 1200×900 | **실제 사진:** 2017년 부활절 성찬예식 |
-| `fellowship-community.jpg` | `welcome.html` | 1200×900 | **실제 사진:** 2016년 성탄전야 단체사진 (원본 960×720) |
+| `welcome-worship.jpg` | `welcome.html` | 1200×900 | **실제 사진:** `sanctuary-hero.jpg`의 왼쪽 부분 (860×645) |
 | `album-outdoor-retreat.jpg` | 숨겨진 앨범 1번 | 1200×900 | 임시 생성 이미지 |
 | `album-praise-night.jpg` | 숨겨진 앨범 2번 | 1200×900 | 임시 생성 이미지 |
 

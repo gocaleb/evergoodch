@@ -116,11 +116,50 @@ const file = async (env, name) => {
   b = await r.arrayBuffer(); if ((await sha(b)) !== f.sha) throw new Error('hash ' + name); await env.KV.put(key, b); return b;
 };
 
+// 홈페이지. 공개 저장소의 SITE_REF(보통 main) 파일을 KV에 두고 보여 줌. 5분마다 바뀌었는지만 물어보므로 주보, 유튜브, 일정, 번역 자동화가 main에 올린 내용이 저절로 나옴
+// GitHub에 연결되지 않으면 KV에 둔 것을 그대로 보여 줌. 아래에 적은 페이지와 폴더 말고는 열리지 않음
+const PAGE_NAMES = ['about', 'sermons', 'preview', 'news', 'gallery', 'welcome'], FRESH = 5 * 60000, checked = new Map();
+const KINDS = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8', ics: 'text/calendar; charset=utf-8', svg: 'image/svg+xml', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf' };
+const OPEN = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Strict-Transport-Security': 'max-age=31536000' };
+const latest = async (env, name, key, old) => {
+  const path = name.split('/').map(encodeURIComponent).join('/'), from = [`https://raw.githubusercontent.com/gocaleb/evergoodch/${env.SITE_REF}/${path}`]; if (env.SITE_REF === 'main') from.push('https://gocaleb.github.io/evergoodch/' + path);
+  for (const u of old ? from.slice(0, 1) : from) {
+    try {
+      const r = await fetch(u, { headers: old ? { 'If-None-Match': old.metadata.etag } : {}, signal: AbortSignal.timeout(old ? 2500 : 8000) });
+      if (r.status === 304) { checked.set(key, Date.now()); return old; }
+      if (r.status === 404) { checked.set(key, Date.now()); if (old) await env.KV.delete(key); return null; }
+      if (!r.ok) throw new Error(u + ' ' + r.status);
+      const value = await r.arrayBuffer(), etag = `"${(await sha(value)).slice(0, 32)}"`, metadata = { etag: r.headers.get('ETag') || etag, tag: etag };
+      if (old?.metadata.tag !== etag) await env.KV.put(key, value, { metadata }).catch((e) => console.error(String(e)));
+      checked.set(key, Date.now()); return { value, metadata };
+    } catch (e) { console.error(String(e)); }
+  }
+  if (old) { checked.set(key, Date.now() - FRESH + 60000); return old; } // 1분 뒤에 다시 물어봄
+  throw new Error('site ' + name);
+};
+const site = async (req, env, url) => {
+  const plain = (t, status) => new Response(`<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>늘좋은교회</title><body style="font:20px/1.7 sans-serif;background:#faf8f4;color:#201e1b;text-align:center;padding:4rem 1rem;word-break:keep-all"><p>${t}</p><p><a style="color:#2c493e;font-weight:700" href="/">늘좋은교회 홈으로 가기</a></p>`, { status, headers: { ...OPEN, 'Content-Type': KINDS.html, 'Cache-Control': 'no-store' } });
+  if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405, headers: { ...OPEN, Allow: 'GET, HEAD' } });
+  let p; try { p = decodeURIComponent(url.pathname).slice(1).normalize('NFC'); } catch { return plain('없는 주소예요.', 404); }
+  const page = p.replace(/\.html$/, ''), to = page === 'index' ? '/' : page !== p && PAGE_NAMES.includes(page) ? '/' + page : ''; if (to) return new Response(null, { status: 307, headers: { ...OPEN, Location: to + url.search } });
+  const name = p === '' ? 'index.html' : PAGE_NAMES.includes(p) ? p + '.html' : p === 'favicon.svg' || /^(css|js|images|data|bulletins)\/[^\\?#%]+$/.test(p) && !p.split('/').some((x) => !x || x[0] === '.') ? p : '', kind = KINDS[name.split('.').pop()];
+  if (!name || !kind) return plain('없는 주소예요.', 404);
+  const key = `s:${env.SITE_REF}:${name}`; if (checked.size > 500) checked.clear();
+  let f = await env.KV.getWithMetadata(key, { type: 'arrayBuffer', cacheTtl: 60 }); if (!f.value || !f.metadata) f = null;
+  const fresh = Date.now() - (checked.get(key) || 0) < FRESH;
+  if (!fresh) try { f = await latest(env, name, key, f); } catch (e) { console.error(String(e)); return plain('잠시 뒤에 다시 열어 주세요.', 503); }
+  else if (!f) f = await latest(env, name, key, null).catch(() => null);
+  if (!f) return plain('없는 주소예요.', 404);
+  const headers = { ...OPEN, 'Content-Type': kind, ETag: f.metadata.tag, 'Cache-Control': /^(images|bulletins)\//.test(name) ? 'public, max-age=3600' : 'no-cache' };
+  if ((req.headers.get('If-None-Match') || '').includes(f.metadata.tag)) return new Response(null, { status: 304, headers });
+  return new Response(req.method === 'HEAD' ? null : f.value, { headers });
+};
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname, first = async () => (await office.seed()) || (env.KV && (await env.KV.get('seed', 'json'))) || null, office = env.OFFICE.get(env.OFFICE.idFromName('main'), { locationHint: 'apac' });
-    if (p === '/admin' || p === '/' && !env.SITE) return go('/admin/');
-    if (!p.startsWith('/admin/')) return env.SITE && env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404, headers: SAFE });
+    if (p === '/admin' || p === '/' && !env.SITE && !env.SITE_REF) return go('/admin/');
+    if (!p.startsWith('/admin/')) return env.SITE_REF && env.KV ? site(req, env, url) : env.SITE && env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404, headers: SAFE });
     const token = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)__Host-jubo=([0-9a-f]{64})/)?.[1], ip = req.headers.get('CF-Connecting-IP') || 'x', path = p.slice(7);
     const get = req.method === 'GET' || req.method === 'HEAD';
     if (!get && req.headers.get('Origin') !== url.origin) return json({ error: 'origin' }, 403);
