@@ -52,6 +52,13 @@
 .en .pg .sc .s,.en .pg .wk .s{white-space:nowrap;letter-spacing:-.03em}.en .pg .sc .s{font-size:12pt}.en .pg .wk .s{font-size:12.2pt}
 .en .pg .btm .hd h1,.en .pg .hd h1{white-space:nowrap}
 .en .pg .wh h2,.en .pg .wh span{white-space:nowrap}.en .pg .wh h2{font-size:17pt;letter-spacing:-.02em}
+.evp .fit{display:flow-root}.evp .top{margin-bottom:5mm}.evp .eb,.evp .mo{margin-top:7mm}.evp .fit>:first-child{margin-top:0}
+.evp .hd{border-bottom:.6mm solid var(--g);padding-bottom:1.6mm;margin-bottom:1.4mm}.evp h1{font-size:21pt}
+.evp .er{border-top:0;border-bottom:.25mm solid #c9cfc8;grid-template-columns:38mm 1fr auto}.evp .er>:nth-child(2){font-weight:600}
+.evp .en1{padding:1.8mm 0;font-size:15pt;line-height:1.45}.evp .en1 b{font-size:16pt;color:var(--g)}.evp .ly{font-size:15.5pt;line-height:1.55}.evp .ln{height:12mm}
+.evp .mo{text-align:center;padding:6mm 0;font-size:15pt;font-weight:600;color:var(--o)}.evp .mo .s{font-size:25pt;line-height:1.4;color:var(--g);margin:1.5mm 0}
+.evp .ef{position:absolute;left:12mm;right:12mm;bottom:12mm;border-top:.6mm solid var(--g);padding-top:3.5mm;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;font-size:14.5pt;line-height:1.5}.evp .ef .s{font-size:20pt;color:var(--g)}.evp .eq{text-align:center;font-weight:700;line-height:1.3}
+.evp.a4 h1{font-size:18pt}.evp.a4 .ln{height:10mm}.evp.a4 .ef{font-size:12.5pt;padding-top:2.5mm;bottom:9mm}.evp.a4 .ef .s{font-size:16pt}.evp.a4 .mo .s{font-size:21pt}
 .pg .dj{line-height:1.55}.pg .dj b{font-size:14.63pt}
 </style>
 <style>
@@ -71,12 +78,12 @@ header.bar{background:var(--tm,#234438);color:#fff;padding:12px 20px;display:fle
 .btn:disabled{opacity:.45;cursor:default}
 .bar select{min-height:44px;border-radius:6px;border:1px solid #fff8;background:transparent;color:#fff;padding:0 8px;max-width:100%}.bar option{color:#111;background:#fff}
 main{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);align-items:start}
-#form{background:var(--pn);height:calc(100vh - var(--bh,68px));overflow:auto;padding:0 20px 60px;position:sticky;top:var(--bh,68px)}
-#view{padding:20px}
+:is(#form,#evform){background:var(--pn);height:calc(100vh - var(--bh,68px));overflow:auto;padding:0 20px 60px;position:sticky;top:var(--bh,68px)}
+:is(#view,#evview){padding:20px}
 #en{margin:0 0 16px;padding:14px 16px;background:var(--pn);border-radius:6px;border:2px solid var(--tm,#234438)}#en p{margin:4px 0 12px;font-size:16px;line-height:1.5}#en .fold{margin-top:8px}.enl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 16px;max-height:60vh;overflow:auto;padding:4px}.enl .f{align-content:start}.enl .f>span{font-weight:400;font-size:15px;white-space:pre-line}.enl textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--ln);border-radius:6px;background:var(--fld);color:inherit;font:inherit;font-size:16px;line-height:1.4;resize:vertical;field-sizing:content}.enl .is-todo{border:2px solid var(--nd);background:var(--ndb)}
-#msg{margin:0 0 16px;padding:12px 16px;background:var(--pn);border-radius:6px}
-#msg b{display:block}#msg ul{margin:4px 0 0;padding-left:20px}#msg .bad{color:var(--bad);font-weight:600}
-#sheets{display:grid;grid-template-columns:repeat(auto-fill,calc(794px*var(--s)));gap:20px;justify-content:center}
+:is(#msg,#evmsg){margin:0 0 16px;padding:12px 16px;background:var(--pn);border-radius:6px}
+:is(#msg,#evmsg) b{display:block}:is(#msg,#evmsg) ul{margin:4px 0 0;padding-left:20px}:is(#msg,#evmsg) .bad{color:var(--bad);font-weight:600}
+:is(#sheets,#evsheets){display:grid;grid-template-columns:repeat(auto-fill,calc(794px*var(--s)));gap:20px;justify-content:center}
 .shell{width:calc(794px*var(--s));height:calc(1123px*var(--s));overflow:hidden;box-shadow:0 1px 5px #0004;cursor:pointer;background:#fff}
 .shell .pg{transform:scale(var(--s));transform-origin:0 0}
 details.sec{border-bottom:1px solid var(--ln)}
@@ -84,8 +91,8 @@ summary{font-size:18px;font-weight:700;padding:14px 0;cursor:pointer;min-height:
 .in{padding:0 0 18px;display:grid;gap:12px}
 .f{display:grid;gap:4px}.f>span{font-size:15px;font-weight:600}
 .hint{font-size:14px;color:var(--mut);margin:0}
-#form input:not([type=checkbox]),#form textarea,#form select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--ln);border-radius:6px;background:var(--fld)}
-#form textarea{resize:vertical;line-height:1.5;field-sizing:content;min-height:72px;max-height:420px}
+:is(#form,#evform) input:not([type=checkbox]),:is(#form,#evform) textarea,:is(#form,#evform) select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--ln);border-radius:6px;background:var(--fld)}
+:is(#form,#evform) textarea{resize:vertical;line-height:1.5;field-sizing:content;min-height:72px;max-height:420px}
 .item{border-top:1px solid var(--ln);padding-top:12px;display:grid;gap:8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.kv{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:8px;align-items:center}
 .kv.o3{grid-template-columns:minmax(0,6.3em) minmax(0,1.25fr) minmax(0,1fr)}
@@ -101,34 +108,38 @@ summary{font-size:18px;font-weight:700;padding:14px 0;cursor:pointer;min-height:
 .smp .pg{transform:scale(var(--ts,.25));transform-origin:0 0;pointer-events:none}.smp>b{display:block;padding:8px 6px;font-weight:600}
 .wait{display:grid;place-content:center;gap:4px;padding:12px;border:2px dashed var(--ln);border-radius:6px;min-height:200px;text-align:center;font-size:15px}
 .btn.main{background:var(--tm,#234438);color:#fff;border-color:transparent;font-size:17px;min-height:50px}
-.day{border:2px solid var(--tm,#234438);border-radius:8px;padding:12px 14px;margin:10px 0;display:grid;gap:6px}.day p{margin:0}#dinfo{font-size:16px}#dinfo b{font-size:19px}#form #f-date{font-size:19px;font-weight:700;min-height:50px}.day .ask{border-top:1px solid var(--ln);padding-top:10px;display:grid;gap:8px}
+.day{border:2px solid var(--tm,#234438);border-radius:8px;padding:12px 14px;margin:10px 0;display:grid;gap:6px}.day p{margin:0}#dinfo{font-size:16px}#dinfo b{font-size:19px}:is(#form,#evform) #f-date{font-size:19px;font-weight:700;min-height:50px}.day .ask{border-top:1px solid var(--ln);padding-top:10px;display:grid;gap:8px}
 .fold>summary{font-size:15px;padding:10px 0}.fold .pick{padding-bottom:8px}
 .grp{font-size:20px;margin:22px 0 2px}.grp+.hint{margin-bottom:6px}.sec>summary i{float:right;font-style:normal;font-size:14px;font-weight:600;color:var(--mut)}.sec>summary i.todo{color:var(--nd)}
 .fx{border:1px solid var(--ln);border-radius:6px;padding:10px 12px;display:flex;gap:12px;align-items:flex-start}.fx.on{display:grid;gap:12px;border-width:2px}.fx>.btn{flex:none;padding:0 14px}
 .kept{margin:0;flex:1;min-width:0;font-size:15px;display:grid;gap:4px}.kept dt{font-weight:600}.kept dd{margin:0;color:var(--mut);overflow-wrap:anywhere}.kept.in>div{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:8px}
 .tag{font-style:normal;font-size:14px;font-weight:700;line-height:1.3;border-radius:4px;padding:2px 7px;margin-left:8px;white-space:nowrap;display:inline-block}.tag:empty{display:none}
 .tag.todo{background:var(--nd);color:var(--pn)}.tag.ex{border:1.5px dashed var(--nd);color:var(--nd);padding:1px 6px}.tag.ok{color:var(--okc);padding-left:0}.tag.opt{color:var(--mut);font-weight:500;padding-left:0}
-#form .is-todo:is(input,textarea),#form .fx.is-todo{border:2px solid var(--nd)!important;background:var(--ndb)!important}#form .is-ex:is(input,textarea),#form .fx.is-ex{border:2px dashed var(--nd)!important}
-.two{align-items:end}#form .ops .btn[aria-pressed=true]{background:var(--tm,#234438);color:#fff;border-color:transparent;font-weight:700}
-#form ::placeholder{color:var(--mut);opacity:1}
+:is(#form,#evform) .is-todo:is(input,textarea),:is(#form,#evform) .fx.is-todo{border:2px solid var(--nd)!important;background:var(--ndb)!important}:is(#form,#evform) .is-ex:is(input,textarea),:is(#form,#evform) .fx.is-ex{border:2px dashed var(--nd)!important}
+.two{align-items:end}:is(#form,#evform) .ops .btn[aria-pressed=true]{background:var(--tm,#234438);color:#fff;border-color:transparent;font-weight:700}
+:is(#form,#evform) ::placeholder{color:var(--mut);opacity:1}
 .hy{border:0;margin:0;padding:0;min-width:0}.hy>legend{padding:0;font-size:15px;font-weight:600;margin-bottom:4px}.hy>div{display:grid;grid-template-columns:6.6em 6.6em minmax(0,1fr);gap:8px}.hy label{display:grid;gap:2px;font-size:14px;color:var(--mut)}.hy input{color:var(--ink);font-size:16px}
 @media(max-width:520px){.hy>div{grid-template-columns:1fr 1fr}.hy label:last-child{grid-column:1/-1}}
 .fx .tag{margin:0 0 6px}.fx .kept .tag{justify-self:start}
 .tabs{display:none}
-@media(max-width:900px){main{display:block}#form{position:static;height:auto;padding-bottom:90px}#view{padding:16px 12px 90px}
- body[data-tab=form] #view,body[data-tab=view] #form{display:none}
+@media(max-width:900px){main{display:block}:is(#form,#evform){position:static;height:auto;padding-bottom:90px}:is(#view,#evview){padding:16px 12px 90px}
+ body[data-tab=form] :is(#view,#evview),body[data-tab=view] :is(#form,#evform){display:none}
  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--pn);border-top:1px solid var(--ln)}
  .tabs button{flex:1;min-height:56px;border:0;background:none;font-weight:700;font-size:17px}.tabs button[aria-pressed=true]{background:var(--tm,#234438);color:#fff}
  header.bar{position:static;padding:12px 16px}.bar h1{width:100%}}
-body.one #form,body.one .tabs,body.one .bar .btn,body.one .bar select,body.one .bar .st,body.one #msg{display:none!important}body.one main{display:block}body.one #view{display:block!important}a.btn{display:inline-flex;align-items:center;text-decoration:none}
-@media print{body{background:#fff}header.bar,#form,#msg,.tabs{display:none!important}main,#view,#sheets{display:block!important;padding:0!important}
+body.one :is(#form,#evform),body.one .tabs,body.one .bar .btn,body.one .bar select,body.one .bar .st,body.one :is(#msg,#evmsg){display:none!important}body.one main{display:block}body.one :is(#view,#evview){display:block!important}a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media print{body{background:#fff}header.bar,:is(#form,#evform),:is(#msg,#evmsg),.tabs{display:none!important}main,:is(#view,#evview),:is(#sheets,#evsheets){display:block!important;padding:0!important}
  .shell{width:210mm;height:297mm;box-shadow:none;break-after:page;overflow:hidden}.shell:last-child{break-after:auto}.shell .pg{transform:none}}
+body:not(.ev) :is(#evmain,#evpick,#evnew,#evpdf),body.ev :is(#bmain,#pickdoc,#new,#print,#book,#mk-en),body.one .sw,body.noev :is(#evview,#evpdf){display:none!important}
+.sw{display:flex;border:1px solid #fff8;border-radius:6px;overflow:hidden}.sw button{min-height:44px;padding:0 14px;border:0;background:transparent;color:#fff;font-weight:600;cursor:pointer}.sw button[aria-pressed=true]{background:#fff;color:#1a1d1b}.sw button:focus-visible{outline:3px solid #7fc0ff;outline-offset:-3px}
+.ek{display:grid!important;grid-template-columns:1fr;margin:8px 0 14px}.ek .btn{display:grid;gap:2px;text-align:left;padding:10px 14px!important}.ek small{font-size:14px;font-weight:400}
 </style></head>
 <body data-tab="form">
-<header class="bar"><h1>주보 만들기 <small>체험용</small></h1><span class="st" id="st" role="status"></span>
+<header class="bar"><h1>주보 만들기 <small>체험용</small></h1><div class="sw" role="group" aria-label="만들 것"><button type="button" data-m="bul" aria-pressed="true">주보</button><button type="button" data-m="ev" aria-pressed="false">행사 순서지</button></div><span class="st" id="st" role="status"></span>
 <select id="pickdoc" aria-label="저장된 주보 열기"></select>
-<button class="btn" id="new">다음 주 주보 만들기</button><button class="btn" id="print">큰 글자 PDF (한 면씩)</button><button class="btn go" id="book">접는 주보 PDF 받기</button><button class="btn" id="mk-en">영어 주보 만들기</button></header>
-<main><form id="form" autocomplete="off"></form><section id="view" aria-label="주보 미리보기"><div id="en" hidden></div><div id="msg" role="status"></div><div id="sheets"></div></section></main>
+<button class="btn" id="new">다음 주 주보 만들기</button><button class="btn" id="print">큰 글자 PDF (한 면씩)</button><button class="btn go" id="book">접는 주보 PDF 받기</button><button class="btn" id="mk-en">영어 주보 만들기</button><select id="evpick" aria-label="저장된 순서지 열기"></select><button class="btn" id="evnew">새 순서지 만들기</button><button class="btn go" id="evpdf">순서지 PDF 받기</button></header>
+<main id="evmain"><form id="evform" autocomplete="off"></form><section id="evview" aria-label="순서지 미리보기"><div id="evmsg" role="status"></div><div id="evsheets"></div></section></main>
+<main id="bmain"><form id="form" autocomplete="off"></form><section id="view" aria-label="주보 미리보기"><div id="en" hidden></div><div id="msg" role="status"></div><div id="sheets"></div></section></main>
 <div class="tabs"><button type="button" data-t="form" aria-pressed="true">입력</button><button type="button" data-t="view" aria-pressed="false">미리보기</button></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="pdf.js"></script>
@@ -961,7 +972,7 @@ const fit=()=>{const out=[];document.querySelectorAll('#sheets .pg').forEach((p,
   ok();const L=nt.flatMap(x=>[...c(x)]),h=Math.min(9,Math.max(0,(foot.offsetTop-end.offsetTop-10)/L.length))/k;L.forEach(x=>{x.style.height=`calc(11mm + ${h}px)`});ok()}
  if(k<=.6)out.push([`${i+1}면 내용이 너무 많아 잘려요. 내용을 줄여 주세요.`,1]);else if(k<(+p.dataset.min||.96))out.push([`${i+1}면 내용이 많아 접었을 때 글자가 9포인트보다 작아졌어요. 조금 줄이면 더 크게 보여요.`,1])});return out};
 const thumbs=()=>{const e=$('.smp>div');if(e?.clientWidth)$('#samples').style.setProperty('--ts',e.clientWidth/794)};
-const scale=()=>{thumbs();const w=$('#view').clientWidth-40;if(w<=0)return;const n=w>1500?3:w>=640?2:1;$('#sheets').style.setProperty('--s',Math.min(1,(w-(n-1)*20)/n/794).toFixed(4))};
+const scale=()=>{if(EV.on())EV.scale();thumbs();const w=$('#view').clientWidth-40;if(w<=0)return;const n=w>1500?3:w>=640?2:1;$('#sheets').style.setProperty('--s',Math.min(1,(w-(n-1)*20)/n/794).toFixed(4))};
 const draw=()=>{clearTimeout(drawT);if(!okDate(doc.date))return;const t=look(doc);document.documentElement.style.setProperty('--tm',t.g);
  const s=$('#sheets');s.style.setProperty('--g',t.g);s.style.setProperty('--o',t.o);s.style.setProperty('--p',t.p);scale();
  EN=enOn?1:0;let P;try{P=EN?pages(ENG.doc(doc,look(doc).x?.say||look(doc).say)).map(ENG.tune):pages(doc)}finally{EN=0}s.className=enOn?'en':'';s.lang=enOn?'en':'ko';
@@ -1077,7 +1088,7 @@ const drawSamples=()=>{const g=$('#gen');if(!g)return;const n=(doc.samples||[]).
 
 /* ---------- 누르고 입력할 때 ---------- */
 const go=id=>{if(id=='day'){tab('form');$('#day').scrollIntoView({block:'center'});$('#f-date').focus({preventScroll:true});return}opened=id;document.querySelectorAll('.sec').forEach(d=>d.open=d.id==id);tab('form');$('#'+id).scrollIntoView({block:'start'})};
-const tab=t=>{document.body.dataset.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));if(t=='view')draw()};
+const tab=t=>{document.body.dataset.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));if(t=='view')EV.on()?EV.draw():draw()};
 $('#form').addEventListener('submit',e=>e.preventDefault());
 $('#form').addEventListener('input',e=>{const p=e.target.dataset.p,q=e.target.dataset.r;
  if(q){const r=get(q),n=e.target.value.replace(/\D/g,'');if(r.v)r.x=r.v.replace(/^교독문\s*\d*\s*번?/,'');r.v=n?`교독문 ${n}번${r.x??' · 사도신경'}`:'';edited();marks();later();return}
@@ -1161,16 +1172,133 @@ const startOne=async()=>{document.body.classList.add('one');const none=()=>{$('#
  try{const {d,own}=await unpack(t);if(!okDate(d.date)||!Array.isArray(d.sermons))throw 0;for(const k in own||{})if(typeof own[k]=='string')ENG.own[k]=own[k];
   doc=upgrade(d);doc.en={u:{...enEdits(),...(doc.en?.u||{})},m:doc.en?.m||{}}}catch(e){none();return}
  enOn=true;draw();enBar();await document.fonts.ready;await enRun();enAuto()};
+/* ---------- 행사 순서지 ---------- */
+// 주보와 따로 저장하고, 주보의 내용과 배치는 건드리지 않음. 교회 정보와 표어만 지금 열린 주보에서 가져옴
+const EV=(()=>{
+let on=false,e=null,all={},ed=null,ids='',tm,dt,dirty=false,sec='',ask='';
+const KEY2=KEY+'-events',LOOK={plain:'언덕길',newyear:'새해 아침',passion:'십자가',easter:'부활의 아침',barley:'보리밭',harvest:'가을 열매',advent:'촛불',xmas:'성탄의 밤',family:'가정의 달'};
+const PAPER={fold:['반으로 접기 (작은 4면)','A4 한 장 양면. 접으면 표지, 순서, 메모, 안내가 돼요.'],one:['A4 한 면','한 면에 모두 실어요. 접지 않아요.'],two:['A4 앞뒤 두 면','앞은 순서, 뒤는 찬양 가사와 안내예요.']};
+const R=(k,v='',p='')=>({k,v,p}),today=()=>iso(new Date());
+const eve=()=>`${new Date().getFullYear()}-12-31`;
+const KIND={
+ worship:['예배 순서지','헌신예배, 임직식, 특별예배',()=>({title:'',look:'plain',rows:['찬송','기도','성경 봉독','특송','말씀','찬송','축도'].map(k=>R(k)),notes:[{t:'',b:''}],memos:['말씀 노트']})],
+ eve:['송구영신 예배','12월 31일 밤 예배',()=>({title:'송구영신 예배',date:eve(),time:'밤 11시',look:'newyear',rows:['찬송','기도','성경 봉독','말씀','새해를 여는 기도','찬송','축도'].map(k=>R(k)),notes:[{t:'새해 기도제목',b:'새해 기도제목을 써서 내주세요.'},...(eve()=='2026-12-31'?[{t:'신년 감사예배',b:'1월 3일 주일 2부 예배(오전 11시)는 신년 감사예배로 드립니다.'}]:[])],memos:['말씀 노트','새해 기도제목'],motto:true})],
+ meet:['모임과 행사','수련회, 기관 모임, 전도 행사',()=>({title:'',look:'barley',ordTitle:'진행 순서',rows:['여는 기도','찬양','','','마치는 기도'].map(k=>R(k)),notes:[{t:'모이는 곳',b:''},{t:'준비물',b:''}],memos:['메모']})]};
+const fresh=k=>({v:1,id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),paper:'fold',title:'',sub:'',date:today(),time:'',place:'',host:'',look:'plain',ordTitle:'',songs:[],memos:[],notes:[],motto:false,contact:true,qr:true,qrUrl:'',qrName:'',...KIND[k][2]()});
+const S=v=>String(v??''),okId=x=>/^e[a-z0-9]{4,30}$/.test(x);
+const tidy=d=>({...fresh('worship'),rows:[],notes:[],memos:[],songs:[],...clone(d),look:T[d.look]?d.look:'plain',paper:PAPER[d.paper]?d.paper:'fold',date:okDate(d.date)?d.date:today()});
+
+/* 종이 */
+const when=()=>{const x=D(e.date);return `${x.getFullYear()}년 ${x.getMonth()+1}월 ${x.getDate()}일 ${WD[x.getDay()]}요일`};
+const art=(t,k)=>k=='plain'?t.art():t.art(4);
+const box=k=>k=='plain'?[0,-18,176,150]:[0,0,210,190];
+const rowsOf=()=>e.rows.filter(r=>S(r.k+r.v+r.p).trim()),notesOf=()=>e.notes.filter(n=>S(n.t+n.b).trim()),songsOf=()=>e.songs.filter(n=>S(n.t+n.b).trim()),memosOf=()=>e.memos.filter(m=>S(m).trim());
+const H=(x,go)=>`<div class="hd" data-go="${go}"><h1>${x}</h1></div>`;
+const order=()=>rowsOf().length?`<div class="eo" data-go="ev-order">${H(esc(e.ordTitle||'예배순서'),'ev-order')}${rowsOf().map(r=>`<div class="od er"><span>${esc(r.k)}</span><span>${br(r.v)}</span><span>${br(r.p)}</span></div>`).join('')}</div>`:'';
+const notes=()=>notesOf().length?`<div class="eb" data-go="ev-note">${H('함께 알아 두세요','ev-note')}${notesOf().map(n=>`<div class="en1"><b>${esc(n.t)}</b><div>${br(n.b)}</div></div>`).join('')}</div>`:'';
+const songs=()=>songsOf().map(n=>`<div class="eb" data-go="ev-song">${H(esc(n.t)||'찬양','ev-song')}<div class="ly">${br(n.b)}</div></div>`).join('');
+const memos=()=>memosOf().map(m=>`<div class="eb me" data-go="ev-memo">${H(esc(m),'ev-memo')}${rule(2)}</div>`).join('');
+const foot=c=>{const u=S(e.qrUrl).trim()||c.site,q=e.qr&&u?qr(u,25):'';return e.contact||q?`<div class="btm ef" data-go="ev-foot"><div>${e.contact?`<div class="s">늘좋은교회</div>${esc(c.address)}<br>${esc(lines(c.contact)[0]||'')}`:''}</div>${q?`<div class="eq"><div>${q}</div>${esc(e.qrName||(S(e.qrUrl).trim()?'자세히 보기':'홈페이지'))}</div>`:''}</div>`:'<div class="btm" style="position:absolute;bottom:12mm;height:0"></div>'};
+const motto=c=>e.motto&&c.motto?`<div class="mo" data-go="ev-foot"><p>${esc(c.mottoYear||'')}${c.mottoYear?'년 ':''}표어</p><div class="s">${br(c.motto)}</div><p>${esc(c.mottoRef)}</p></div>`:'';
+const pageOf=(b,c,f)=>`<section class="pg evp"><div class="fit">${b}</div><i class="end"></i>${f?foot(c):'<div class="btm" style="position:absolute;bottom:12mm;height:0"></div>'}</section>`;
+const size=(s,max,mm)=>Math.min(max,mm*2.835/Math.max(1,...lines(s).map(ems))).toFixed(1);
+const cover=(t,k,c)=>{const b=box(k),h=210*b[3]/b[2],bg=t.bg||'#e6ece6',fg=t.bg?t.fg:'var(--g)';
+ return `<section class="pg" data-go="ev-main" style="padding:0;background:${bg};color:${fg}"><svg class="art" viewBox="${b.join(' ')}" style="width:210mm;height:${h.toFixed(2)}mm">${art(t,k)}${t.band?`<rect y="158" width="210" height="32" fill="${t.band}"/>`:''}</svg>
+<div class="ct" style="position:absolute;left:16mm;right:16mm;top:20mm">${e.host?`<div style="font-size:19pt;font-weight:600;margin-bottom:3mm">${esc(e.host)}</div>`:''}<div class="s" style="font-size:${size(e.title||' ',50,170)}pt;line-height:1.25">${br(e.title)||'&nbsp;'}</div>${e.sub?`<div style="font-size:20pt;font-weight:600;line-height:1.4;margin-top:3mm">${br(e.sub)}</div>`:''}<div style="font-size:20pt;line-height:1.45;margin-top:6mm"><b>${when()}</b><br>${[e.time,e.place].filter(x=>S(x).trim()).map(esc).join(' · ')}</div></div>
+<div style="position:absolute;left:16mm;right:16mm;bottom:14mm;font-size:20pt;font-weight:700;color:${k=='plain'?'#fff':t.ff||'inherit'}" class="s">늘좋은교회</div></section>`};
+const band=(t,k)=>{const b=box(k),cy={plain:18,newyear:80,passion:38,easter:62,barley:70,harvest:12,advent:56,xmas:84,family:70}[k]??60;
+ return `<div data-go="ev-main" class="bd"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8mm"><div><div style="font-size:14.5pt;font-weight:600;color:var(--o)">${esc(e.host||'늘좋은교회')}</div><div class="s" style="font-size:${size(e.title||' ',32,118)}pt;line-height:1.25;color:var(--g)">${br(e.title)||'&nbsp;'}</div>${e.sub?`<div style="font-size:15pt;line-height:1.4">${br(e.sub)}</div>`:''}</div><div style="text-align:right;font-size:14.5pt;line-height:1.45;white-space:nowrap"><b>${when()}</b><br>${esc(e.time)}${e.place?`<br>${esc(e.place)}`:''}</div></div>
+<svg viewBox="${b[0]} ${cy} ${b[2]} ${(b[2]*30/186).toFixed(2)}" style="display:block;width:186mm;height:30mm;margin-top:4mm"><rect x="${b[0]}" y="-40" width="${b[2]}" height="260" fill="${t.bg||'#e6ece6'}"/>${art(t,k)}</svg></div>`};
+const sheet=()=>{const k=e.look,t=T[k],c=doc.church;
+ if(e.paper=='one')return[`<section class="pg evp a4"><div class="top">${band(t,k)}</div><div class="fit">${order()}${songs()}${notes()}${motto(c)}${memos()}</div><i class="end"></i>${foot(c)}</section>`];
+ if(e.paper=='two')return[`<section class="pg evp a4"><div class="top">${band(t,k)}</div><div class="fit">${order()}</div><i class="end"></i><div class="btm" style="position:absolute;bottom:12mm;height:0"></div></section>`,pageOf(songs()+notes()+motto(c)+memos(),c,1).replace('evp"','evp a4"')];
+ const mid=songs()+memos();return[cover(t,k,c),pageOf(order(),c),pageOf(mid||notes(),c),pageOf((mid?notes():'')+motto(c),c,1)]};
+// 글자는 자리에 맞는 한 크게, 메모 줄과 순서 사이 간격은 남는 자리를 채움
+const fitEv=()=>{const out=[],fold=e.paper=='fold',N=fold?['표지','2면','3면','4면']:['앞면','뒷면'];document.querySelectorAll('#evsheets .pg').forEach((p,i)=>{const f=p.querySelector('.fit');
+ if(!f){const q=p.querySelector('.ct');if(q&&q.offsetHeight>400)out.push(['표지 글이 길어 그림과 겹쳐요. 행사 이름이나 주제를 줄여 주세요.',1]);return}
+ const end=p.querySelector('.end'),foot=p.querySelector('.btm'),me=[...p.querySelectorAll('.me')],W=703;let k=fold?1.32:1.15;const big=k;
+ const room=()=>foot.offsetTop-end.offsetTop-14,set=()=>{f.style.zoom=k;f.style.setProperty('--z',k);f.style.width=W/k+'px';return room()>=0};
+ const cut=[];for(;;){for(k=big;k>.6&&!set();k-=.0125);const x=e.paper=='one'&&k<.9&&(me.length?me.pop():p.querySelector('.mo'));if(!x)break;cut.push(x.classList.contains('mo')?'표어':x.querySelector('h1').textContent);x.remove()}
+ if(cut.length)out.push([`한 면에 다 들어가지 않아 ${cut.join(', ')} 칸은 뺐어요. 모두 실으려면 다른 종이를 골라 주세요.`]);
+ if(me.length&&set()){for(let n=0;n<30;n++){const m=me[n%me.length],l=m.querySelector('.ln').cloneNode();m.append(l);if(room()<0){l.remove();break}}}
+ else{const r=[...p.querySelectorAll('.er')],h=r.length?Math.min(fold?24:18,Math.max(0,room()/(2*r.length)))/k:0;r.forEach(x=>{x.style.paddingTop=x.style.paddingBottom=`calc(1mm + ${h}px)`});const m=p.querySelector('.mo'),g=room();if(m&&g>40){m.style.marginTop=`calc(7mm + ${g*.45/k}px)`}}
+ if(k<=.6125)out.push([`${N[i]} 내용이 너무 많아 잘려요. 줄이거나 다른 종이를 골라 주세요.`,1]);else if(k<(fold?.92:.72))out.push([`${N[i]} 내용이 많아 글자가 작아졌어요. 조금 줄이면 더 크게 보여요.`,1])});return out};
+const drawEv=()=>{clearTimeout(dt);if(!on||!e)return;const t=T[e.look],s=$('#evsheets');document.documentElement.style.setProperty('--tm',t.g);['g','o','p'].forEach(q=>s.style.setProperty('--'+q,t[q]));size2();
+ s.innerHTML=sheet().map((p,i)=>`<div class="shell" tabindex="0" role="button" aria-label="${i+1}면, 누르면 입력할 곳으로 이동">${p}</div>`).join('');
+ const c=s.offsetParent?fitEv():[],no=[];if(!S(e.title).trim())no.push('행사 이름');if(!S(e.time).trim())no.push('시간');rowsOf().forEach(r=>{if(!S(r.v+r.p).trim())no.push(r.k)});if(no.length)c.push([`비어 있는 곳: ${no.join(', ')}`]);
+ $('#evmsg').innerHTML=c.length?`<b>인쇄 전에 확인해 주세요</b><ul>${c.map(x=>`<li class="${x[1]?'bad':''}">${esc(x[0])}</li>`).join('')}</ul>`:'<b>빠진 내용이 없어요. 인쇄해도 좋아요.</b>'};
+const size2=()=>{const w=$('#evview').clientWidth-40;if(w<=0)return;const n=e?.paper!='one'&&w>=640?2:1;$('#evsheets').style.setProperty('--s',Math.min(1,Math.floor((w-(n-1)*20)/n/794*1e4-1)/1e4))};
+
+/* 입력 */
+const at=(p,v)=>{const a=p.split('.'),l=a.pop(),o=a.reduce((o,k)=>o[k],e);if(v===undefined)return o[l];o[l]=v};
+const I=(p,l,o={})=>`<label class="f"><span>${l}</span>${o.area?`<textarea data-e="${p}" rows="${o.area}" placeholder="${o.ph||''}">${esc(at(p))}</textarea>`:`<input data-e="${p}" type="${o.type||'text'}" value="${esc(at(p))}" placeholder="${o.ph||''}">`}</label>`;
+const X=(l,i)=>`<div class="ops"><button type="button" class="btn" data-x="up" data-l="${l}" data-i="${i}" ${i?'':'disabled'}>위로</button><button type="button" class="btn" data-x="del" data-l="${l}" data-i="${i}">삭제</button></div>`;
+const P=(l,t)=>`<div class="ops"><button type="button" class="btn" data-x="add" data-l="${l}">${t}</button></div>`;
+const C=(p,l)=>`<label class="chk"><input type="checkbox" data-e="${p}" ${at(p)?'checked':''}>${l}</label>`;
+const kinds=()=>`<div class="ops ek">${Object.entries(KIND).map(([k,v])=>`<button type="button" class="btn" data-x="new" data-v="${k}"><b>${v[0]}</b><small>${v[1]}</small></button>`).join('')}</div>`;
+const PARTS=[
+['ev-main','행사 이름과 날짜',()=>I('title','행사 이름',{ph:'예: 여전도회 헌신예배'})+I('sub','주제나 한마디 (비워 두어도 돼요)')+`<div class="two">${I('date','날짜',{type:'date'})}${I('time','시간',{ph:'예: 오후 2시'})}</div><div class="two">${I('place','장소 (선택)',{ph:'예: 본당'})}${I('host','여는 기관 (선택)',{ph:'예: 청년부'})}</div>`],
+['ev-look','그림 고르기',()=>`<div class="pick">${Object.keys(T).map(k=>`<button type="button" data-x="look" data-v="${k}" aria-pressed="${k==e.look}"><i style="background:${T[k].bg||'#e6ece6'}"><svg viewBox="${box(k).join(' ')}" preserveAspectRatio="xMidYMid slice">${art(T[k],k)}</svg></i>${LOOK[k]||esc(T[k].n)}</button>`).join('')}</div>`],
+['ev-order','순서',()=>I('ordTitle','제목',{ph:'예배순서'})+'<p class="hint">쓰지 않는 순서는 삭제하세요. 모임이면 순서 칸에 시간을 적어도 돼요.</p>'+e.rows.map((r,i)=>`<div class="item"><div class="kv o3">${['k','v','p'].map((q,j)=>`<input data-e="rows.${i}.${q}" value="${esc(r[q])}" aria-label="${i+1}번째 ${['순서','제목이나 본문','맡은 분'][j]}" placeholder="${['순서','제목, 본문','맡은 분'][j]}">`).join('')}</div>${X('rows',i)}</div>`).join('')+P('rows','순서 더하기')],
+['ev-note','알릴 내용',()=>e.notes.map((r,i)=>`<div class="item">${I(`notes.${i}.t`,'제목')}${I(`notes.${i}.b`,'내용',{area:2})}${X('notes',i)}</div>`).join('')+P('notes','알릴 내용 더하기')],
+['ev-song','찬양 가사 (선택)',()=>e.songs.map((r,i)=>`<div class="item">${I(`songs.${i}.t`,'찬양 제목')}${I(`songs.${i}.b`,'가사',{area:5})}${X('songs',i)}</div>`).join('')+P('songs','찬양 더하기')],
+['ev-memo','메모 칸 (선택)',()=>'<p class="hint">적을 수 있는 줄이 남는 자리만큼 들어가요.</p>'+e.memos.map((r,i)=>`<div class="item">${I('memos.'+i,'메모 칸 제목')}${X('memos',i)}</div>`).join('')+P('memos','메모 칸 더하기')],
+['ev-foot','표어, 주소, QR코드',()=>C('motto','올해 표어 넣기')+C('contact','교회 주소와 전화번호 넣기')+C('qr','QR코드 넣기')+(e.qr?I('qrUrl','QR코드로 열 주소',{ph:'비워 두면 교회 홈페이지가 열려요'})+I('qrName','QR코드 아래 글',{ph:'홈페이지'}):'')],
+['ev-keep','복사와 삭제',()=>`<p class="hint">복사하면 다른 행사에 고쳐 쓸 수 있어요. 입력한 내용은 저절로 저장돼요.</p><div class="ops"><button type="button" class="btn" data-x="copy">이 순서지 복사하기</button><button type="button" class="btn" data-x="drop">이 순서지 지우기</button></div>`]];
+const formEv=()=>{const f=$('#evform'),y=f.scrollTop;f.innerHTML=!e?`<h2 class="grp">어떤 순서지를 만들까요?</h2><p class="hint">고르면 기본 순서가 들어 있어요. 모두 고칠 수 있어요.</p>${kinds()}`
+ :`${ask?`<div class="day"><b>어떤 순서지를 새로 만들까요?</b>${kinds()}<div class="ops"><button type="button" class="btn" data-x="no">그만두기</button></div></div>`:''}<h2 class="grp">종이 고르기</h2><div class="ops ek">${Object.entries(PAPER).map(([k,v])=>`<button type="button" class="btn" data-x="paper" data-v="${k}" aria-pressed="${k==e.paper}"><b>${v[0]}</b><small>${v[1]}</small></button>`).join('')}</div>${PARTS.map(([id,t,b])=>`<details class="sec" id="${id}" ${sec==id?'open':''}><summary>${t}</summary><div class="in">${b()}</div></details>`).join('')}`;f.scrollTop=y};
+
+/* 저장 */
+const read=()=>{try{const o=JSON.parse(localStorage.getItem(KEY2))||{};return Object.fromEntries(Object.entries(o).filter(([k,v])=>okId(k)&&v))}catch(x){return{}}};
+let line=Promise.resolve();
+const put2=(id,v)=>{if(v)all[id]=clone(v);else delete all[id];let ok=true;try{localStorage.setItem(KEY2,JSON.stringify(all))}catch(x){ok=false}
+ if(!ed){st(ok?'이 기기에 저장됨':'저장할 수 없어요');return}st('저장하는 중');line=line.then(()=>v?ed.collection('events').doc(id).set(clone(v)):ed.collection('events').doc(id).delete()).then(()=>st('저장됨'),()=>st('저장하지 못했어요. 잠시 뒤 다시 고쳐 주세요'))};
+const save2=()=>{clearTimeout(tm);if(dirty&&e){dirty=false;e.savedAt=Date.now();put2(e.id,e);names()}};
+const change=()=>{dirty=true;st('입력 중');clearTimeout(tm);tm=setTimeout(save2,900);clearTimeout(dt);dt=setTimeout(drawEv,250)};
+const names=()=>{const s=$('#evpick'),v=Object.values(all);if(e&&!all[e.id])v.push(e);s.hidden=!v.length;s.innerHTML=v.sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)).map(x=>`<option value="${esc(x.id)}" ${x.id==e?.id?'selected':''}>${esc(lines(x.title)[0]||'이름 없는 순서지')} (${esc(x.date)})</option>`).join('')};
+const open2=x=>{e=x?tidy(x):null;ask='';sec='ev-main';dirty=false;document.body.classList.toggle('noev',!e);formEv();names();if(e)drawEv()};
+const last=()=>Object.values(all).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];
+const mode=v=>{if(v==on)return;if(v)flush();else save2();on=v;document.body.classList.toggle('ev',v);document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m=='ev')==v));st('');
+ if(v){if(!Object.keys(all).length)all=read();if(e)drawEv();else open2(last())}else draw()};
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>mode(b.dataset.m=='ev')));
+$('#evform').addEventListener('submit',x=>x.preventDefault());
+$('#evform').addEventListener('input',x=>{const p=x.target.dataset.e;if(!p)return;const c=x.target.type=='checkbox';if(p=='date'&&!okDate(x.target.value))return;at(p,c?x.target.checked:x.target.value);change();if(p=='qr')formEv()});
+$('#evform').addEventListener('toggle',x=>{if(x.target.open&&x.target.classList.contains('sec')){sec=x.target.id;document.querySelectorAll('#evform .sec').forEach(d=>{if(d!=x.target)d.open=false})}},true);
+$('#evform').addEventListener('click',x=>{const b=x.target.closest('[data-x]');if(!b)return;const {x:a,l,i,v}=b.dataset;
+ if(a=='new'){save2();open2(fresh(v));change();return}
+ if(a=='no'){ask='';formEv();return}
+ if(a=='copy'){save2();const n=clone(e);n.id=fresh('worship').id;n.title=(lines(n.title)[0]||'순서지')+' 복사본';open2(n);change();st('복사했어요');return}
+ if(a=='drop'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 지울까요? 한 번 더 누르세요';return}clearTimeout(tm);dirty=false;put2(e.id,null);open2(last());return}
+ if(a=='look'||a=='paper')e[a]=v;
+ else if(a=='add')e[l].push({rows:R(''),notes:{t:'',b:''},songs:{t:'',b:''},memos:'메모'}[l]);
+ else if(a=='del')e[l].splice(+i,1);
+ else if(a=='up')[e[l][i-1],e[l][+i]]=[e[l][+i],e[l][i-1]];
+ change();formEv();drawEv();
+ if(a=='add')$(`[data-e^="${l}.${e[l].length-1}"]`)?.focus();else if(a=='look'||a=='paper')$(`[data-x=${a}][data-v=${v}]`)?.focus({preventScroll:true})});
+const jump=x=>{const s=x.target.closest('.shell');if(!s)return;const id=x.target.closest('[data-go]')?.dataset.go||s.querySelector('[data-go]')?.dataset.go;if(!id)return;sec=id;tab('form');document.querySelectorAll('#evform .sec').forEach(d=>d.open=d.id==id);$('#'+id)?.scrollIntoView({block:'start'})};
+$('#evsheets').addEventListener('click',jump);$('#evsheets').addEventListener('keydown',x=>{if(x.key=='Enter'||x.key==' '){x.preventDefault();jump(x)}});
+$('#evpick').addEventListener('change',x=>{const v=x.target.value;save2();if(all[v])open2(all[v])});
+$('#evnew').addEventListener('click',()=>{ask=e?1:'';tab('form');formEv();$('#evform').scrollTop=0;scrollTo(0,0)});
+$('#evpdf').addEventListener('click',async()=>{if(!e)return;save2();if(!$('#evsheets').offsetParent)tab('view');else drawEv();const b=$('#evpdf');b.disabled=true;st('PDF를 만드는 중이에요');
+ try{await document.fonts.ready;await new Promise(r=>setTimeout(r,60));const f=e.paper=='fold',n=(lines(e.title)[0]||'행사').replace(/[\\/:*?"<>|]/g,' ').trim();
+  const data=await makePDF({pages:[...document.querySelectorAll('#evsheets .pg')],title:`늘좋은교회 ${n} 순서지`,sheets:f?[[4,1],[2,3]].map(q=>({w:H4,h:W4,cells:q.map((n,i)=>({n:n-1,x:i*H4/2,y:0,s:.70718}))})):(e.paper=='two'?[0,1]:[0]).map(n=>({w:W4,h:H4,cells:[{n,x:0,y:0,s:1}]}))});
+  if(await save(`순서지-${n}-${e.date}.pdf`,new Blob([data],{type:'application/pdf'})))st('PDF를 받았어요. '+(f?'A4 가로, 양면, 짧은 쪽으로 넘기기, 실제 크기로 인쇄하세요':e.paper=='two'?'A4 세로, 양면, 긴 쪽으로 넘기기로 인쇄하세요':'A4 세로로 인쇄하세요'))}
+ catch(x){console.error(x);st('PDF를 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요')}finally{b.disabled=false}});
+addEventListener('pagehide',save2);
+return{on:()=>on,draw:drawEv,scale:size2,flush:save2,snap:()=>on&&{e},back:x=>{if(x){all=read();if(x.e)open2(x.e);mode(true)}},
+ db:async x=>{const s=await x.collection('events').get(),got=read(),up=[];s.docs.forEach(q=>{const v=clone(q.data());if(okId(q.id)&&(!got[q.id]||(v.savedAt||0)>=(got[q.id].savedAt||0)))got[q.id]=v});
+  const has=new Set(s.docs.map(q=>q.id));ed=x;for(const k in got)if(!has.has(k))up.push(k);all={...got,...all};up.forEach(k=>put2(k,all[k]));if(on){names();if(!e)open2(last())}}}
+})();
 addEventListener('pagehide',flush);
 const ro=new ResizeObserver(()=>{scale();document.documentElement.style.setProperty('--bh',$('header.bar').offsetHeight+'px')});ro.observe(document.body);ro.observe($('header.bar'));
 
 /* ---------- 시작 ---------- */
 const latest=()=>Object.values(docs).filter(d=>okDate(d.date)).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];
 const start=async back=>{docs=local.read();const f=latest();if(back?.doc){doc=upgrade(back.doc);opened=back.opened||'s2';touched=!!back.touched}else doc=upgrade(f||SAMPLE);
- drawForm();draw();list();document.fonts.ready.then(draw);
+ drawForm();draw();list();document.fonts.ready.then(()=>EV.on()?EV.draw():draw());EV.back(back?.ev);
  ready=true;if(self.claude?.use)claude.use('downloads').then(d=>dl=d);if(touched)flush()};
 if(ONE){startOne();addEventListener('hashchange',()=>location.hash.length>1&&location.reload())}else{
-const hot=self.claude?.hot;hot?.snapshot?.(()=>({doc,opened,touched}));
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({doc,opened,touched,ev:EV.snap()}));
 hot?.ready?hot.ready(start):start(hot?.data)}
 }
 </script></body></html>
