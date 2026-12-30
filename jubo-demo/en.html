@@ -249,7 +249,7 @@ const pages=(d,only)=>{const k=themeOf(d),t=look(d),x=t.x,c=d.church,S=talks(d),
  const hd=(x)=>`<div class="hd"><h1>${x}</h1><span>${k=='plain'?'':t.n}</span></div>`;
  const pg=(n,sec,b,ex='')=>`<section class="pg" data-sec="${sec}" ${ex}><div class="fit">${b}</div><i class="end"></i><div class="foot ${n%2?'r':''}">${n%2?`늘좋은교회 &nbsp;${n}`:`${n}&nbsp; 늘좋은교회`}</div></section>`;
  const who=v=>esc(v).split(' · ').map(x=>x.replace(/^([123]부) (.*)$/,'<span class="pt">$1</span>$2')).map(x=>`<span style="white-space:nowrap">${x}</span>`).join(' &nbsp; ');
- const song=v=>br(v).replace(/^(\d+장) ?\((통) ?(\d+장)\) ?(.*)$/,'<b>$1</b> $4 <i>($2 $3)</i>').replace(/^(No\. \d+) (.*)$/,'<b>$1</b> $2');
+ const song=v=>br(v).replace(/^(\d+장) ?\((통) ?(\d+장)\) ?(.*)$/,'<b>$1</b> $4 <i>($2 $3)</i>').replace(/^(\d+장|교독문 ?\d+번|No\. \d+|Responsive Reading \d+)(?= |$)/,'<b>$1</b>');
  const rows=a=>{const q=a.filter(r=>r.s!=null||!r.off&&(r.v||r.p||r.k));let first=true;return q.map((r,i)=>{
   if(r.s!=null){if(i&&q[i-1].s!=null)return'';const g=[];for(let n=i;q[n]?.s!=null;n++){const h=S.find(v=>v.i==q[n].s);if(h)g.push(h)}const f=first?' n':'',rd=g.length==1&&g[0].i==2;first=false;
    return `${rd?`<div class="od${f}"><span>성경 봉독</span><span>${esc(g[0].ref)}</span><span></span></div>`:''}<div class="od${rd?'':f}"><span>${esc(r.k)||'설교'}</span><span>${g.map((h,n)=>`<div style="display:flex${n?';margin-top:1mm':''}">${g.length>1?`<span class="pt" style="flex:none">${h.p}</span>`:''}<div><b style="display:block;text-wrap:balance">${esc(h.title)}</b>${rd?'':`<i>${esc(h.ref)}</i>`}</div></div>`).join('')}</span><span>${esc(c.pastor)} 목사</span></div>`}
