@@ -243,7 +243,8 @@ const talks=d=>(same(d)?[[0,'1·2부',['오전 9시','오전 11시']],[2,'3부',
 const themeOf=d=>T[d.theme]?d.theme:season(d.date);
 
 /* ---------- 주보 8면 ---------- */
-const qr=(u,z=27)=>{try{const q=qrcode(0,'L');q.addData(unescape(encodeURIComponent(u)));q.make();const n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x} ${y}h1v1h-1z`;return `<svg viewBox="0 0 ${n} ${n}" width="${z}mm" height="${z}mm" shape-rendering="crispEdges"><path d="${p}"/></svg>`}catch(e){return''}};
+const HOMEPAGE='https://evergoodch.djng18.workers.dev/',OLDHOME=/^https:\/\/gocaleb\.github\.io\/evergoodch\/?$/,web=u=>OLDHOME.test(String(u??'').trim())?HOMEPAGE:u;
+const qr=(u,z=27)=>{u=web(u);try{const q=qrcode(0,'L');q.addData(unescape(encodeURIComponent(u)));q.make();const n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x} ${y}h1v1h-1z`;return `<svg viewBox="0 0 ${n} ${n}" width="${z}mm" height="${z}mm" shape-rendering="crispEdges"><path d="${p}"/></svg>`}catch(e){return''}};
 const li=(a,e='.')=>a.map((x,i)=>`<div class="li"><span>${i+1}${e}</span><span>${x}</span></div>`).join('');
 const rule=n=>Array(n).fill('<div class="ln"></div>').join('');
 const NUM=/^(?:\d+\s*[.)]|\(\d+\)|[①-⑨])\s*(?=\D)/,ends=t=>lines(t).map(l=>l.trim().replace(NUM,'')).filter(Boolean);
@@ -921,7 +922,7 @@ const upgrade=d=>{const n=fill(d);n.o12=split(n.o12).reduce((a,r)=>{const l=a[a.
  if((d.v||1)<2){n.v=2;n.weekday.forEach(w=>w.v='');n.month={...n.month,offer:n.month.offer||n.next.p4||''};delete n.next.p4;n.church.mottoRef=String(n.church.mottoRef||'').replace(/\s*·\s*\d{4}년 표어$/,'')}
  if(n.month.offer!=null){const {offer:f,...m}=n.month,w=String(f).trim(),o=String(m.o2||'').split(/\s*[·,]\s*/).filter(Boolean);n.month={...m,o2:w&&!o.includes(w)?[w,...o].join(', '):m.o2}}
  return n};
-const fill=d=>({...clone(SAMPLE),...clone(d),samples:(Array.isArray(d.samples)?d.samples:[]).filter(okSample).map(x=>({...x,say:String(x.say),name:String(x.name)})),church:{mottoYear:'2027',...SAMPLE.church,...d.church},weekday:(d.weekday||SAMPLE.weekday).map(w=>({...w,m:w.m??SAMPLE.weekday.find(q=>q.k==w.k)?.m??''})),schoolNote:d.schoolNote??(d.date==SAMPLE.date?SAMPLE.schoolNote:'')});
+const fill=d=>({...clone(SAMPLE),...clone(d),samples:(Array.isArray(d.samples)?d.samples:[]).filter(okSample).map(x=>({...x,say:String(x.say),name:String(x.name)})),church:(c=>({...c,site:web(c.site)}))({mottoYear:'2027',...SAMPLE.church,...d.church}),weekday:(d.weekday||SAMPLE.weekday).map(w=>({...w,m:w.m??SAMPLE.weekday.find(q=>q.k==w.k)?.m??''})),schoolNote:d.schoolNote??(d.date==SAMPLE.date?SAMPLE.schoolNote:'')});
 const open=(d)=>{dayTo='';stopAll();enOn=false;enSaid=enBusy='';enBar();editing.clear();pasted=null;said='';doc=upgrade(d);touched=false;drawForm();draw();list()};
 
 // 지난 주보를 바탕으로 다음 주 주보를 만듦
