@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "youtubeChannelUrl": "https://www.youtube.com/@EverGoodChurch",
   "liveStreamLabel": "주일예배 온라인 생방송 (YouTube)",
   "currentSunday": {
@@ -54,6 +54,26 @@
     ]
   },
   "archive": [
+    {
+      "id": "yt-js5TIkJjEjg",
+      "date": "2026-12-30",
+      "part": "수요예배",
+      "title": "영원한 그리스도의 보좌!",
+      "scripture": "이사야 16장 1–5절",
+      "preacher": "김완식 담임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=js5TIkJjEjg",
+      "summary": "영원한 그리스도의 보좌! (이사야 16:1~5)"
+    },
+    {
+      "id": "yt--o7kgeZoCCw",
+      "date": "2026-12-30",
+      "part": "새벽예배",
+      "title": "새벽예배 (이사야 15장 1–9절)",
+      "scripture": "이사야 15장 1–9절",
+      "preacher": "김완식 담임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=-o7kgeZoCCw",
+      "summary": "이사야 15장 1–9절 본문으로 나눈 새벽예배 말씀입니다."
+    },
     {
       "id": "yt-ftCkA9n9KyY",
       "date": "2026-12-29",
@@ -143,6 +163,56 @@
       "preacher": "김완식 담임목사",
       "youtubeUrl": "https://www.youtube.com/watch?v=C2q8B6RMCZg",
       "summary": "1. 세상이 아닌 오직 진리 되신 하나님의 절대 주권만 의지하라. 2. 전적인 은혜로 전능하신 하나님께 돌이켜 나의 스토리가 아닌 하나님의 스토리·미션·작품을 따라가라. 3. 시대의 언약 계승자(노아~바울)처럼 복음 가진 남은자·기도하는 순례자·전도하는 정복자(파수꾼)로 서라."
+    },
+    {
+      "id": "yt-ciXYw5K5RyU",
+      "date": "2026-12-13",
+      "part": "주일 3부 예배",
+      "title": "임마누엘 언약 안에서 절대 확신!",
+      "scripture": "이사야 7장 10–17절",
+      "preacher": "김완식 담임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ciXYw5K5RyU",
+      "summary": "\"임마누엘 언약 안에서 절대 확신!\" (이사야 7:10~17)"
+    },
+    {
+      "id": "yt-N-sHWW_ywTc",
+      "date": "2026-12-13",
+      "part": "주일 2부 예배",
+      "title": "끝까지 견고히 붙잡을 오직의 그리스도!",
+      "scripture": "히브리서 3장 12–19절",
+      "preacher": "김완식 담임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=N-sHWW_ywTc",
+      "summary": "\"끝까지 견고히 붙잡을 오직의 그리스도!\" (히브리서 3:12~19)"
+    },
+    {
+      "id": "yt-arcGE0kl9xs",
+      "date": "2026-12-06",
+      "part": "주일 3부 예배",
+      "title": "자고(自高)한 생각을 버리고 하나님만 높이자!",
+      "scripture": "이사야 2장 12–22절",
+      "preacher": "김완식 담임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=arcGE0kl9xs",
+      "summary": "\"자고(自高)한 생각을 버리고 하나님만 높이자!\" (이사야 2:12~22)"
+    },
+    {
+      "id": "yt-ZUEa1I1umD8",
+      "date": "2026-12-06",
+      "part": "주일 2부 예배",
+      "title": "오직 예수 그리스도께 생각을 고정시켜라!",
+      "scripture": "히브리서 3장 1–6절",
+      "preacher": "김완식 담임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ZUEa1I1umD8",
+      "summary": "\"오직 예수 그리스도께 생각을 고정시켜라!\" (히브리서 3:1~6)"
+    },
+    {
+      "id": "yt-6zqMW1wNr4M",
+      "date": "2026-11-29",
+      "part": "주일 3부 예배",
+      "title": "참된 인생 속에서 영원한 작품을 남기자!",
+      "scripture": "전도서 1장 1–3절",
+      "preacher": "김완식 담임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=6zqMW1wNr4M",
+      "summary": "\"참된 인생 속에서 영원한 작품을 남기자!\" (전도서 1:1~3, 12:13~14)"
     }
   ],
   "youtubeChannelId": "UCNGH64ZQv0BFFgNmJsFX-qQ"

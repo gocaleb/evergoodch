@@ -10,11 +10,12 @@ API 키 없이 YouTube 공식 RSS 피드만으로 최신 설교를 가져옵니�
 2. **New repository variable**을 클릭해 아래 변수를 등록합니다.
    - Name: `YOUTUBE_CHANNEL_ID`
    - Value: 교회 유튜브 채널 ID (`UC...` 로 시작하는 24자리 문자열)
-3. 매주 주일 오후(13시·16시·19시 KST) 및 매일 오전 10시에 자동 수집되며, **Actions → Sync YouTube Sermons (RSS) → Run workflow** 버튼으로 수동 실행도 가능합니다.
+3. 매주 주일 오후(13시·16시·19시 KST 무렵)와 월~토 오전 10시·오후 8시 무렵에 자동 수집되며(GitHub 사정으로 몇 시간 늦을 수 있음), **Actions → Sync YouTube Sermons (RSS) → Run workflow** 버튼으로 수동 실행도 가능합니다.
 4. 주일이 된 `data/preview.json`(말씀 미리 보기)은 금주의 말씀으로 옮기고, 있던 말씀은 아카이브로 내립니다.
 5. 주일 본문(`previewVerses`)와 묵상 글(`meditation`)은 기존에 작성해 둔 내용이 있으면 자동으로 보존됩니다.
 6. **쇼츠(Shorts) 자동 제외:** 일반 영상 피드(`UULF`) 우선 수집 + RSS `/shorts/` 링크·`#shorts`/`#쇼츠` 태그 필터 + `/shorts/{videoId}` HEAD 검증을 거쳐 쇼츠 영상은 연결하지 않습니다.
-7. **새벽예배 분리:** 새벽예배는 최근 7개, 그 밖의 지난 말씀은 최근 10개를 따로 남깁니다. `sermons.html`에서도 "새벽예배 말씀"으로 나누어 보여 줍니다.
+7. **YouTube 장애 대응:** YouTube RSS는 가끔 모든 피드에 HTTP 503을 돌려줍니다. 실패한 피드만 최대 약 10분 동안 다시 읽고, 그래도 안 되면 기존 말씀을 그대로 두고 경고만 남깁니다. 마지막 성공(`data/sermons.json`의 `updatedAt`)이 3일을 넘기면 그때 실패 메일로 알립니다.
+8. **새벽예배 분리:** 새벽예배는 최근 7개, 그 밖의 지난 말씀은 최근 10개를 따로 남깁니다. `sermons.html`에서도 "새벽예배 말씀"으로 나누어 보여 줍니다.
 
 ## 2. 주보 PDF 업로드 & 자동 파싱 (`parse-bulletin.yml`)
 

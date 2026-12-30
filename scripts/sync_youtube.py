@@ -297,17 +297,28 @@ def fetch_rss_xml(channel_id: str) -> str:
     return _fetch_url_text(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}")
 
 
+def _fetch_once(url: str) -> str:
+    return _fetch_url_text(url, retries=0)
+
+
+# YouTube RSS는 몇 분씩 한꺼번에 503을 돌려줄 때가 있어, 실패한 피드만 간격을 늘려 가며 다시 읽습니다 (최대 약 10분).
+FEED_ROUND_DELAYS = (20.0, 60.0, 180.0, 300.0)
+# 이 기간 안에 한 번이라도 성공했다면 YouTube 일시 장애로 보고 실패로 알리지 않습니다.
+MAX_STALE_DAYS = 3
+
+
 def fetch_rss_xmls(
     channel_id: str,
     *,
     extra_playlist_ids: tuple[str, ...] | list[str] | None = None,
-    fetch_fn: Callable[[str], str] = _fetch_url_text,
+    fetch_fn: Callable[[str], str] = _fetch_once,
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> list[str]:
     """
     주일예배·RT예배 전용 재생목록, 일반 영상 피드(UULF), 채널 전체 피드를 함께 수집합니다.
     - 전용 재생목록을 함께 읽어 행사 영상이나 쇼츠가 많이 올라와도 주일예배가 15건 제한에 밀리지 않습니다.
-    - 일부 피드가 YouTube 일시 오류(503 등)로 실패해도 나머지 피드로 동기화를 이어갑니다.
+    - 실패한 피드만 FEED_ROUND_DELAYS 간격으로 다시 읽고, 끝내 일부가 실패해도 나머지 피드로 이어갑니다.
+    - 모든 피드가 끝까지 실패하면 마지막 오류를 올립니다.
     """
     playlist_ids = (
         DEFAULT_SERMON_PLAYLISTS
@@ -321,20 +332,30 @@ def fetch_rss_xmls(
         urls.append(f"https://www.youtube.com/feeds/videos.xml?playlist_id=UULF{channel_id[2:]}")
     urls.append(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}")
 
-    xmls: list[str] = []
+    fetched: dict[str, str] = {}
     last_error: Exception | None = None
-    for idx, url in enumerate(urls):
-        if idx > 0:
-            sleep_fn(1.0)
-        try:
-            xmls.append(fetch_fn(url))
-        except (urllib.error.URLError, OSError) as err:
-            last_error = err
-            print(f"::warning::YouTube RSS 피드 조회 실패(건너뜀): {url} ({err})")
+    for delay in (0.0, *FEED_ROUND_DELAYS):
+        pending = [url for url in urls if url not in fetched]
+        if not pending:
+            break
+        if delay:
+            print(f"YouTube RSS 피드 {len(pending)}개를 {delay:.0f}초 후 다시 읽습니다.", flush=True)
+            sleep_fn(delay)
+        for idx, url in enumerate(pending):
+            if idx > 0:
+                sleep_fn(1.0)
+            try:
+                fetched[url] = fetch_fn(url)
+            except OSError as err:  # HTTPError, URLError, 시간 초과 포함
+                last_error = err
+                print(f"YouTube RSS 피드 조회 실패: {url} ({err})", flush=True)
 
-    if not xmls and last_error is not None:
+    if not fetched and last_error is not None:
         raise last_error
-    return xmls
+    for url in urls:
+        if url not in fetched:
+            print(f"::warning::YouTube RSS 피드를 읽지 못해 건너뜁니다: {url}")
+    return [fetched[url] for url in urls if url in fetched]
 
 
 def parse_rss_entries(
@@ -612,6 +633,45 @@ def merge_sermons_data(existing: dict, entries: list[dict], channel_id: str | No
     return updated
 
 
+def is_sync_stale(sermons: dict, today: str | None = None) -> bool:
+    """마지막으로 성공한 동기화(updatedAt)가 MAX_STALE_DAYS일보다 오래되었거나 알 수 없으면 True."""
+    try:
+        last = datetime.strptime(sermons.get("updatedAt", ""), "%Y-%m-%d")
+    except ValueError:
+        return True
+    now = datetime.strptime(today or datetime.now(KST).strftime("%Y-%m-%d"), "%Y-%m-%d")
+    return (now - last).days > MAX_STALE_DAYS
+
+
+def load_with_preview(output: Path, existing: dict) -> dict:
+    """주일이 된 말씀 미리 보기가 있으면 금주의 말씀으로 옮깁니다."""
+    preview_path = output.parent / "preview.json"
+    if preview_path.exists():
+        return promote_preview(existing, json.loads(preview_path.read_text(encoding="utf-8")))
+    return existing
+
+
+def write_json(output: Path, data: dict) -> None:
+    output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def finish_without_feeds(output: Path, error: Exception) -> int:
+    """
+    YouTube RSS를 전혀 읽지 못했을 때의 마무리입니다. 기존 말씀은 그대로 두고 주보로 등록된 새 주일 말씀만 옮깁니다.
+    updatedAt은 바꾸지 않으므로, 장애가 MAX_STALE_DAYS일을 넘기면 실패(1)로 알립니다.
+    """
+    existing = json.loads(output.read_text(encoding="utf-8")) if output.exists() else {}
+    promoted = load_with_preview(output, existing)
+    if promoted != existing:
+        write_json(output, promoted)
+    last = existing.get("updatedAt", "없음")
+    if is_sync_stale(existing):
+        print(f"::error::YouTube RSS를 {MAX_STALE_DAYS}일 넘게 읽지 못했습니다 (마지막 성공: {last}, 오류: {error}). 확인이 필요합니다.")
+        return 1
+    print(f"::warning::YouTube가 일시적으로 응답하지 않아 기존 말씀을 유지합니다 (마지막 성공: {last}, 오류: {error}). 다음 실행 때 다시 읽습니다.")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="YouTube RSS 피드에서 설교 데이터를 data/sermons.json에 반영합니다.")
     parser.add_argument("--channel-id", default=os.environ.get("YOUTUBE_CHANNEL_ID", "").strip())
@@ -634,19 +694,20 @@ def main() -> int:
         xml_sources: list[str] = [args.sample_xml.read_text(encoding="utf-8")]
         check_shorts_fn: Callable[[str], bool] | None = None
     else:
-        xml_sources = fetch_rss_xmls(args.channel_id)
+        try:
+            xml_sources = fetch_rss_xmls(args.channel_id)
+        except OSError as err:
+            return finish_without_feeds(args.output, err)
         check_shorts_fn = check_shorts_cached
 
     entries = parse_rss_entries(xml_sources, check_shorts_fn=check_shorts_fn)
 
     existing = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else {}
     existing = strip_shorts_from_sermons(existing, check_shorts_fn=check_shorts_fn)
-    preview_path = args.output.parent / "preview.json"
-    if preview_path.exists():
-        existing = promote_preview(existing, json.loads(preview_path.read_text(encoding="utf-8")))
+    existing = load_with_preview(args.output, existing)
     merged = merge_sermons_data(existing, entries, args.channel_id or None)
 
-    args.output.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json(args.output, merged)
     print(f"YouTube RSS 동기화 완료: 설교 {len(entries)}개 반영 -> {args.output}")
     return 0
 

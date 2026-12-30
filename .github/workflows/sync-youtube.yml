@@ -2,9 +2,10 @@ name: Sync YouTube Sermons (RSS)
 
 on:
   schedule:
-    # 주일 오후 1시, 4시, 7시 (KST = UTC+9) 및 매일 오전 10시 KST
-    - cron: '0 4,7,10 * * 0'
-    - cron: '0 1 * * 1-6'
+    # 주일 오후 1시, 4시, 7시 무렵 (KST = UTC+9), 월~토 오전 10시와 오후 8시 무렵
+    # 정각에는 GitHub 예약 실행이 몰려 늦어지므로 17분에 둡니다. YouTube 장애에 대비해 하루 두 번 읽습니다.
+    - cron: '17 4,7,10 * * 0'
+    - cron: '17 1,11 * * 1-6'
   workflow_dispatch:
     inputs:
       channel_id:
