@@ -70,13 +70,17 @@ self.makePDF=async({pages,sheets,title})=>{
        const d=(end-x)/size*1000;if(Math.abs(d)>.5){arr.push(Math.round(d*10)/10);end=x}
        arr.push(e[0]);end+=e[1]*size/1000}
       flush();add('ET');add('Q')}};
-   const svg=e=>{const [x,y,w,h]=box(e.getBoundingClientRect());add('q');add('re',x,y,w,h);add('W');add('n');
-     for(const g of e.querySelectorAll('path,rect,circle,ellipse,polygon,line')){const a=n=>num(g.getAttribute(n)),cs=getComputedStyle(g),m=g.getScreenCTM();let d;
+   const svg=e=>{const [x,y,w,h]=box(e.getBoundingClientRect()),vb=(e.getAttribute('viewBox')||`0 0 ${w} ${h}`).trim().split(/[\s,]+/).map(Number),pr=e.getAttribute('preserveAspectRatio')||'xMidYMid meet';
+     let kx=w/vb[2],ky=h/vb[3];if(!/none/.test(pr))kx=ky=/slice/.test(pr)?Math.max(kx,ky):Math.min(kx,ky);
+     const al=(k,r)=>/none/.test(pr)?0:pr.includes(k+'Min')?0:pr.includes(k+'Max')?r:r/2,M0=[kx,0,0,ky,x-vb[0]*kx+al('x',w-vb[2]*kx),y-vb[1]*ky+al('Y',h-vb[3]*ky)],mul=(p,q)=>[p[0]*q[0]+p[2]*q[1],p[1]*q[0]+p[3]*q[1],p[0]*q[2]+p[2]*q[3],p[1]*q[2]+p[3]*q[3],p[0]*q[4]+p[2]*q[5]+p[4],p[1]*q[4]+p[3]*q[5]+p[5]];
+     const at=g=>{let m=[1,0,0,1,0,0];for(let n=g;n!=e;n=n.parentNode){const t=n.transform?.baseVal?.consolidate()?.matrix;if(t)m=mul([t.a,t.b,t.c,t.d,t.e,t.f],m)}return mul(M0,m)};
+     add('q');add('re',x,y,w,h);add('W');add('n');
+     for(const g of e.querySelectorAll('path,rect,circle,ellipse,polygon,line')){const a=n=>num(g.getAttribute(n)),cs=getComputedStyle(g),m=at(g);let d;
       if(g.tagName=='path')d=g.getAttribute('d');else if(g.tagName=='rect')d=`M${a('x')} ${a('y')}h${a('width')}v${a('height')}h${-a('width')}Z`;
       else if(g.tagName=='polygon')d='M'+g.getAttribute('points').trim()+'Z';else if(g.tagName=='line')d=`M${a('x1')} ${a('y1')}L${a('x2')} ${a('y2')}`;
       else{const rx=a('rx')||a('r'),ry=a('ry')||a('r'),X=a('cx'),Y=a('cy'),u=.5523,p=rx*u,q=ry*u;d=`M${X-rx} ${Y}C${X-rx} ${Y-q} ${X-p} ${Y-ry} ${X} ${Y-ry}C${X+p} ${Y-ry} ${X+rx} ${Y-q} ${X+rx} ${Y}C${X+rx} ${Y+q} ${X+p} ${Y+ry} ${X} ${Y+ry}C${X-p} ${Y+ry} ${X-rx} ${Y+q} ${X-rx} ${Y}Z`}
       let o=1;for(let n=g;n!=e;n=n.parentNode)o*=+getComputedStyle(n).opacity;const F=rgba(cs.fill),S=rgba(cs.stroke),sw=num(cs.strokeWidth),fa=F&&F.a*o*cs.fillOpacity,sa=S&&sw&&S.a*o*cs.strokeOpacity;if(!fa&&!sa||!d)continue;
-      add('q');add('cm',m.a*K,m.b*K,m.c*K,m.d*K,(m.e-R.left)*K,(m.f-R.top)*K);const pa=()=>curve(d,add);
+      add('q');add('cm',...m);const pa=()=>curve(d,add);
       if(fa){add('q');alpha(fa);add('rg',...F.c);pa();add(cs.fillRule=='evenodd'?'f*':'f');add('Q')}
       if(sa){alpha(sa);add('RG',...S.c);add('w',sw);add('J',{round:1,square:2}[cs.strokeLinecap]||0);add('j',{round:1,bevel:2}[cs.strokeLinejoin]||0);if(cs.strokeDasharray!='none')add('d',doc.context.obj(cs.strokeDasharray.split(/[\s,]+/).map(num)),0);pa();add('S')}
       add('Q')}
