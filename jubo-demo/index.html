@@ -266,7 +266,7 @@ const talks=d=>(same(d)?[[0,'1·2부',['오전 9시','오전 11시']],[2,'3부',
 const themeOf=d=>T[d.theme]?d.theme:season(d.date);
 
 /* ---------- 주보 8면 ---------- */
-const HOMEPAGE='https://evergoodch.djng18.workers.dev/',OLDHOME=/^https:\/\/gocaleb\.github\.io\/evergoodch\/?$/,web=u=>OLDHOME.test(String(u??'').trim())?HOMEPAGE:u;
+const HOMEPAGE='https://evergoodch.djng18.workers.dev/',OLDHOME=/^https:\/\/(gocaleb\.github\.io\/evergoodch|evergoodch\.djng18\.workers\.dev)\/?$/,web=u=>OLDHOME.test(String(u??'').trim())?HOMEPAGE:u;
 const qr=(u,z=27)=>{u=web(u);try{const q=qrcode(0,'L');q.addData(unescape(encodeURIComponent(u)));q.make();const n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x} ${y}h1v1h-1z`;return `<svg viewBox="0 0 ${n} ${n}" width="${z}mm" height="${z}mm" shape-rendering="crispEdges"><path d="${p}"/></svg>`}catch(e){return''}};
 const li=(a,e='.')=>a.map((x,i)=>`<div class="li"><span>${i+1}${e}</span><span>${x}</span></div>`).join('');
 const rule=n=>Array(n).fill('<div class="ln"></div>').join('');

@@ -417,7 +417,12 @@ function renderPreviewPage(container, preview, today) {
     renderSermonCards(container, preview.services, { linkText: '본문 미리 읽기' });
     initShareButton(`${label} 주일 말씀 미리 보기`, preview.services, 'preview');
   } else {
-    container.innerHTML = `<p class="section-lead">${label} 주일 말씀은 금요일쯤 주보가 나오면 이곳에 올라옵니다.</p>`;
+    container.innerHTML = `
+      <article class="sermon-card">
+        <p class="section-lead">${label} 주일 말씀을 준비하고 있습니다.</p>
+        <p>주보가 나오면 설교 제목과 성경 본문을 이곳에서 미리 읽으실 수 있습니다. 그동안 이번 주일 말씀을 다시 보며 은혜를 나눠 보세요.</p>
+        <p><a class="btn btn--primary" href="sermons.html">이번 주일 말씀 보기</a></p>
+      </article>`;
   }
 }
 
@@ -441,7 +446,7 @@ async function initSermons() {
     if (previewContainer) renderPreviewPage(previewContainer, preview, today);
     if (previewCardSub) {
       previewCardSub.textContent =
-        preview.date > today ? `${formatMonthDay(preview.date)} 주일 말씀` : '금요일쯤 올라옵니다';
+        preview.date > today ? `${formatMonthDay(preview.date)} 주일 말씀` : '예배 전에 읽는 주일 말씀';
     }
 
     const heroYoutubeBtn = document.getElementById('hero-youtube-btn');

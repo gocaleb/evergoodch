@@ -86,8 +86,8 @@ const RULES = [
     `Sunday Messages for ${formatDate(m[1], m[2], m[3])}`],
   [new RegExp(String.raw`^${DATE} 주일 말씀 미리 보기$`), (m) =>
     `Sermon Preview for Sunday, ${formatDate(m[1], m[2], m[3])}`],
-  [new RegExp(String.raw`^${DATE} 주일 말씀은 금요일쯤 주보가 나오면 이곳에 올라옵니다\.$`), (m) =>
-    `Messages for Sunday, ${formatDate(m[1], m[2], m[3])} will be posted here around Friday, when the bulletin is ready.`],
+  [new RegExp(String.raw`^${DATE} 주일 말씀을 준비하고 있습니다\.$`), (m) =>
+    `We are preparing the messages for Sunday, ${formatDate(m[1], m[2], m[3])}.`],
   [new RegExp(String.raw`^${DATE} 주보(?: \((.+)호\))?$`), (m) =>
     `Bulletin for ${formatDate(m[1], m[2], m[3])}${m[4] ? ` (No. ${m[4]})` : ''}`],
   [/^(주일|매일|수요|금요)? ?(오전|오후) (\d{1,2}):(\d{2})$/, (m) => {
