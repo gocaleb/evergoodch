@@ -85,11 +85,6 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
 _NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
 
 
-SURNAMES = "김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용"
-MISSIONARY_RE = re.compile(rf"(?<![가-힣])([{SURNAMES}]\s?[가-힣]\s?[가-힣])\s*선교사(?:\s*[(（]\s*([가-힣]{{2,6}})\s*[)）])?")
-MISSIONARY_WORDS = {"전문인", "우리의", "이곳의", "현지인", "지교회", "선교지"}
-
-
 def extract_video_id(url: str) -> str | None:
     match = VIDEO_ID_RE.search(url or "")
     return match.group(1) if match else None
@@ -126,28 +121,6 @@ def is_youtube_short(video_id: str, timeout: int = 10) -> bool:
         return False
     except OSError:
         return False
-
-
-def tidy_missionaries(value):
-    """자동으로 읽은 글의 선교사는 정해 둔 분만 성함으로, 나머지는 선교지와 직분으로만 적습니다."""
-    if isinstance(value, dict):
-        return {key: tidy_missionaries(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [tidy_missionaries(item) for item in value]
-    if not isinstance(value, str) or "선교사" not in value:
-        return value
-
-    def tidy(match: re.Match) -> str:
-        name, place = match.groups()
-        return match.group(0) if name in MISSIONARY_WORDS else f"{place} 선교사" if place else "선교사"
-
-    text = MISSIONARY_RE.sub(tidy, value)
-    return text if text == value else re.sub(r"\s*[(（]\s*선교사\s*[)）]", "", text)
-
-
-def to_json(data: dict) -> str:
-    """홈페이지 데이터 파일에 적을 글. 자동으로 고치는 파일은 모두 이것으로 씁니다."""
-    return json.dumps(tidy_missionaries(data), ensure_ascii=False, indent=2) + "\n"
 
 
 def sanitize_description(text: str) -> str:
@@ -679,7 +652,7 @@ def load_with_preview(output: Path, existing: dict) -> dict:
 
 
 def write_json(output: Path, data: dict) -> None:
-    output.write_text(to_json(data), encoding="utf-8")
+    output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def finish_without_feeds(output: Path, error: Exception) -> int:

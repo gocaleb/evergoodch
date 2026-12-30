@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from sync_youtube import BIBLE_BOOKS, PART_INFO, extract_preacher, promote_preview, to_json
+from sync_youtube import BIBLE_BOOKS, PART_INFO, extract_preacher, promote_preview
 
 KST = ZoneInfo("Asia/Seoul")
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -198,7 +198,7 @@ def list_past_bulletins(bulletins_dir: Path, current_date: str) -> list[dict]:
 def update_past_bulletins(news_path: Path, bulletins_dir: Path, current_date: str) -> None:
     news = json.loads(news_path.read_text(encoding="utf-8"))
     news["pastBulletins"] = list_past_bulletins(bulletins_dir, current_date)
-    news_path.write_text(to_json(news), encoding="utf-8")
+    news_path.write_text(json.dumps(news, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def infer_bulletin_date(filename: str) -> str:
@@ -438,10 +438,10 @@ def update_preview_json(data_dir: Path, bulletin_date: str, services: list[dict]
         sermons = json.loads(sermons_path.read_text(encoding="utf-8"))
         promoted = promote_preview(sermons, previous)
         if promoted is not sermons:
-            sermons_path.write_text(to_json(promoted), encoding="utf-8")
+            sermons_path.write_text(json.dumps(promoted, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     data = {"date": bulletin_date, "services": services}
-    preview_path.write_text(to_json(data), encoding="utf-8")
+    preview_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return [
         f"{s['part']} 설교 제목과 본문을 읽지 못했습니다. data/preview.json에 직접 적어 주세요."
         for s in services
@@ -544,7 +544,7 @@ def update_news_json(
     }
     updated["nextWeekVolunteers"] = build_volunteer_section(volunteers, bulletin_date)
 
-    news_path.write_text(to_json(updated), encoding="utf-8")
+    news_path.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return problems
 
 
