@@ -1194,6 +1194,7 @@ const tidy=d=>({...fresh('worship'),rows:[],notes:[],memos:[],songs:[],...clone(
 
 /* 종이 */
 const when=()=>{const x=D(e.date);return `${x.getFullYear()}년 ${x.getMonth()+1}월 ${x.getDate()}일 ${WD[x.getDay()]}요일`};
+const nw=x=>S(x).trim()?`<span style="display:inline-block">${esc(x)}</span>`:'',dayTime=()=>`<b>${when()} ${nw(e.time)}</b>`;
 const art=(t,k)=>k=='plain'?t.art():t.art(4);
 const box=k=>k=='plain'?[0,-18,176,150]:[0,0,210,190];
 const rowsOf=()=>e.rows.filter(r=>S(r.k+r.v+r.p).trim()),notesOf=()=>e.notes.filter(n=>S(n.t+n.b).trim()),songsOf=()=>e.songs.filter(n=>S(n.t+n.b).trim()),memosOf=()=>e.memos.filter(m=>S(m).trim());
@@ -1208,10 +1209,10 @@ const pageOf=(b,c,f)=>`<section class="pg evp"><div class="fit">${b}</div><i cla
 const size=(s,max,mm)=>Math.min(max,mm*2.835/Math.max(1,...lines(s).map(ems))).toFixed(1);
 const cover=(t,k,c)=>{const b=box(k),h=210*b[3]/b[2],bg=t.bg||'#e6ece6',fg=t.bg?t.fg:'var(--g)';
  return `<section class="pg" data-go="ev-main" style="padding:0;background:${bg};color:${fg}"><svg class="art" viewBox="${b.join(' ')}" style="width:210mm;height:${h.toFixed(2)}mm">${art(t,k)}${t.band?`<rect y="158" width="210" height="32" fill="${t.band}"/>`:''}</svg>
-<div class="ct" style="position:absolute;left:16mm;right:16mm;top:20mm">${e.host?`<div style="font-size:19pt;font-weight:600;margin-bottom:3mm">${esc(e.host)}</div>`:''}<div class="s" style="font-size:${size(e.title||' ',50,170)}pt;line-height:1.25">${br(e.title)||'&nbsp;'}</div>${e.sub?`<div style="font-size:20pt;font-weight:600;line-height:1.4;margin-top:3mm">${br(e.sub)}</div>`:''}<div style="font-size:20pt;line-height:1.45;margin-top:6mm"><b>${when()}</b><br>${[e.time,e.place].filter(x=>S(x).trim()).map(esc).join(' · ')}</div></div>
+<div class="ct" style="position:absolute;left:16mm;right:16mm;top:20mm">${e.host?`<div style="font-size:19pt;font-weight:600;margin-bottom:3mm">${esc(e.host)}</div>`:''}<div class="s" style="font-size:${size(e.title||' ',50,170)}pt;line-height:1.25">${br(e.title)||'&nbsp;'}</div>${e.sub?`<div style="font-size:20pt;font-weight:600;line-height:1.4;margin-top:3mm">${br(e.sub)}</div>`:''}<div style="font-size:20pt;line-height:1.45;margin-top:6mm">${dayTime()}${S(e.place).trim()?`<br>${esc(e.place)}`:''}</div></div>
 <div style="position:absolute;left:16mm;right:16mm;bottom:14mm;font-size:20pt;font-weight:700;color:${k=='plain'?'#fff':t.ff||'inherit'}" class="s">늘좋은교회</div></section>`};
 const band=(t,k)=>{const b=box(k),cy={plain:18,newyear:80,passion:38,easter:62,barley:70,harvest:12,advent:56,xmas:84,family:70}[k]??60;
- return `<div data-go="ev-main" class="bd"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8mm"><div><div style="font-size:14.5pt;font-weight:600;color:var(--o)">${esc(e.host||'늘좋은교회')}</div><div class="s" style="font-size:${size(e.title||' ',32,118)}pt;line-height:1.25;color:var(--g)">${br(e.title)||'&nbsp;'}</div>${e.sub?`<div style="font-size:15pt;line-height:1.4">${br(e.sub)}</div>`:''}</div><div style="text-align:right;font-size:14.5pt;line-height:1.45;white-space:nowrap"><b>${when()}</b><br>${esc(e.time)}${e.place?`<br>${esc(e.place)}`:''}</div></div>
+ return `<div data-go="ev-main" class="bd"><div style="font-size:14.5pt;font-weight:600;color:var(--o)">${esc(e.host||'늘좋은교회')}</div><div class="s" style="font-size:${size(e.title||' ',32,180)}pt;line-height:1.25;color:var(--g)">${br(e.title)||'&nbsp;'}</div>${e.sub?`<div style="font-size:15pt;line-height:1.4">${br(e.sub)}</div>`:''}<div style="font-size:15pt;line-height:1.5">${dayTime()}${S(e.place).trim()?` &nbsp;·&nbsp; ${nw(e.place)}`:''}</div>
 <svg viewBox="${b[0]} ${cy} ${b[2]} ${(b[2]*30/186).toFixed(2)}" style="display:block;width:186mm;height:30mm;margin-top:4mm"><rect x="${b[0]}" y="-40" width="${b[2]}" height="260" fill="${t.bg||'#e6ece6'}"/>${art(t,k)}</svg></div>`};
 const sheet=()=>{const k=e.look,t=T[k],c=doc.church;
  if(e.paper=='one')return[`<section class="pg evp a4"><div class="top">${band(t,k)}</div><div class="fit">${order()}${songs()}${notes()}${motto(c)}${memos()}</div><i class="end"></i>${foot(c)}</section>`];
@@ -1222,7 +1223,7 @@ const fitEv=()=>{const out=[],fold=e.paper=='fold',N=fold?['표지','2면','3면
  if(!f){const q=p.querySelector('.ct');if(q&&q.offsetHeight>400)out.push(['표지 글이 길어 그림과 겹쳐요. 행사 이름이나 주제를 줄여 주세요.',1]);return}
  const end=p.querySelector('.end'),foot=p.querySelector('.btm'),me=[...p.querySelectorAll('.me')],W=703;let k=fold?1.32:1.15;const big=k;
  const room=()=>foot.offsetTop-end.offsetTop-14,set=()=>{f.style.zoom=k;f.style.setProperty('--z',k);f.style.width=W/k+'px';return room()>=0};
- const cut=[];for(;;){for(k=big;k>.6&&!set();k-=.0125);const x=e.paper=='one'&&k<.9&&(me.length?me.pop():p.querySelector('.mo'));if(!x)break;cut.push(x.classList.contains('mo')?'표어':x.querySelector('h1').textContent);x.remove()}
+ const cut=[];for(;;){for(k=big;k>.6&&!set();k-=.0125);const x=e.paper=='one'&&k<.85&&(me.length?me.pop():p.querySelector('.mo'));if(!x)break;cut.push(x.classList.contains('mo')?'표어':x.querySelector('h1').textContent);x.remove()}
  if(cut.length)out.push([`한 면에 다 들어가지 않아 ${cut.join(', ')} 칸은 뺐어요. 모두 실으려면 다른 종이를 골라 주세요.`]);
  if(me.length&&set()){for(let n=0;n<30;n++){const m=me[n%me.length],l=m.querySelector('.ln').cloneNode();m.append(l);if(room()<0){l.remove();break}}}
  else{const r=[...p.querySelectorAll('.er')],h=r.length?Math.min(fold?24:18,Math.max(0,room()/(2*r.length)))/k:0;r.forEach(x=>{x.style.paddingTop=x.style.paddingBottom=`calc(1mm + ${h}px)`});const m=p.querySelector('.mo'),g=room();if(m&&g>40){m.style.marginTop=`calc(7mm + ${g*.45/k}px)`}}
