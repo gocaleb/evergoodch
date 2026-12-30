@@ -152,6 +152,17 @@ def sample_sermons() -> dict:
     }
 
 
+class MissionaryNameTests(unittest.TestCase):
+    def test_only_listed_missionaries_are_named(self) -> None:
+        tidy = sync_youtube.tidy_missionaries
+        self.assertEqual(tidy({"a": ["홍길동 선교사(요르단) 기도"]}), {"a": ["요르단 선교사 기도"]})
+        self.assertEqual(tidy("요르단 홍길동 선교사 방문"), "요르단 선교사 방문")
+        self.assertEqual(tidy("요르단 (홍길동 선교사)"), "요르단")
+        for text in ("아론 디아스 선교사(페루)", "해외 선교사 파송", "전문인 선교사 훈련", "선교사님을 위해"):
+            self.assertEqual(tidy(text), text)
+        self.assertNotIn("홍길동", sync_youtube.to_json({"title": "홍길동 선교사 말씀"}))
+
+
 class AutomationTests(unittest.TestCase):
     def test_youtube_rss_parsing_and_merge(self) -> None:
         entries = sync_youtube.parse_rss_entries(SAMPLE_YOUTUBE_XML)
