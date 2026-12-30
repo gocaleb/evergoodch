@@ -131,13 +131,17 @@ body.one :is(#form,#evform),body.one .tabs,body.one .bar .btn,body.one .bar sele
 @media print{body{background:#fff}header.bar,:is(#form,#evform),:is(#msg,#evmsg),.tabs{display:none!important}main,:is(#view,#evview),:is(#sheets,#evsheets){display:block!important;padding:0!important}
  .shell{width:210mm;height:297mm;box-shadow:none;break-after:page;overflow:hidden}.shell:last-child{break-after:auto}.shell .pg{transform:none}}
 body:not(.ev) :is(#evmain,#evpick,#evnew,#evpdf),body.ev :is(#bmain,#pickdoc,#new,#print,#book,#mk-en),body.one .sw,body.noev :is(#evview,#evpdf){display:none!important}
+#drafts{background:var(--pn);border-bottom:3px solid var(--tm,#234438);padding:16px 20px}#drafts>*{max-width:900px}#drafts p{margin:6px 0;font-size:16px}#drafts .ds{color:var(--okc);font-weight:700}#drafts .ds:empty{display:none}.dh{display:flex;justify-content:space-between;align-items:center}.dh h2{margin:0;font-size:20px}.dh small{font-size:16px;color:var(--mut)}
+#drafts ul{list-style:none;margin:12px 0 0;padding:0}#drafts li{border-top:1px solid var(--ln);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:16px}#drafts li>div:first-child{flex:1 1 240px}#drafts li b{overflow-wrap:anywhere}#drafts li span{display:block;font-size:15px;color:var(--mut)}#drafts li.no{color:var(--mut)}#drafts li p{flex-basis:100%;margin:0}
+@media print{#drafts{display:none!important}}body.one #drafts{display:none!important}
 .sw{display:flex;border:1px solid #fff8;border-radius:6px;overflow:hidden}.sw button{min-height:44px;padding:0 14px;border:0;background:transparent;color:#fff;font-weight:600;cursor:pointer}.sw button[aria-pressed=true]{background:#fff;color:#1a1d1b}.sw button:focus-visible{outline:3px solid #7fc0ff;outline-offset:-3px}
 .ek{display:grid!important;grid-template-columns:1fr;margin:8px 0 14px}.ek .btn{display:grid;gap:2px;text-align:left;padding:10px 14px!important}.ek small{font-size:14px;font-weight:400}
 </style></head>
 <body data-tab="form">
 <header class="bar"><h1>주보 만들기 <small>체험용</small></h1><div class="sw" role="group" aria-label="만들 것"><button type="button" data-m="bul" aria-pressed="true">주보</button><button type="button" data-m="ev" aria-pressed="false">행사 순서지</button></div><span class="st" id="st" role="status"></span>
 <select id="pickdoc" aria-label="저장된 주보 열기"></select>
-<button class="btn" id="new">다음 주 주보 만들기</button><button class="btn" id="print">큰 글자 PDF (한 면씩)</button><button class="btn go" id="book">접는 주보 PDF 받기</button><button class="btn" id="mk-en">영어 주보 만들기</button><select id="evpick" aria-label="저장된 순서지 열기"></select><button class="btn" id="evnew">새 순서지 만들기</button><button class="btn go" id="evpdf">순서지 PDF 받기</button></header>
+<button class="btn" id="mk-dr" aria-expanded="false" aria-controls="drafts">임시 저장</button><button class="btn" id="new">다음 주 주보 만들기</button><button class="btn" id="print">큰 글자 PDF (한 면씩)</button><button class="btn go" id="book">접는 주보 PDF 받기</button><button class="btn" id="mk-en">영어 주보 만들기</button><select id="evpick" aria-label="저장된 순서지 열기"></select><button class="btn" id="evnew">새 순서지 만들기</button><button class="btn go" id="evpdf">순서지 PDF 받기</button></header>
+<section id="drafts" aria-label="임시 저장" hidden></section>
 <main id="evmain"><form id="evform" autocomplete="off"></form><section id="evview" aria-label="순서지 미리보기"><div id="evmsg" role="status"></div><div id="evsheets"></div></section></main>
 <main id="bmain"><form id="form" autocomplete="off"></form><section id="view" aria-label="주보 미리보기"><div id="en" hidden></div><div id="msg" role="status"></div><div id="sheets"></div></section></main>
 <div class="tabs"><button type="button" data-t="form" aria-pressed="true">입력</button><button type="button" data-t="view" aria-pressed="false">미리보기</button></div>
@@ -1258,7 +1262,7 @@ const change=()=>{dirty=true;st('입력 중');clearTimeout(tm);tm=setTimeout(sav
 const names=()=>{const s=$('#evpick'),v=Object.values(all);if(e&&!all[e.id])v.push(e);s.hidden=!v.length;s.innerHTML=v.sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)).map(x=>`<option value="${esc(x.id)}" ${x.id==e?.id?'selected':''}>${esc(lines(x.title)[0]||'이름 없는 순서지')} (${esc(x.date)})</option>`).join('')};
 const open2=x=>{e=x?tidy(x):null;ask='';sec='ev-main';dirty=false;document.body.classList.toggle('noev',!e);formEv();names();if(e)drawEv()};
 const last=()=>Object.values(all).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];
-const mode=v=>{if(v==on)return;if(v)flush();else save2();on=v;document.body.classList.toggle('ev',v);document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m=='ev')==v));st('');
+const mode=v=>{if(v==on)return;if(v)flush();else save2();on=v;document.body.classList.toggle('ev',v);document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m=='ev')==v));st('');DR.mode();
  if(v){if(!Object.keys(all).length)all=read();if(e)drawEv();else open2(last())}else draw()};
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>mode(b.dataset.m=='ev')));
 $('#evform').addEventListener('submit',x=>x.preventDefault());
@@ -1285,9 +1289,58 @@ $('#evpdf').addEventListener('click',async()=>{if(!e)return;save2();if(!$('#evsh
   if(await save(`순서지-${n}-${e.date}.pdf`,new Blob([data],{type:'application/pdf'})))st('PDF를 받았어요. '+(f?'A4 가로, 양면, 짧은 쪽으로 넘기기, 실제 크기로 인쇄하세요':e.paper=='two'?'A4 세로, 양면, 긴 쪽으로 넘기기로 인쇄하세요':'A4 세로로 인쇄하세요'))}
  catch(x){console.error(x);st('PDF를 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요')}finally{b.disabled=false}});
 addEventListener('pagehide',save2);
-return{on:()=>on,draw:drawEv,scale:size2,flush:save2,snap:()=>on&&{e},back:x=>{if(x){all=read();if(x.e)open2(x.e);mode(true)}},
+return{on:()=>on,cur:()=>e,saved:id=>all[id],load:d=>{save2();open2(d);change();save2();tab('form')},draw:drawEv,scale:size2,flush:save2,snap:()=>on&&{e},back:x=>{if(x){all=read();if(x.e)open2(x.e);mode(true)}},
  db:async x=>{const s=await x.collection('events').get(),got=read(),up=[];s.docs.forEach(q=>{const v=clone(q.data());if(okId(q.id)&&(!got[q.id]||(v.savedAt||0)>=(got[q.id].savedAt||0)))got[q.id]=v});
   const has=new Set(s.docs.map(q=>q.id));ed=x;for(const k in got)if(!has.has(k))up.push(k);all={...got,...all};up.forEach(k=>put2(k,all[k]));if(on){names();if(!e)open2(last())}}}
+})();
+/* ---------- 임시 저장 ---------- */
+// 주보와 순서지마다 세 개. 저절로 저장되는 것과 별도로 그 순간의 내용을 보관하고, 세 개가 차면 가장 오래된 것을 지우고 새것을 넣음 (2026-12-30 사용자 결정)
+const DR=(()=>{
+const KEY3=KEY+'-drafts',MAX=3;let box={},rd=null,shown=false,say='',ask=null,cur={},work=false;
+const kind=()=>EV.on()?'ev':'bul',sid=(k,i)=>`${k}-${i}`,slots=k=>[1,2,3].map(i=>sid(k,i));
+const good=(id,x)=>{const m=/^(bul|ev)-[123]$/.exec(id),d=x?.doc;return !!(m&&d&&okDate(d.date)&&(m[1]=='bul'?Array.isArray(d.sermons)&&Array.isArray(d.o12):/^e[a-z0-9]{4,30}$/.test(d.id)&&Array.isArray(d.rows)))};
+const pickGood=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>good(k,v)));
+const readL=()=>{try{return pickGood(JSON.parse(localStorage.getItem(KEY3)))}catch(e){return{}}};
+const writeL=()=>{try{localStorage.setItem(KEY3,JSON.stringify(box));return true}catch(e){return false}};
+const now=()=>EV.on()?EV.cur():doc;
+const name=(k,d)=>k=='bul'?`${dayName(d.date)} 주보`:`${lines(d.title)[0]||'이름 없는 순서지'} (${md(D(d.date))})`;
+const time=t=>{const d=new Date(t),h=d.getHours();return `${md(d)} ${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
+const same2=(a,b)=>{const f=x=>{const {savedAt,...y}=x||{};return JSON.stringify(y,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort((p,q)=>p[0]<q[0]?-1:1)):v)};return f(a)==f(b)};
+// 다른 기기에서 저장하거나 지운 것을 먼저 받아 옴. 아직 올리지 못한 것(n)만 이 기기의 것을 살림
+const pull=async()=>{if(!rd){box=readL();return}const s=await rd.collection('drafts').get(),got={},up=[];s.docs.forEach(q=>{const v=clone(q.data());if(good(q.id,v))got[q.id]=v});
+ const mine={...readL(),...box};for(const id in mine){const m=mine[id];if(!m.n)continue;if(!got[id]){got[id]=m;up.push(id)}else if(got[id].savedAt!=m.savedAt){const free=slots(id.split('-')[0]).find(j=>!got[j]&&!mine[j]?.n);if(free){got[free]=m;up.push(free)}else got[id].savedAt<m.savedAt&&(got[id]=m,up.push(id))}else delete m.n}
+ box=got;writeL();for(const id of up){const {n,...v}=box[id];await rd.collection('drafts').doc(id).set(clone(v));box[id]=v}if(up.length)writeL()};
+const put=async(id,v)=>{const old=box[id];if(v)box[id]=rd?v:{...v,n:1};else delete box[id];
+ if(!rd){if(writeL())return true;if(old)box[id]=old;else delete box[id];return false}
+ try{await(v?rd.collection('drafts').doc(id).set(clone(v)):rd.collection('drafts').doc(id).delete());writeL();return true}
+ catch(e){if(v){box[id]={...v,n:1};if(writeL())return 'here'}if(old)box[id]=old;else delete box[id];return false}};
+const btn=(a,t,i='',c='')=>`<button type="button" class="btn ${c}" data-d="${a}" data-i="${i}" ${work?'disabled':''}>${t}</button>`;
+const paint=()=>{const p=$('#drafts'),k=kind(),d=now();document.querySelector('#mk-dr').setAttribute('aria-expanded',shown);p.hidden=!shown;if(!shown)return;
+ const L=slots(k).sort((a,b)=>(box[b]?.savedAt||0)-(box[a]?.savedAt||0)),n=L.filter(i=>box[i]).length,w=k=='bul'?'주보':'순서지',c=cur[k]&&box[cur[k]]&&d&&(k=='bul'?box[cur[k]].doc.date==d.date:box[cur[k]].doc.id==d.id)?cur[k]:'';
+ p.innerHTML=`<div class="dh"><h2>${w} 임시 저장 <small>${n}/${MAX}</small></h2>${btn('close','닫기')}</div>
+<p>지금까지 쓴 내용을 보관해 두고, 나중에 불러와 이어서 쓸 수 있어요. ${rd?'Claude에 같은 계정으로 로그인하면 다른 컴퓨터나 휴대폰에서도 불러올 수 있어요.':'지금 쓰는 기기의 이 브라우저에서만 불러올 수 있어요.'} 3개가 차면 가장 오래된 것이 지워지고 새것이 들어가요.</p>
+<p role="status" class="ds">${esc(say)}</p>
+${!d?'':`<div class="ops">${c?btn('over',`"${esc(name(k,box[c].doc))}"에 이어서 저장`,c,'main')+btn('save','새로 추가'):btn('save',`지금 ${w} 임시 저장하기`,'','main')}</div>`}
+<ul>${L.map((id,i)=>{const x=box[id];if(!x)return `<li class="no">${i+1}. 비어 있어요</li>`;const q=ask?.i==id?ask.a:'';
+ return `<li><div><b>${i+1}. ${esc(name(k,x.doc))}</b><span>${time(x.savedAt)}에 저장${x.n&&rd?' · 이 기기에만 있음':''}</span></div>${q=='load'?`<p><b>지금 저장된 ${esc(name(k,x.doc))}의 내용이 임시 저장한 내용으로 바뀌어요. 불러올까요?</b></p><div class="ops">${btn('yes','네, 불러오기',id,'main')}${btn('no','그만두기')}</div>`
+ :q=='del'?`<p><b>이 임시 저장을 지울까요?</b></p><div class="ops">${btn('gone','네, 지우기',id,'main')}${btn('no','그만두기')}</div>`
+ :`<div class="ops">${btn('load','불러오기',id)}${btn('del','지우기',id)}</div>`}</li>`}).join('')}</ul>`};
+const run=async f=>{if(work)return;work=true;paint();try{await f()}catch(e){console.error(e);say='저장소에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}work=false;paint()};
+const keep=async(id,old)=>{const k=kind();EV.on()?EV.flush():flush();const d=clone(now()),r=await put(id,{doc:d,savedAt:Date.now()});ask=null;if(r)cur[k]=id;
+ say=r===true?`${name(k,d)}를 임시 저장했어요.${old?` 가장 오래된 것(${time(old.savedAt)} 저장)은 지웠어요.`:''}`:r?'인터넷 저장소에 올리지 못해 이 기기에만 임시 저장했어요.':'임시 저장하지 못했어요. 저장 공간이 부족할 수 있으니, 쓰지 않는 임시 저장을 지우고 다시 눌러 주세요.'};
+const load=id=>{const k=id.split('-')[0],d=clone(box[id].doc);ask=null;if(k=='ev')EV.load(d);else{flush();clearTimeout(saveT);open(d);touched=true;flush();tab('form')}cur[k]=id;shown=false;say='';paint();st(`${name(k,d)}를 불러왔어요`)};
+$('#drafts').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||work)return;const {d:a,i}=b.dataset,k=kind(),seen=box[i]?.savedAt;
+ if(a=='close'){shown=false;ask=null;say='';paint();$('#mk-dr').focus();return}
+ if(a=='no'){ask=null;paint();return}
+ if(a=='del'){ask={a,i};say='';paint();return}
+ if(a=='load'){EV.on()?EV.flush():flush();const x=box[i].doc,h=k=='bul'?docs[x.date]||(doc.date==x.date?doc:null):EV.saved(x.id);if(h&&!same2(h,x)){ask={a,i};say='';paint()}else load(i);return}
+ if(a=='yes'){load(i);return}
+ run(async()=>{await pull();if(i&&box[i]?.savedAt!=seen){ask=null;say='다른 기기에서 이 칸이 바뀌었어요. 목록을 확인하고 다시 골라 주세요.';return}
+  if(a=='gone'){const r=await put(i,null);ask=null;if(cur[k]==i)cur[k]='';say=r?'지웠어요.':'지우지 못했어요. 다시 눌러 주세요.'}
+  else if(a=='over')await keep(i);
+  else{const free=slots(k).find(j=>!box[j]),old=slots(k).sort((a,b)=>(box[a]?.savedAt||0)-(box[b]?.savedAt||0))[0];await(free?keep(free):keep(old,box[old]))}})});
+$('#mk-dr').addEventListener('click',()=>{shown=!shown;say='';ask=null;paint();if(shown){scrollTo(0,0);run(pull)}});
+return{mode:()=>{shown=false;ask=null;say='';paint()},db:async x=>{rd=x;await pull();paint()}}
 })();
 addEventListener('pagehide',flush);
 const ro=new ResizeObserver(()=>{scale();document.documentElement.style.setProperty('--bh',$('header.bar').offsetHeight+'px')});ro.observe(document.body);ro.observe($('header.bar'));
