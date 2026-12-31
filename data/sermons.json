@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "youtubeChannelUrl": "https://www.youtube.com/@EverGoodChurch",
   "liveStreamLabel": "주일예배 온라인 생방송 (YouTube)",
   "currentSunday": {
@@ -63,6 +63,16 @@
       "preacher": "김완식 담임목사",
       "youtubeUrl": "https://www.youtube.com/watch?v=xIdLF9sVwI0",
       "summary": "이사야 17장 1–6절 본문으로 나눈 새벽예배 말씀입니다."
+    },
+    {
+      "id": "yt-5pbUw3uD918",
+      "date": "2026-12-31",
+      "part": "송구영신 예배",
+      "title": "하나님 나라의 여정을 따라 영원한 작품을 남기자!",
+      "scripture": "사도행전 20장 24절",
+      "preacher": "김완식 담임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=5pbUw3uD918",
+      "summary": "\"하나님 나라의 여정을 따라 영원한 작품을 남기자!\" (사도행전 20:24)"
     },
     {
       "id": "yt-js5TIkJjEjg",
@@ -213,16 +223,6 @@
       "preacher": "김완식 담임목사",
       "youtubeUrl": "https://www.youtube.com/watch?v=ZUEa1I1umD8",
       "summary": "\"오직 예수 그리스도께 생각을 고정시켜라!\" (히브리서 3:1~6)"
-    },
-    {
-      "id": "yt-6zqMW1wNr4M",
-      "date": "2026-11-29",
-      "part": "주일 3부 예배",
-      "title": "참된 인생 속에서 영원한 작품을 남기자!",
-      "scripture": "전도서 1장 1–3절",
-      "preacher": "김완식 담임목사",
-      "youtubeUrl": "https://www.youtube.com/watch?v=6zqMW1wNr4M",
-      "summary": "\"참된 인생 속에서 영원한 작품을 남기자!\" (전도서 1:1~3, 12:13~14)"
     }
   ],
   "youtubeChannelId": "UCNGH64ZQv0BFFgNmJsFX-qQ"
