@@ -22,6 +22,8 @@ const face=async b=>{const v=new DataView(b),n=v.getUint16(12),T={};
    out.forEach(([tag,d],i)=>{const o=12+16*i;[...tag].forEach((c,j)=>w.setUint8(o+j,c.charCodeAt(0)));all2.set(d,p);let sum=0;for(let q=p;q<p+d.length;q+=4)sum=sum+w.getUint32(q)>>>0;w.setUint32(o+4,sum);w.setUint32(o+8,p);w.setUint32(o+12,d.length);p+=d.length+3&~3});return all2}}};
 let kit;
 const load=()=>kit??=Promise.all([...LIB.map(script),...FONTS.map(f=>fetch(f[2]).then(r=>{if(!r.ok)throw Error('font');return r.arrayBuffer()}).then(face))]).then(a=>a.slice(LIB.length)).catch(e=>{kit=null;throw e});
+// 사파리와 예전 크롬은 확대(zoom)한 칸의 위치를 확대 배율로 나눈 값으로 알려 줌. 작은 칸으로 재어 보고 그런 브라우저면 다시 곱함 (칸과 글자를 따로 잼)
+const divided=()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:100px;top:0;width:100px;margin:0;padding:0;border:0;zoom:.5;visibility:hidden';d.textContent='가';document.body.append(d);const g=document.createRange();g.selectNodeContents(d);const r=[d.getBoundingClientRect().left>75,g.getClientRects()[0]?.left>75];d.remove();return r};
 const PX=210/25.4*96,num=v=>parseFloat(v)||0;
 const rgba=c=>{const m=(c||'').match(/^rgba?\(([^)]+)\)/);if(!m)return null;const v=m[1].split(/[\s,/]+/).map(Number);return{c:v.slice(0,3).map(x=>x/255),a:v[3]??1}};
 const cvs=document.createElement('canvas').getContext('2d'),asc={};
@@ -47,19 +49,19 @@ const curve=(d,add)=>{const N={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0};let x=0,
    last=U}}};
 
 self.makePDF=async({pages,sheets,title})=>{
- const data=await load(),P=self.PDFLib,doc=await P.PDFDocument.create();doc.setTitle(title,{showInWindowTitleBar:true});doc.setLanguage('ko');
+ const data=await load(),[elDiv,txDiv]=divided(),P=self.PDFLib,doc=await P.PDFDocument.create();doc.setTitle(title,{showInWindowTitleBar:true});doc.setLanguage('ko');
  const fonts=[],get=i=>fonts[i]??={f:data[i],ref:doc.context.nextRef(),use:new Map()};
  const pick=(fam,w)=>{const n=fam.split(',')[0].replace(/["']/g,'').trim(),l=FONTS.map((f,i)=>[Math.abs(f[1]-w)+(f[0]==n?0:1e4),i]).sort((a,b)=>a[0]-b[0]);return l[0][1]};
  const O=P.PDFOperator.of,op=(n,...a)=>O(n,a.map(x=>typeof x=='number'?P.PDFNumber.of(+x.toFixed(4)):x));
  for(const sh of sheets){const pg=doc.addPage([sh.w,sh.h]);
   for(const c of sh.cells){const el=pages[c.n],R=el.getBoundingClientRect(),K=PX/R.width,out=[],s=c.s*.75,add=(...a)=>out.push(op(...a));
-   const box=r=>[(r.left-R.left)*K,(r.top-R.top)*K,r.width*K,r.height*K];
+   const box=(r,z,v)=>{const u=v?z:1;return[(r.left*u-R.left)*K,(r.top*u-R.top)*K,r.width*u*K,r.height*u*K]};
    const gs={},alpha=a=>{if(a<.999){const k=a.toFixed(3);add('gs',gs[k]??=pg.node.newExtGState('G',doc.context.obj({ca:+k,CA:+k})))}};
    const fill=(x,y,w,h,q)=>{if(!q||!q.a||w<=0||h<=0)return;add('q');alpha(q.a);add('rg',...q.c);add('re',x,y,w,h);add('f');add('Q')};
    const fkeys={},fkey=(i,f)=>fkeys[i]??=pg.node.newFontDictionary('F'+i,f.ref);
    add('q');add('cm',s,0,0,-s,c.x,sh.h-c.y);add('re',0,0,PX,297/25.4*96);add('W');add('n');
    const text=async(t,cs,zoom)=>{const col=rgba(cs.color),w=+cs.fontWeight,i=pick(cs.fontFamily,w),size=num(cs.fontSize)*zoom,rg=document.createRange(),b=base(w,cs.fontFamily),runs=[];let p=0;
-     for(const ch of t.data){rg.setStart(t,p);p+=ch.length;rg.setEnd(t,p);if(ch=='\n'||ch=='\u200b')continue;const q=[...rg.getClientRects()].find(q=>q.width>0);if(!q)continue;const [x,y,cw,h]=box(q),l=runs[runs.length-1],Y=y+h*b;
+     for(const ch of t.data){rg.setStart(t,p);p+=ch.length;rg.setEnd(t,p);if(ch=='\n'||ch=='\u200b')continue;const q=[...rg.getClientRects()].find(q=>q.width>0);if(!q)continue;const [x,y,cw,h]=box(q,zoom,txDiv),l=runs[runs.length-1],Y=y+h*b;
       if(l&&Math.abs(l.y-Y)<1.5)l.g.push([ch,x]);else runs.push({y:Y,g:[[ch,x]]})}
      for(const r of runs){while(r.g.length&&/\s/.test(r.g[r.g.length-1][0]))r.g.pop();if(!r.g.length)continue;
       let cur=null,arr,end,ox;const flush=()=>{if(cur==null)return;add('Tf',fkey(cur,fonts[cur]),size);add('Tm',1,0,0,-1,ox,r.y);add('TJ',doc.context.obj(arr))};
@@ -70,7 +72,7 @@ self.makePDF=async({pages,sheets,title})=>{
        const d=(end-x)/size*1000;if(Math.abs(d)>.5){arr.push(Math.round(d*10)/10);end=x}
        arr.push(e[0]);end+=e[1]*size/1000}
       flush();add('ET');add('Q')}};
-   const svg=e=>{const [x,y,w,h]=box(e.getBoundingClientRect()),vb=(e.getAttribute('viewBox')||`0 0 ${w} ${h}`).trim().split(/[\s,]+/).map(Number),pr=e.getAttribute('preserveAspectRatio')||'xMidYMid meet';
+   const svg=(e,z)=>{const [x,y,w,h]=box(e.getBoundingClientRect(),z,elDiv),vb=(e.getAttribute('viewBox')||`0 0 ${w} ${h}`).trim().split(/[\s,]+/).map(Number),pr=e.getAttribute('preserveAspectRatio')||'xMidYMid meet';
      let kx=w/vb[2],ky=h/vb[3];if(!/none/.test(pr))kx=ky=/slice/.test(pr)?Math.max(kx,ky):Math.min(kx,ky);
      const al=(k,r)=>/none/.test(pr)?0:pr.includes(k+'Min')?0:pr.includes(k+'Max')?r:r/2,M0=[kx,0,0,ky,x-vb[0]*kx+al('x',w-vb[2]*kx),y-vb[1]*ky+al('Y',h-vb[3]*ky)],mul=(p,q)=>[p[0]*q[0]+p[2]*q[1],p[1]*q[0]+p[3]*q[1],p[0]*q[2]+p[2]*q[3],p[1]*q[2]+p[3]*q[3],p[0]*q[4]+p[2]*q[5]+p[4],p[1]*q[4]+p[3]*q[5]+p[5]];
      const at=g=>{let m=[1,0,0,1,0,0];for(let n=g;n!=e;n=n.parentNode){const t=n.transform?.baseVal?.consolidate()?.matrix;if(t)m=mul([t.a,t.b,t.c,t.d,t.e,t.f],m)}return mul(M0,m)};
@@ -85,15 +87,15 @@ self.makePDF=async({pages,sheets,title})=>{
       if(sa){alpha(sa);add('RG',...S.c);add('w',sw);add('J',{round:1,square:2}[cs.strokeLinecap]||0);add('j',{round:1,bevel:2}[cs.strokeLinejoin]||0);if(cs.strokeDasharray!='none')add('d',doc.context.obj(cs.strokeDasharray.split(/[\s,]+/).map(num)),0);pa();add('S')}
       add('Q')}
      add('Q')};
-   const img=async e=>{const [x,y,w,h]=box(e.getBoundingClientRect()),cs=getComputedStyle(e),q=Math.min(3.2,3000/Math.max(w,h)),cv=document.createElement('canvas');cv.width=w*q;cv.height=h*q;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await e.decode().catch(()=>{});
+   const img=async(e,z)=>{const [x,y,w,h]=box(e.getBoundingClientRect(),z,elDiv),cs=getComputedStyle(e),q=Math.min(3.2,3000/Math.max(w,h)),cv=document.createElement('canvas');cv.width=w*q;cv.height=h*q;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await e.decode().catch(()=>{});
      let dw=cv.width,dh=cv.height,dx=0,dy=0;if(cs.objectFit=='cover'){const z=Math.max(dw/e.naturalWidth,dh/e.naturalHeight),[a,b]=cs.objectPosition.split(' ').map(v=>parseFloat(v)/100);const W=e.naturalWidth*z,H=e.naturalHeight*z;dx=(dw-W)*a;dy=(dh-H)*b;dw=W;dh=H}
      g.drawImage(e,dx,dy,dw,dh);const im=await doc.embedJpg(cv.toDataURL('image/jpeg',.93));await im.embed();const n=pg.node.newXObject('I',im.ref);add('q');add('cm',w,0,0,-h,x,y+h);add('Do',n);add('Q')};
    const walk=async(n,zoom)=>{if(n.nodeType==3){if(n.data.trim())await text(n,getComputedStyle(n.parentNode),zoom);return}if(n.nodeType!=1)return;
-     const cs=getComputedStyle(n);if(cs.display=='none'||cs.visibility=='hidden')return;const z=zoom*(num(n.style.zoom)||1),r=n.getBoundingClientRect(),[x,y,w,h]=box(r);
+     const cs=getComputedStyle(n);if(cs.display=='none'||cs.visibility=='hidden')return;const z=zoom*(num(n.style.zoom)||1),r=n.getBoundingClientRect(),[x,y,w,h]=box(r,z,elDiv);
      fill(x,y,w,h,rgba(cs.backgroundColor));
      const bw=q=>cs[`border${q}Style`]=='none'?0:num(cs[`border${q}Width`])*z,bc=q=>rgba(cs[`border${q}Color`]),T=bw('Top'),B=bw('Bottom'),L=bw('Left'),G=bw('Right');
      fill(x,y,w,T,bc('Top'));fill(x,y+h-B,w,B,bc('Bottom'));fill(x,y,L,h,bc('Left'));fill(x+w-G,y,G,h,bc('Right'));
-     if(n.tagName=='svg')return svg(n);if(n.tagName=='IMG')return img(n);
+     if(n.tagName=='svg')return svg(n,z);if(n.tagName=='IMG')return img(n,z);
      for(const q of n.childNodes)await walk(q,z)};
    await walk(el,1);add('Q');pg.pushOperators(...out)}
  }
