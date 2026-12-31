@@ -37,7 +37,7 @@ const left=()=>['bulletins','events'].some(c=>Object.keys(read(c)).length);let l
 const look=async()=>{if(document.hidden||asked||fly.size||left()||Date.now()-last<5000)return;last=Date.now();const a=await call('revs'),now={};a.forEach(x=>now[at(x.col,x.id)]=x.rev);if(asked||fly.size||left())return;
  const mine=Object.keys(rev).filter(k=>!k.startsWith('drafts/'));if(a.length!=mine.length||mine.some(k=>now[k]!=rev[k]))bar('다른 기기에서 고친 내용이 있어요.',[['새 내용 불러오기',()=>location.reload()]])};
 document.addEventListener('visibilitychange',()=>look().catch(()=>{}));addEventListener('focus',()=>look().catch(()=>{}));
-self.adminStart=me=>{const p=document.querySelector('#ad-p'),o=document.querySelector('#ad-o');p.hidden=!me.owner;
+self.adminStart=me=>{const p=document.querySelector('#ad-p'),o=document.querySelector('#ad-o');p.hidden=!me.owner;document.querySelector('#mk-pub').hidden=!me.site;
  const out=async()=>{try{await call('logout','POST',{})}catch(e){bar('로그아웃하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.',[['닫기',hide]]);return}for(const c of ['bulletins','events','drafts'])localStorage.removeItem(LS+c);skip=true;location.replace('/admin/login')};
  o.addEventListener('click',async()=>{dispatchEvent(new Event('pagehide'));await new Promise(r=>setTimeout(r,80));await Promise.allSettled([...fly]);if(left())bar('아직 저장하지 못한 내용이 이 기기에 있어요. 로그아웃하면 지워져요.',[['그만두기',hide],['그래도 로그아웃',out]]);else out()})};
 }

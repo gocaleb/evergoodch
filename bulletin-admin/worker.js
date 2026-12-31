@@ -108,7 +108,7 @@ const COOKIE = '__Host-jubo', cookie = (t, age) => ({ 'Set-Cookie': `${COOKIE}=$
 const embed = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, (c) => (c === '\u2028' ? '\\u2028' : '\\u2029'));
 
 // 화면 파일은 함께 올린 파일(ASSETS)에서 읽음. ASSETS 없이 올린 시험용은 공개 저장소의 정해진 커밋에서 한 번만 받아 확인한 뒤 KV에 둠
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', woff: 'font/woff' }, NAMES = ['store.js', 'qrcode.js', 'pdf.js', 'fonts/regular.woff', 'fonts/semibold.woff', 'fonts/bold.woff', 'fonts/serif.woff'];
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', woff: 'font/woff' }, NAMES = ['store.js', 'publish.js', 'qrcode.js', 'pdf.js', 'fonts/regular.woff', 'fonts/semibold.woff', 'fonts/bold.woff', 'fonts/serif.woff'];
 const file = async (env, name) => {
   if (env.ASSETS) { const r = await env.ASSETS.fetch('https://assets/admin/' + (name === 'index.html' ? 'page.txt' : name)); if (!r.ok) throw new Error('asset ' + r.status); return r.arrayBuffer(); }
   const f = env.APP.files[name], key = 'f:' + f.sha; let b = await env.KV.get(key, 'arrayBuffer'); if (b) return b;
@@ -137,6 +137,24 @@ const latest = async (env, name, key, old) => {
   if (old) { checked.set(key, Date.now() - FRESH + 60000); return old; } // 1분 뒤에 다시 물어봄
   throw new Error('site ' + name);
 };
+// 홈페이지에 저장해 둔 저장소 파일. 5분이 지났으면 바뀌었는지 물어봄. 없으면 null
+const stored = async (env, name) => {
+  const key = `s:${env.SITE_REF}:${name}`; if (checked.size > 500) checked.clear();
+  let f = await env.KV.getWithMetadata(key, { type: 'arrayBuffer', cacheTtl: 60 }); if (!f.value || !f.metadata) f = null;
+  if (Date.now() - (checked.get(key) || 0) >= FRESH) return latest(env, name, key, f);
+  return f || latest(env, name, key, null).catch(() => null);
+};
+// 주보 관리자에서 "홈페이지에 올리기"를 누른 내용. KV의 pub(주보 하나)와 pub:pdf:<날짜>에 두고, 저장소의 파일보다 새 것이면 이것을 먼저 보여 줌
+// GitHub의 import-bulletin.yml이 같은 내용을 저장소에 옮기면(publishId가 같아지면) 다시 저장소 파일을 보여 줌. 그 뒤에 저장소에서 직접 고친 것이 가려지지 않게 하려는 것
+const PUB = ['news', 'preview', 'events'].map((x) => `data/${x}.json`);
+const live = async (env, name) => {
+  const day = /^bulletins\/(\d{4}-\d\d-\d\d)\.pdf$/.exec(name);
+  if (day) { const g = await env.KV.getWithMetadata('pub:pdf:' + day[1], { type: 'arrayBuffer', cacheTtl: 60 }); if (g.value && g.metadata) return { ...g, now: true }; }
+  if (!PUB.includes(name)) return stored(env, name);
+  const [f, pub] = await Promise.all([stored(env, name), env.KV.get('pub', { type: 'json', cacheTtl: 60 })]);
+  if (!pub?.files?.[name] || f && (JSON.parse(new TextDecoder().decode(f.value)).publishId || 0) >= pub.id) return f;
+  return { value: enc.encode(JSON.stringify(pub.files[name], null, 2) + '\n'), metadata: { tag: `"pub-${pub.id}"` } };
+};
 const site = async (req, env, url) => {
   const plain = (t, status) => new Response(`<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>늘좋은교회</title><body style="font:20px/1.7 sans-serif;background:#faf8f4;color:#201e1b;text-align:center;padding:4rem 1rem;word-break:keep-all"><p>${t}</p><p><a style="color:#2c493e;font-weight:700" href="/">늘좋은교회 홈으로 가기</a></p>`, { status, headers: { ...OPEN, 'Content-Type': KINDS.html, 'Cache-Control': 'no-store' } });
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405, headers: { ...OPEN, Allow: 'GET, HEAD' } });
@@ -144,15 +162,51 @@ const site = async (req, env, url) => {
   const page = p.replace(/\.html$/, ''), to = page === 'index' ? '/' : page !== p && PAGE_NAMES.includes(page) ? '/' + page : ''; if (to) return new Response(null, { status: 307, headers: { ...OPEN, Location: to + url.search } });
   const name = p === '' ? 'index.html' : PAGE_NAMES.includes(p) ? p + '.html' : p === 'favicon.svg' || /^(css|js|images|data|bulletins)\/[^\\?#%]+$/.test(p) && !p.split('/').some((x) => !x || x[0] === '.') ? p : '', kind = KINDS[name.split('.').pop()];
   if (!name || !kind) return plain('없는 주소예요.', 404);
-  const key = `s:${env.SITE_REF}:${name}`; if (checked.size > 500) checked.clear();
-  let f = await env.KV.getWithMetadata(key, { type: 'arrayBuffer', cacheTtl: 60 }); if (!f.value || !f.metadata) f = null;
-  const fresh = Date.now() - (checked.get(key) || 0) < FRESH;
-  if (!fresh) try { f = await latest(env, name, key, f); } catch (e) { console.error(String(e)); return plain('잠시 뒤에 다시 열어 주세요.', 503); }
-  else if (!f) f = await latest(env, name, key, null).catch(() => null);
+  let f; try { f = await live(env, name); } catch (e) { console.error(String(e)); return plain('잠시 뒤에 다시 열어 주세요.', 503); }
   if (!f) return plain('없는 주소예요.', 404);
-  const headers = { ...OPEN, 'Content-Type': kind, ETag: f.metadata.tag, 'Cache-Control': /^(images|bulletins)\//.test(name) ? 'public, max-age=3600' : 'no-cache' };
+  const headers = { ...OPEN, 'Content-Type': kind, ETag: f.metadata.tag, 'Cache-Control': !f.now && /^(images|bulletins)\//.test(name) ? 'public, max-age=3600' : 'no-cache' };
   if ((req.headers.get('If-None-Match') || '').includes(f.metadata.tag)) return new Response(null, { status: 304, headers });
   return new Response(req.method === 'HEAD' ? null : f.value, { headers });
+};
+
+// 관리자 화면이 보낸 주보 내용을 홈페이지 파일 모양으로 만듦. 헌금 계좌와 지난 주보 목록은 받지 않고 지금 홈페이지의 것을 그대로 씀
+const DAY = /^\d{4}-\d\d-\d\d$/, okDay = (d) => DAY.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+const shift = (d, n) => new Date(Date.parse(d) + n * DAYS).toISOString().slice(0, 10), ko = (d) => { const [y, m, n] = d.split('-').map(Number); return `${y}년 ${m}월 ${n}일`; };
+const word = (v, n = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n), some = (a, n) => (Array.isArray(a) ? a : []).slice(0, n).filter((x) => x && typeof x === 'object');
+const PARTS = [['sun-1', '주일 1부 예배', '주일 오전 09:00'], ['sun-2', '주일 2부 예배', '주일 오전 11:00'], ['sun-3', '주일 3부 예배', '주일 오후 02:00']];
+export const calendarUrl = (e) => {
+  const t = /(오전|오후)\s*(\d{1,2}):(\d\d)/.exec(e.timeLabel), day = (d) => d.replaceAll('-', ''), last = e.endDate || e.date; let dates = `${day(e.date)}/${day(shift(last, 1))}`;
+  if (t) { const at = (min) => new Date(Date.parse(e.date) + min * 60000).toISOString().replace(/[-:]/g, '').slice(0, 15), from = ((t[2] % 12) + (t[1] === '오후' ? 12 : 0)) * 60 + Number(t[3]); dates = `${at(from)}/${at(from + 90)}`; }
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `[늘좋은교회] ${e.title}`, dates, ctz: 'Asia/Seoul', location: e.location, details: e.note });
+};
+export const compose = (base, b, id) => {
+  const [news, preview, events] = PUB.map((n) => base[n]), today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), next = shift(b.date, 7), month = Number(next.slice(5, 7)) + '월', old = news.bulletin || {};
+  const past = [...(old.date && old.pdfUrl ? [{ date: old.date, label: ko(old.date) + ' 주보', pdfUrl: old.pdfUrl }] : []), ...(news.pastBulletins || [])].filter((x, i, a) => x.date < b.date && a.findIndex((y) => y.date === x.date) === i).sort((x, y) => (x.date < y.date ? 1 : -1)).slice(0, 12);
+  const said = some(b.announcements, 40).map((x) => ({ category: word(x.category, 20) || '안내', title: word(x.title), summary: word(x.summary, 2000), detail: word(x.detail, 4000) })).filter((x) => x.title).map((x, i) => ({ id: `news-${i + 1}`, category: x.category, date: b.date, title: x.title, summary: x.summary, detail: x.detail }));
+  const roles = some(b.roles, 10).map((x) => ({ role: word(x.role, 40), people: word(x.people, 400) })).filter((x) => x.role && x.people);
+  const services = PARTS.map(([sid, part, time], i) => { const x = some(b.services, 3)[i] || {}, now = { id: sid, part, time, title: word(x.title), scripture: word(x.scripture), preacher: word(x.preacher, 60) || '김완식 담임목사' }, was = preview.date === b.date && (preview.services || []).find((s) => s.id === sid && s.scripture === now.scripture); return { ...was, ...now }; });
+  const names = new Map(), list = some(b.events, 40).filter((e) => okDay(e.date) && word(e.title)).map((e) => { const end = okDay(e.endDate) && e.endDate > e.date ? e.endDate : '', day = 'evt-' + e.date.replaceAll('-', ''), n = (names.get(day) || 0) + 1; names.set(day, n); return { id: day + (n > 1 ? '-' + n : ''), date: e.date, ...(end && { endDate: end }), dateLabel: word(e.dateLabel, 60), timeLabel: word(e.timeLabel, 40) || '시간 추후 안내', category: word(e.category, 40) || '교회 일정', title: word(e.title), location: word(e.location), note: word(e.note, 400) }; });
+  // 구글 캘린더에서 온 일정과, 주보 날짜 전이지만 아직 끝나지 않은 일정은 남김
+  const stay = (events.pastoralSchedule || []).filter((e) => { const end = e.endDate || e.date; return String(e.id).startsWith('gcal-') ? end >= today : end >= today && end < b.date; }).filter((e) => !list.some((x) => x.date === e.date && x.title === e.title));
+  return {
+    'data/news.json': { ...news, publishId: id, updatedAt: today, weekLabel: word(b.weekLabel, 60) || ko(b.date) + ' 주보', bulletin: { date: b.date, pdfUrl: `bulletins/${b.date}.pdf` }, announcements: said, nextWeekVolunteers: { serviceDate: `다음 주 (${ko(next)}) 및 ${month} 봉사자`, roles: roles.length ? roles : [{ role: '안내', people: '주보에서 확인해 주세요.' }] }, pastBulletins: past },
+    'data/preview.json': { publishId: id, date: b.date, services },
+    'data/events.json': { ...events, publishId: id, updatedAt: today, pastoralSchedule: [...stay, ...list].map((e) => ({ ...e, googleCalendarUrl: calendarUrl(e) })).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)) },
+  };
+};
+const publish = async (req, env, by, get) => {
+  if (!env.KV || !env.SITE_REF) return json({ error: 'nosite' }, 404);
+  const base = {}; for (const n of PUB) { const f = await live(env, n); if (!f) return json({ error: 'site' }, 503); base[n] = JSON.parse(new TextDecoder().decode(f.value)); }
+  if (get) return json(base);
+  if (Number(req.headers.get('Content-Length') || 0) > 9e6) return json({ error: 'long' }, 413);
+  let b, pdf; try { const f = await req.formData(); b = JSON.parse(f.get('data')); pdf = await f.get('pdf').arrayBuffer(); } catch { return json({ error: 'json' }, 400); }
+  if (!b || !okDay(b.date) || !some(b.services, 3).some((x) => word(x.title))) return json({ error: 'json' }, 400);
+  if (pdf.byteLength > 8e6 || new TextDecoder().decode(pdf.slice(0, 5)) !== '%PDF-') return json({ error: 'pdf' }, 400);
+  if (b.date < (base[PUB[0]].bulletin?.date || '') && !b.older) return json({ error: 'older' }, 409);
+  const id = Math.max(Date.now(), 1 + Math.max(...PUB.map((n) => base[n].publishId || 0)));
+  await env.KV.put('pub:pdf:' + b.date, pdf, { metadata: { tag: `"${(await sha(pdf)).slice(0, 32)}"` } });
+  await env.KV.put('pub', JSON.stringify({ id, by, files: compose(base, b, id) }));
+  return json({ ok: 1, id });
 };
 
 export default {
@@ -176,11 +230,12 @@ export default {
       if (get && path === '') {
         const seed = await first(); if (!seed?.sample) return me.owner ? go('/admin/people#first') : new Response('관리자가 아직 주보 내용을 넣지 않았어요. 잠시 뒤에 다시 열어 주세요.', { headers: { ...SAFE, 'Content-Type': 'text/plain; charset=utf-8' } });
         const n = random(16), t = new TextDecoder().decode(await file(env, 'index.html'));
-        const put = { __NONCE__: n, '"__SAMPLE__"': embed(seed.sample), '"__OWN__"': embed(seed.own || {}), '"__ME__"': embed({ name: me.name, owner: !!me.owner }) };
+        const put = { __NONCE__: n, '"__SAMPLE__"': embed(seed.sample), '"__OWN__"': embed(seed.own || {}), '"__ME__"': embed({ name: me.name, owner: !!me.owner, site: !!(env.KV && env.SITE_REF) }) };
         return html(t.replace(/__NONCE__|"__(?:SAMPLE|OWN|ME)__"/g, (k) => put[k]), n);
       }
       if (get && NAMES.includes(path)) return new Response(await file(env, path), { headers: { ...SAFE, 'Content-Type': TYPES[path.split('.').pop()], 'Cache-Control': 'private, max-age=' + (path.startsWith('fonts/') ? 604800 : 0) } });
       if (get && path === 'people') { if (!me.owner) return go('/admin/'); const n = random(16); return html(page(path, n), n); }
+      if (path === 'api/publish' && (get || req.method === 'POST')) return publish(req, env, me.name, get);
       if (path === 'api/revs' && get) return json(await office.revs());
       if (path === 'api/people') {
         if (!me.owner) return json({ error: 'owner' }, 403); if (get) return json(await office.people());

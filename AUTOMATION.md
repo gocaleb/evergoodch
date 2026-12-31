@@ -19,6 +19,8 @@ API 키 없이 YouTube 공식 RSS 피드만으로 최신 설교를 가져옵니�
 
 ## 2. 주보 PDF 업로드 & 자동 파싱 (`parse-bulletin.yml`)
 
+> **2027년 새 주보부터는 이 방법을 쓰지 않습니다.** 주보 관리자의 "홈페이지에 올리기" 버튼을 쓰고, `import-bulletin.yml`이 저장소로 옮깁니다([설명](bulletin-admin/README.md)). 아래는 예전 모양의 주보 PDF에만 맞습니다.
+
 1. GitHub 웹(또는 모바일 앱)에서 `bulletins/` 폴더로 들어가 **`YYYY-MM-DD.pdf`** (예: `2027-01-03.pdf`) 파일을 업로드하고 `main`에 커밋합니다.
 2. `Parse Weekly Bulletin PDF` 워크플로우가 자동 실행되어 `data/news.json`과 `data/preview.json`(말씀 미리 보기)을 갱신합니다.
 3. **자동 추출 항목:**
