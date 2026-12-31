@@ -561,7 +561,6 @@ def build_volunteer_section(volunteers: list[dict], bulletin_date: str) -> dict:
 
     return {
         "serviceDate": f"다음 주 ({format_korean_date(next_sunday.strftime('%Y-%m-%d'))}) 및 {month} 봉사자",
-        "privacyNote": f"주보에 게시된 다음 주 및 {month} 예배 봉사자 안내입니다.",
         "roles": [{"role": label(v["role"]), "people": v["people"]} for v in volunteers]
         or [{"role": "안내", "people": "주보에서 확인해 주세요."}],
     }

@@ -595,8 +595,7 @@ function renderOfferingCards(containers, offering) {
   const html = `
     <div class="offering-box">
       <div>
-        <p class="eyebrow">Online Offering</p>
-        <h2 style="font-size: 1.35rem; margin-top: 0.3rem;">온라인 헌금 계좌 안내</h2>
+        <h2 style="font-size: 1.35rem;">온라인 헌금 계좌 안내</h2>
         <p class="section-lead" style="margin-top: 0.35rem;">${escapeHtml(offering.guide || '')}</p>
       </div>
       <div class="offering-grid">
@@ -821,7 +820,7 @@ async function initNewsAndEvents() {
       if (volunteersBody && newsData.nextWeekVolunteers) {
         const v = newsData.nextWeekVolunteers;
         if (volunteersMeta) {
-          volunteersMeta.textContent = `${v.serviceDate} · ${v.privacyNote}`;
+          volunteersMeta.textContent = v.serviceDate;
         }
         volunteersBody.innerHTML = (v.roles || [])
           .map(
@@ -877,7 +876,7 @@ async function initNewsAndEvents() {
                 ${
                   evt.googleCalendarUrl
                     ? `<a class="youtube-link" href="${escapeHtml(evt.googleCalendarUrl)}" target="_blank" rel="noopener noreferrer">구글 캘린더 ↗</a>`
-                    : `<a class="youtube-link" href="${escapeHtml(eventsData.icsUrl || 'data/evergoodch.ics')}" download="evergoodch-schedule.ics">.ics 저장 ↓</a>`
+                    : `<a class="youtube-link" href="${escapeHtml(eventsData.icsUrl || 'data/evergoodch.ics')}" download="evergoodch-schedule.ics">내 휴대폰 달력에 저장 ↓</a>`
                 }
               </td>
             </tr>
