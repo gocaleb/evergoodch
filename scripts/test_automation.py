@@ -23,6 +23,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR / "scripts"))
 
 import generate_calendar  # noqa: E402
+import import_published  # noqa: E402
 import parse_bulletin  # noqa: E402
 import sync_youtube  # noqa: E402
 
@@ -588,6 +589,47 @@ class AutomationTests(unittest.TestCase):
             # 시각이 정해지지 않은 일정은 종일 일정으로 (종료일은 다음 날)
             self.assertIn("DTSTART;VALUE=DATE:20270118\nDTEND;VALUE=DATE:20270123", ics_text)
             self.assertIn("DTSTART;TZID=Asia/Seoul:20261231T230000", ics_text)
+
+    def test_import_published_bulletin(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root, data = Path(tmp), Path(tmp) / "data"
+            data.mkdir()
+            put = lambda name, value: (data / name).write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+            get = lambda name: json.loads((data / name).read_text(encoding="utf-8"))
+            service = {"id": "sun-1", "part": "주일 1부 예배", "time": "", "preacher": "김완식 담임목사"}
+            put("news.json", {"offering": {"accounts": ["원래 계좌"]}, "bulletin": {"date": "2020-01-05"}})
+            put("preview.json", {"date": "2020-01-05", "services": [{**service, "title": "지난 말씀", "scripture": "요한복음 1장 1절"}]})
+            put("events.json", {"pastoralSchedule": []})
+            put("sermons.json", {"currentSunday": {"date": "2019-12-29", "services": []}, "archive": []})
+
+            new = {**service, "title": "새 말씀", "scripture": "로마서 1장 1절"}
+            url = "bulletins/2020-01-12.pdf"
+            site = {
+                "data/news.json": {"publishId": 5, "offering": {"accounts": ["바뀐 계좌"]}, "bulletin": {"date": "2020-01-12", "pdfUrl": url}},
+                "data/preview.json": {"publishId": 5, "date": "2020-01-12", "services": [new]},
+                "data/events.json": {"publishId": 4, "pastoralSchedule": []},
+            }
+            fetch = lambda path: b"%PDF-1.7" if path == url else json.dumps(site[path]).encode()
+
+            with self.assertRaises(ValueError):  # 파일이 아직 다 바뀌지 않았으면 하나도 옮기지 않음
+                import_published.import_published(root, fetch)
+            self.assertNotIn("publishId", get("news.json"))
+
+            site["data/events.json"]["publishId"] = 5
+            self.assertEqual(import_published.import_published(root, fetch), "2020-01-12")
+            self.assertEqual(get("news.json")["offering"], {"accounts": ["원래 계좌"]})
+            self.assertEqual(get("sermons.json")["currentSunday"]["services"][0]["title"], "지난 말씀")
+            self.assertTrue((root / url).read_bytes().startswith(b"%PDF-"))
+            self.assertEqual(import_published.import_published(root, fetch), "")
+
+            # 주일이 지나 '말씀 보기'로 옮겨진 뒤에 제목을 고쳐 다시 올린 경우
+            put("sermons.json", {"currentSunday": {"date": "2020-01-12", "services": [{**new, "youtubeUrl": "영상"}]}, "archive": []})
+            for name in ("news", "preview", "events"):
+                site[f"data/{name}.json"]["publishId"] = 6
+            site["data/preview.json"]["services"] = [{**new, "title": "고친 말씀"}]
+            import_published.import_published(root, fetch)
+            fixed = get("sermons.json")["currentSunday"]["services"][0]
+            self.assertEqual((fixed["title"], fixed["youtubeUrl"]), ("고친 말씀", "영상"))
 
 
 if __name__ == "__main__":

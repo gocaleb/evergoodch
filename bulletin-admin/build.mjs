@@ -21,12 +21,20 @@ export const build = () => {
   R('/*OWN*/{}', '"__OWN__"'); R('const local=true?', 'const local=false?'); R('const ONE=true,', 'const ONE=false,');
   R('localStorage', 'adminBox', s.split('localStorage').length - 1);
   R("API='https://evergood-bulletin-english.gocaleb.workers.dev/'", "API='/admin/api/translate'");
-  R('<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>\n<script src="pdf.js"></script>\n<script>\n', '<script nonce="__NONCE__" src="qrcode.js"></script>\n<script nonce="__NONCE__" src="pdf.js"></script>\n<script nonce="__NONCE__" src="store.js"></script>\n<script nonce="__NONCE__">\n');
+  R('<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>\n<script src="pdf.js"></script>\n<script>\n', '<script nonce="__NONCE__" src="qrcode.js"></script>\n<script nonce="__NONCE__" src="pdf.js"></script>\n<script nonce="__NONCE__" src="store.js"></script>\n<script nonce="__NONCE__" src="publish.js"></script>\n<script nonce="__NONCE__">\n');
   R('<button class="btn" id="evnew">새 순서지 만들기</button></div>', '<button class="btn" id="evnew">새 순서지 만들기</button><a class="btn" id="ad-p" href="/admin/people">담당자 관리</a><button type="button" class="btn" id="ad-o">로그아웃</button></div>');
   R('</style></head>\n<body data-tab', `a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}a.btn[hidden]{display:none}
 #adbar{position:fixed;left:12px;right:12px;bottom:84px;z-index:30;max-width:560px;margin:0 auto;padding:14px 16px;background:var(--pn);color:var(--ink);border:3px solid var(--tm,#234438);border-radius:10px;box-shadow:0 6px 24px #0006;font-size:17px}#adbar[hidden]{display:none}#adbar p{margin:0 0 10px;font-weight:600}#adbar div{display:flex;flex-wrap:wrap;gap:8px}#adbar .btn{min-height:48px}
+#pub{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:12px;background:var(--pn);color:var(--ink);font-size:17px;line-height:1.55}#pub::backdrop{background:#000a}#pub>div{padding:20px;display:grid;gap:14px}#pub h2{margin:0;font-size:23px}#pub h3{margin:0 0 4px;font-size:19px}#pub p{margin:0}#pub ul{margin:0;padding:0;list-style:none}#pub li{padding:9px 0;border-top:1px solid var(--ln)}#pub li b{display:block}#pub section>.none{color:var(--mut)}#pub .warn{border:2px solid var(--nd);background:var(--ndb);border-radius:8px;padding:10px 14px}#pub .warn li{border:0;padding:2px 0}#pub label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}#pub input{min-height:48px;padding:0 10px;font-size:17px;border:1px solid var(--ln);border-radius:6px;background:var(--fld);color:inherit}#pub .do{position:sticky;bottom:0;background:var(--pn);padding:12px 0 calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;gap:10px}#pub .btn{min-height:50px;font-size:17px}#pub .do .main{flex:1 1 220px}#pub .err{color:var(--bad);font-weight:600}#pub .err:empty{display:none}
 </style></head>
 <body data-tab`);
+
+  // 홈페이지에 올리기 (2026-12-31 사용자 요청): 화면과 보내는 일은 publish.js가 맡고, 여기서는 단추와 주보 내용을 연결함
+  R('<button class="btn" id="mk-en">영어 주보 만들기</button>', '<button class="btn" id="mk-en">영어 주보 만들기</button><button class="btn go" id="mk-pub" hidden>홈페이지에 올리기</button>');
+  R('aria-controls="gt">PDF 받기</button>', 'aria-controls="gt">PDF · 올리기</button>');
+  R('body.ev :is(#bmain,#pickdoc,#new,#print,#book,#mk-en)', 'body.ev :is(#bmain,#pickdoc,#new,#print,#book,#mk-en,#mk-pub)');
+  R('if(ONE){startOne();', `adminPublish({doc:()=>doc,same,issue,checks,ready:()=>ready,pdf:async()=>{enOff();flush();if(!$('#sheets').offsetParent)tab('view');else draw();await document.fonts.ready;await new Promise(r=>setTimeout(r,60));return makePDF({pages:[...document.querySelectorAll('#sheets .pg')],title:'늘좋은교회 주보 '+doc.date,sheets:Array.from({length:8},(_,n)=>({w:W4,h:H4,cells:[{n,x:0,y:0,s:1}]}))})}});
+if(ONE){startOne();`);
 
   // 표지: 새로 그리기는 준비 중으로 알리고, 그려 둔 표지에서 고름 (2026-12-30 사용자 결정)
   cut('<span>이번 주 표지 샘플</span>', '</div>', '<span>표지 모음</span><p class="hint">그려 둔 표지에서 고르세요. 아래 "절기별 그림"에서 골라도 돼요.</p>');
@@ -43,7 +51,7 @@ export const build = () => {
   R("(v.savedAt||0)>=(got[q.id].savedAt||0)))got[q.id]=v});", "(v.savedAt||0)>=(got[q.id].savedAt||0)))got[q.id]=v;else if(okId(q.id))up.push(q.id)});");
   return s;
 };
-const FILES = { 'index.html': ['bulletin-admin/app/index.html', 'text/html'], 'store.js': ['bulletin-admin/store.js', 'text/javascript'], 'qrcode.js': ['bulletin-admin/app/qrcode.js', 'text/javascript'], 'pdf.js': ['jubo-demo/pdf.js', 'text/javascript'], ...Object.fromEntries(['regular', 'semibold', 'bold', 'serif'].map((f) => [`fonts/${f}.woff`, [`jubo-demo/fonts/${f}.woff`, 'font/woff']])) };
+const FILES = { 'index.html': ['bulletin-admin/app/index.html', 'text/html'], 'store.js': ['bulletin-admin/store.js', 'text/javascript'], 'publish.js': ['bulletin-admin/publish.js', 'text/javascript'], 'qrcode.js': ['bulletin-admin/app/qrcode.js', 'text/javascript'], 'pdf.js': ['jubo-demo/pdf.js', 'text/javascript'], ...Object.fromEntries(['regular', 'semibold', 'bold', 'serif'].map((f) => [`fonts/${f}.woff`, [`jubo-demo/fonts/${f}.woff`, 'font/woff']])) };
 export const app = (commit) => ({ commit, files: Object.fromEntries(Object.entries(FILES).map(([k, [from, type]]) => [k, { from, type: type.startsWith('text') ? type + '; charset=utf-8' : type, sha: createHash('sha256').update(read(from)).digest('hex') }])) });
 
 const SITE = ['index', 'about', 'sermons', 'preview', 'news', 'gallery', 'welcome'].map((f) => f + '.html').concat('favicon.svg', '_redirects', 'css', 'js', 'images', 'data', 'bulletins');

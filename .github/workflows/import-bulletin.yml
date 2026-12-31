@@ -1,0 +1,42 @@
+name: Import Published Bulletin
+
+# 주보 관리자의 "홈페이지에 올리기"로 올린 내용을 저장소에 옮깁니다. 홈페이지에는 올린 즉시 나오므로 조금 늦어도 괜찮습니다.
+on:
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write # 옮긴 뒤 영어 번역을 시작하게 함
+
+concurrency:
+  group: import-bulletin
+  cancel-in-progress: false
+
+jobs:
+  import-bulletin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # GitHub 서버에 있는 파이썬을 그대로 씁니다. 하루에 여러 번 돌기 때문에 준비 시간을 줄입니다.
+      - name: Import published bulletin
+        run: python3 scripts/import_published.py
+
+      - name: Commit, push and start translation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain data/news.json)" ]; then exit 0; fi
+          python3 scripts/generate_calendar.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data bulletins
+          git commit -m "chore(news): import bulletin published from admin"
+          git pull --rebase origin main
+          git push
+          gh workflow run translate-en.yml --ref main
