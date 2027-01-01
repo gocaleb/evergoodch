@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "youtubeChannelUrl": "https://www.youtube.com/@EverGoodChurch",
   "liveStreamLabel": "주일예배 온라인 생방송 (YouTube)",
   "currentSunday": {
@@ -54,6 +54,16 @@
     ]
   },
   "archive": [
+    {
+      "id": "yt--chvt0XCjtc",
+      "date": "2027-01-01",
+      "part": "금요기도회",
+      "title": "열방의 역사의 주인",
+      "scripture": "이사야 18장 1–7절",
+      "preacher": "김완식 담임목사",
+      "youtubeUrl": "https://www.youtube.com/watch?v=-chvt0XCjtc",
+      "summary": "열방의 역사의 주인(이사야 18:1~7)"
+    },
     {
       "id": "yt-xIdLF9sVwI0",
       "date": "2026-12-31",
@@ -213,16 +223,6 @@
       "preacher": "김완식 담임목사",
       "youtubeUrl": "https://www.youtube.com/watch?v=arcGE0kl9xs",
       "summary": "\"자고(自高)한 생각을 버리고 하나님만 높이자!\" (이사야 2:12~22)"
-    },
-    {
-      "id": "yt-ZUEa1I1umD8",
-      "date": "2026-12-06",
-      "part": "주일 2부 예배",
-      "title": "오직 예수 그리스도께 생각을 고정시켜라!",
-      "scripture": "히브리서 3장 1–6절",
-      "preacher": "김완식 담임목사",
-      "youtubeUrl": "https://www.youtube.com/watch?v=ZUEa1I1umD8",
-      "summary": "\"오직 예수 그리스도께 생각을 고정시켜라!\" (히브리서 3:1~6)"
     }
   ],
   "youtubeChannelId": "UCNGH64ZQv0BFFgNmJsFX-qQ"
