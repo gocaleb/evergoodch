@@ -8,11 +8,12 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-kr@5.2.8/700.css">
 <style id="paper">
 html,.pg,.pg *{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* 인쇄되는 주보 */
+/* 인쇄되는 주보. 좌우 여백은 10mm(접으면 7.1mm) */
+.pg{--l:10mm;--r:10mm}
 @page{size:210mm 297mm;margin:0}
 .pg,.pg *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-.pg{width:210mm;height:297mm;padding:10mm 12mm 15mm;position:relative;overflow:hidden;background:#fff;color:#161614;font:400 12.5pt/1.5 Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:break-word;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pg .foot{position:absolute;left:12mm;right:12mm;bottom:7.5mm;font-size:12.5pt;line-height:1.3;color:#4d524d}
+.pg{width:210mm;height:297mm;padding:11mm var(--r) 17mm var(--l);position:relative;overflow:hidden;background:#fff;color:#161614;font:400 12.5pt/1.5 Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:break-word;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg .foot{position:absolute;left:var(--l);right:var(--r);bottom:10mm;font-size:12.5pt;line-height:1.3;color:#4d524d}
 .pg .foot.r{text-align:right}
 .pg h1,.pg h2,.pg .s{font-family:"Noto Serif KR",Batang,serif;font-weight:700}
 .pg h1{font-size:23pt;line-height:1.2;color:var(--g)}
@@ -40,7 +41,7 @@ html,.pg,.pg *{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pg .svc span{font-size:13pt;font-weight:600}
 .pg .ln{height:9.5mm;border-bottom:.25mm solid #aeb6ae}
 .pg .opt{padding:12mm 0 6mm;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}.pg .mt{font-size:44pt;line-height:1.42;color:var(--g);white-space:nowrap;letter-spacing:-.02em}
-.pg .sv{position:absolute;left:12mm;right:12mm;bottom:15mm}.pg .sv h1{font-size:20.5pt;margin-bottom:1mm}
+.pg .sv{position:absolute;left:var(--l);right:var(--r);bottom:17.5mm}.pg .sv h1{font-size:20.5pt;margin-bottom:1mm}
 .pg .evg{display:grid;grid-template-columns:calc(19.7mm/var(--z,1)) 1fr;padding:1.6mm 0;font-size:min(14.8pt,calc(15.4pt/var(--z,1)));line-height:1.36}.pg .evg+.evg{border-top:.25mm solid #c9cfc8}.pg .evg>b{font-weight:700;margin:0}
 .pg .evg>div{display:grid;grid-auto-flow:column;grid-template-columns:max-content 1fr max-content 1fr;gap:1mm calc(3.2mm/var(--z,1))}.pg .evg p{margin:0;grid-column:span 2;display:grid;grid-template-columns:subgrid}.pg .evg p>span{color:#4d524d;white-space:nowrap}.pg .evg p>b{font-weight:600}
 .pg .memo{overflow:hidden;flex:1}
@@ -58,7 +59,7 @@ html,.pg,.pg *{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .evp .er{border-top:0;border-bottom:.25mm solid #c9cfc8;grid-template-columns:38mm 1fr auto}.evp .er>:nth-child(2){font-weight:600}
 .evp .en1{padding:1.8mm 0;font-size:15pt;line-height:1.45}.evp .en1 b{font-size:16pt;color:var(--g)}.evp .ly{font-size:15.5pt;line-height:1.55}.evp .ln{height:12mm}
 .evp .mo{text-align:center;padding:6mm 0;font-size:15pt;font-weight:600;color:var(--o)}.evp .mo .s{font-size:25pt;line-height:1.4;color:var(--g);margin:1.5mm 0}
-.evp .ef{position:absolute;left:12mm;right:12mm;bottom:12mm;border-top:.6mm solid var(--g);padding-top:3.5mm;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;font-size:14.5pt;line-height:1.5}.evp .ef .s{font-size:20pt;color:var(--g)}.evp .eq{text-align:center;font-weight:700;line-height:1.3}
+.evp .ef{position:absolute;left:var(--l);right:var(--r);bottom:12mm;border-top:.6mm solid var(--g);padding-top:3.5mm;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;font-size:14.5pt;line-height:1.5}.evp .ef .s{font-size:20pt;color:var(--g)}.evp .eq{text-align:center;font-weight:700;line-height:1.3}
 .evp.a4 h1{font-size:18pt}.evp.a4 .ln{height:10mm}.evp.a4 .ef{font-size:12.5pt;padding-top:2.5mm;bottom:9mm}.evp.a4 .ef .s{font-size:16pt}.evp.a4 .mo .s{font-size:21pt}
 .pg .dj{line-height:1.55}.pg .dj b{font-size:14.63pt}
 </style>
@@ -249,15 +250,15 @@ const look=d=>{const t=T[themeOf(d)],x=chosen(d);return x?{...t,g:x.g,o:x.o,p:x.
 const pic=(x,st)=>`<img alt="" src="data:image/svg+xml,${encodeURIComponent(x.svg).replace(/'/g,'%27')}" style="display:block;${st}">`;
 const drawn=(d,x)=>{const c=d.church,dt=D(d.date),L=LAY[x.lay],k=themeOf(d),box=(z,b,st)=>`<div style="position:absolute;color:${z.c};${z.p?`background:${z.p};`:''}${st}">${b}</div>`;
  return `<section class="pg" data-sec="s1" style="padding:0">${pic(x,'position:absolute;left:0;top:0;width:210mm;height:297mm')}
-${box(x.z[0],`<div class="s" style="font-size:25pt;line-height:1.1">늘좋은교회</div><div data-go="day" style="text-align:right;font-size:16pt;line-height:1.4;font-weight:600">${dt.getFullYear()}년 ${md(dt)}<br><span style="font-weight:400;font-size:14pt">${issue(d.date)}</span></div>`,'left:0;right:0;top:0;padding:14mm 12mm 4mm;display:flex;justify-content:space-between;align-items:flex-end')}
+${box(x.z[0],`<div class="s" style="font-size:25pt;line-height:1.1">늘좋은교회</div><div data-go="day" style="text-align:right;font-size:16pt;line-height:1.4;font-weight:600">${dt.getFullYear()}년 ${md(dt)}<br><span style="font-weight:400;font-size:14pt">${issue(d.date)}</span></div>`,'left:0;right:0;top:0;padding:14mm var(--r) 4mm var(--l);display:flex;justify-content:space-between;align-items:flex-end')}
 ${box(x.z[1],`${k=='plain'?'':`<div style="font-size:17pt;font-weight:600;margin-bottom:2mm">${T[k].n}</div>`}<div class="s" style="font-size:41pt;line-height:1.28">${br(d.phrase||x.say)}</div>`,`left:${L.t[0]-6}mm;width:${L.t[2]+12}mm;top:${L.t[1]}mm;min-height:${L.t[3]}mm;padding:3mm 6mm;text-align:${L.al};display:flex;flex-direction:column;justify-content:${x.lay=='low'?'flex-end':'center'}`)}
-${box(x.z[2],`<div style="line-height:1.5">${esc(lines(c.motto).join(' '))}<br><span style="font-size:14pt">${esc(c.mottoRef)}</span></div><div style="font-size:18pt;font-weight:600;white-space:nowrap">담임목사 ${esc(c.pastor)}</div>`,'left:0;right:0;bottom:0;padding:4mm 12mm 12mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:15pt')}</section>`};
+${box(x.z[2],`<div style="line-height:1.5">${esc(lines(c.motto).join(' '))}<br><span style="font-size:14pt">${esc(c.mottoRef)}</span></div><div style="font-size:18pt;font-weight:600;white-space:nowrap">담임목사 ${esc(c.pastor)}</div>`,'left:0;right:0;bottom:0;padding:4mm var(--r) 12mm var(--l);display:flex;justify-content:space-between;align-items:flex-end;font-size:15pt')}</section>`};
 const BK='창세기 창,출애굽기 출,레위기 레,민수기 민,신명기 신,여호수아 수,사사기 삿,룻기 룻,사무엘상 삼상,사무엘하 삼하,열왕기상 왕상,열왕기하 왕하,역대상 대상,역대하 대하,에스라 스,느헤미야 느,에스더 에,욥기 욥,시편 시,잠언 잠,전도서 전,아가 아,이사야 사,예레미야 렘,예레미야애가 애,에스겔 겔,다니엘 단,호세아 호,요엘 욜,아모스 암,오바댜 옵,요나 욘,미가 미,나훔 나,하박국 합,스바냐 습,학개 학,스가랴 슥,말라기 말,마태복음 마,마가복음 막,누가복음 눅,요한복음 요,사도행전 행,로마서 롬,고린도전서 고전,고린도후서 고후,갈라디아서 갈,에베소서 엡,빌립보서 빌,골로새서 골,데살로니가전서 살전,데살로니가후서 살후,디모데전서 딤전,디모데후서 딤후,디도서 딛,빌레몬서 몬,히브리서 히,야고보서 약,베드로전서 벧전,베드로후서 벧후,요한일서 요일,요한이서 요이,요한삼서 요삼,유다서 유,요한계시록 계'.split(',').map(x=>x.split(' '));
 const shortRef=v=>{const m=String(v||'').trim().match(/^(\S+)\s*(\d+)\s*[장편]\s*(\d[\d\s,–~-]*)절$/),b=m&&BK.find(q=>q[0]==m[1]);return b?`${b[1]}${m[2]}:${m[3].replace(/\s/g,'')}`:String(v||'').trim()};
 // 표어가 길면 글자를 줄여 날짜와 겹치지 않고 그림도 밀지 않게 함
 const ems=v=>[...v].reduce((n,c)=>n+(/[가-힣]/.test(c)?.93:c==' '?.28:.52),0);
 const mottoTop=(c,sea)=>{const L=lines(c.motto).slice(0,2),ref=EN?String(c.mottoRef||''):shortRef(c.mottoRef),y=esc(c.mottoYear||''),pt=Math.min(EN?17:18.7,(EN?(sea?90:108):sea?118:128)*2.835/Math.max(...L.map((l,i)=>ems(l)+(!EN&&ref&&i==L.length-1?ems(` (${ref})`)*.8:0)),1)).toFixed(1);
- return `<div data-go="s9" style="position:absolute;left:12mm;top:5.8mm;color:var(--g)"><div style="font-size:15pt;font-weight:700;line-height:1.15;color:var(--o);margin-bottom:.6mm">${EN?`${y} Theme${ref?` (${esc(ref)})`:''}`:`${y?y+'년 ':''}표어`}</div><div class="s" style="font-size:${pt}pt;line-height:1.14;white-space:nowrap">${L.map(esc).join('<br>')}${!EN&&ref?` <span style="font:400 14.5pt/1 Pretendard,'Malgun Gothic',sans-serif;color:#333" class="mref">(${esc(ref)})</span>`:''}</div></div>`};
+ return `<div data-go="s9" style="position:absolute;left:var(--l);top:11.5mm;color:var(--g)"><div style="font-size:15pt;font-weight:700;line-height:1.15;color:var(--o);margin-bottom:.6mm">${EN?`${y} Theme${ref?` (${esc(ref)})`:''}`:`${y?y+'년 ':''}표어`}</div><div class="s" style="font-size:${pt}pt;line-height:1.14;white-space:nowrap">${L.map(esc).join('<br>')}${!EN&&ref?` <span style="font:400 14.5pt/1 Pretendard,'Malgun Gothic',sans-serif;color:#333" class="mref">(${esc(ref)})</span>`:''}</div></div>`};
 const coverOf=d=>d.cover=='art'?'art':d.cover=='front'?'front':['easter','xmas'].includes(themeOf(d))?'art':'front';
 const CROP={plain:22,newyear:58,passion:38,easter:58,barley:66,harvest:12,advent:48,xmas:84};
 // 1~3주는 1부와 2부 설교가 같고 그 달 마지막 주일에만 다름. 화면에서 직접 바꿀 수 있음
@@ -276,7 +277,7 @@ const outline=t=>lines(t).map(l=>{const k=l.match(/^(\(\d+\)|\d+[.)]|[*•-])\s*
  return `<div class="li" style="${['font-weight:700;color:var(--g);margin-top:1.8mm','font-weight:600;margin-top:.4mm','margin-left:3.5mm'][L]}"><span style="width:${L==2?6.2:5}mm">${k?k[1]:''}</span><span>${x}</span></div>`}).join('');
 const pages=(d,only)=>{const k=themeOf(d),t={...look(d)},F=k=='family'&&!look(d).x,x=t.x,c=d.church,S=talks(d),dt=D(d.date),nx=add(dt,7),tm=['오전 9시','오전 11시','오후 2시'];
  if(t.day)t.n=t.day(d.date);const hd=(x,ic)=>`<div class="hd"${F&&ic!=null?' style="position:relative"':''}><h1>${x}</h1><span>${F?'':k=='plain'?'':t.n}</span>${F&&ic!=null?`<svg viewBox="0 0 26 20" style="position:absolute;right:0;bottom:0;width:15.6mm;height:12mm">${MAY.icon[ic]}</svg>`:''}</div>`;
- const pg=(n,sec,b,ex='')=>`<section class="pg" data-sec="${sec}" ${ex}><div class="fit">${b}</div><i class="end"></i><div class="foot ${n%2?'r':''}">${n%2?`체험용 주보 &nbsp;${n}`:`${n}&nbsp; 체험용 주보 · 예시 내용`}</div>${F?`<div style="position:absolute;${n%2?'left':'right'}:12mm;bottom:6.5mm">${MAY.edge}</div>`:''}</section>`;
+ const pg=(n,sec,b,ex='')=>`<section class="pg" data-sec="${sec}" ${ex}><div class="fit">${b}</div><i class="end"></i><div class="foot ${n%2?'r':''}">${n%2?`체험용 주보 &nbsp;${n}`:`${n}&nbsp; 체험용 주보 · 예시 내용`}</div>${F?`<div style="position:absolute;${n%2?'left:var(--l)':'right:var(--r)'};bottom:9mm">${MAY.edge}</div>`:''}</section>`;
  const who=v=>esc(v).split(' · ').map(x=>x.replace(/^([123]부) (.*)$/,'<span class="pt">$1</span>$2')).map(x=>`<span style="white-space:nowrap">${x}</span>`).join(' &nbsp; ');
  const song=v=>br(v).replace(/^(\d+장) ?\((통) ?(\d+장)\) ?(.*)$/,'<b>$1</b> $4 <i>($2 $3)</i>').replace(/^(\d+장|교독문 ?\d+번|No\. \d+|Responsive Reading \d+)(?= |$)/,'<b>$1</b>');
  const rows=a=>{const q=a.filter(r=>r.s!=null||!r.off&&(r.v||r.p||r.k));let first=true;return q.map((r,i)=>{
@@ -291,23 +292,23 @@ const pages=(d,only)=>{const k=themeOf(d),t={...look(d)},F=k=='family'&&!look(d)
  const lead=v=>{const a=String(v||'').split(' · '),p=a.length>1||/목사$/.test(a[0])?a.pop():'';return [a.join(' · '),p]},ord=w=>/새벽/.test(w.k)?0:/금요|철야/.test(w.k)?2:1;
  const say=br(d.phrase||t.say||c.motto),motto=lines(c.motto).join(' ');
  const top=`<div style="display:flex;justify-content:space-between;align-items:flex-end"><div class="s" style="font-size:25pt;line-height:1.1;color:${t.bg?'inherit':'var(--g)'}">늘좋은교회</div><div data-go="day" style="text-align:right;font-size:16pt;line-height:1.4;font-weight:600">${dt.getFullYear()}년 ${md(dt)}<br><span style="font-weight:400;font-size:14pt">${issue(d.date)}</span></div></div>`;
- const bot=col=>`<div style="position:absolute;left:12mm;right:12mm;bottom:14mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:15pt;color:${col}"><div>${t.bg?`${esc(motto)}<br><span style="font-size:14pt">${esc(c.mottoRef)}</span>`:`대한예수교장로회 늘좋은교회<br><span style="font-size:14pt">창립일 2000년 7월 14일</span>`}</div><div style="font-size:18pt;font-weight:600;white-space:nowrap">담임목사 ${esc(c.pastor)}</div></div>`;
- const tops=d.news.filter(n=>String(n.f||'').trim()).slice(0,3),W84=`width:210mm;height:${F&&S.length<3?84:62}mm`;
- const front=()=>`<section class="pg" data-sec="s2" style="padding:0"><div style="position:absolute;right:12mm;top:3mm;font-size:13pt;color:#4d524d">체험용 · 성도 이름과 소식은 예시입니다</div><div style="padding:9mm 12mm 4mm;box-sizing:border-box;min-height:30.1mm;display:flex;justify-content:flex-end;align-items:flex-end">${mottoTop(c,k!='plain')}<div data-go="day" style="text-align:right;line-height:1.35"><div style="font-size:21pt;font-weight:700">${md(dt)} 주일</div><div style="font-size:15pt">${k=='plain'?'':`<b style="color:var(--o)">${t.n}</b> · `}${issue(d.date)}</div></div></div>
-${x?pic(x,`${W84};object-fit:cover;object-position:50% ${x.cy>=0&&x.cy<=100?+x.cy:LAY[x.lay].op}%`):F?`<svg viewBox="0 ${S.length<3?0:20} 210 ${S.length<3?84:62}" style="display:block;${W84}">${MAY.child}</svg>`:t.bg?`<svg viewBox="0 ${CROP[k]} 210 62" style="display:block;${W84};background:${t.bg}">${t.art(candles(d.date))}</svg>`:`<svg viewBox="0 ${CROP.plain} 176 52" style="display:block;${W84}">${t.art()}</svg>`}
-<div style="padding:4mm 12mm 0">${S.map((s,i)=>`<div style="display:grid;grid-template-columns:30mm 1fr;padding:${S.length>2?5.6:F?4.5:9.5}mm 0;${i?'border-top:.3mm solid #c9cfc8':''}"><div style="font-size:19pt;font-weight:700;color:var(--g);line-height:1.35">${s.p}<br><span style="font-size:15.5pt;font-weight:400;color:#333">${s.tm.join('<br>')}</span></div><div><div class="s" style="font-size:${S.length>2?24:27}pt;line-height:1.3;text-wrap:balance">${esc(s.title)}</div><div style="font-size:17pt;margin-top:.6mm">${esc(s.ref)}</div></div></div>`).join('')}</div>
-<div style="position:absolute;left:0;right:0;bottom:0;min-height:92mm;background:var(--g);color:#fff;padding:6.5mm 12mm 9mm;display:flex;flex-direction:column;justify-content:space-between"><div style="display:grid;grid-template-columns:1fr 31mm;gap:8mm"><div><div style="font-size:15.5pt;font-weight:600;margin-bottom:2mm">꼭 알아 두세요</div>${tops.map(n=>`<div style="margin-bottom:3mm"><div style="font-size:18.5pt;font-weight:700;line-height:1.3">${esc(n.t)}</div><div style="font-size:16pt;line-height:1.35">${esc(n.f)}</div></div>`).join('')||`<div style="font-size:14pt">자세한 소식은 3면에 있어요.</div>`}</div>${c.site&&qr(c.site)?`<div style="text-align:center;font-size:14.5pt;font-weight:600;line-height:1.35;padding-top:2mm"><div style="background:#fff;padding:2mm;width:31mm;height:31mm;margin-bottom:1.5mm">${qr(c.site)}</div><b>홈페이지</b><br>말씀 듣기</div>`:''}</div>
-<div style="border-top:.25mm solid #ffffff80;padding-top:3mm;display:flex;justify-content:space-between;align-items:baseline;font-size:14.5pt"><span>늘좋은교회</span><b style="font-size:15.5pt;font-weight:600;white-space:nowrap">담임목사 ${esc(c.pastor)}</b></div></div></section>`;
+ const bot=col=>`<div style="position:absolute;left:var(--l);right:var(--r);bottom:14mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:15pt;color:${col}"><div>${t.bg?`${esc(motto)}<br><span style="font-size:14pt">${esc(c.mottoRef)}</span>`:`대한예수교장로회 늘좋은교회<br><span style="font-size:14pt">창립일 2000년 7월 14일</span>`}</div><div style="font-size:18pt;font-weight:600;white-space:nowrap">담임목사 ${esc(c.pastor)}</div></div>`;
+ const tops=d.news.filter(n=>String(n.f||'').trim()).slice(0,3),W84=`width:190mm;margin-left:var(--l);height:${F&&S.length<3?84:62}mm`;
+ const front=()=>`<section class="pg" data-sec="s2" style="padding:0"><div style="position:absolute;right:var(--r);top:3mm;font-size:13pt;color:#4d524d">체험용 · 성도 이름과 소식은 예시입니다</div><div style="padding:14mm var(--r) 3.5mm var(--l);box-sizing:border-box;min-height:36mm;display:flex;justify-content:flex-end;align-items:flex-end">${mottoTop(c,k!='plain')}<div data-go="day" style="text-align:right;line-height:1.35"><div style="font-size:21pt;font-weight:700">${md(dt)} 주일</div><div style="font-size:15pt">${k=='plain'?'':`<b style="color:var(--o)">${t.n}</b> · `}${issue(d.date)}</div></div></div>
+${x?pic(x,`${W84};object-fit:cover;object-position:50% ${x.cy>=0&&x.cy<=100?+x.cy:LAY[x.lay].op}%`):F?`<svg viewBox="0 ${S.length<3?0:20} 210 ${S.length<3?84:62}" preserveAspectRatio="xMidYMid slice" style="display:block;${W84}">${MAY.child}</svg>`:t.bg?`<svg viewBox="0 ${CROP[k]} 210 62" preserveAspectRatio="xMidYMid slice" style="display:block;${W84};background:${t.bg}">${t.art(candles(d.date))}</svg>`:`<svg viewBox="0 ${CROP.plain} 176 52" preserveAspectRatio="xMidYMid slice" style="display:block;${W84}">${t.art()}</svg>`}
+<div class="f1" style="padding:4mm var(--r) 0 var(--l)">${S.map((s,i)=>`<div style="display:grid;grid-template-columns:30mm 1fr;padding:calc(${S.length>2?5.6:F?4.5:9.5}mm*var(--q,1)) 0;${i?'border-top:.3mm solid #c9cfc8':''}"><div style="font-size:calc(20.5pt*var(--q,1));font-weight:700;color:var(--g);line-height:1.35">${s.p}<br><span style="font-size:calc(16.5pt*var(--q,1));font-weight:400;color:#333">${s.tm.join('<br>')}</span></div><div><div class="s" style="font-size:calc(${S.length>2?25:31}pt*var(--q,1));line-height:1.3;text-wrap:balance">${esc(s.title)}</div><div style="font-size:calc(19pt*var(--q,1));margin-top:1mm">${esc(s.ref)}</div></div></div>`).join('')}</div>
+<div style="position:absolute;left:var(--l);right:var(--r);bottom:13mm;min-height:calc(152mm*var(--q,1) - 76mm);border-top:.8mm solid var(--g);padding:5mm 0 0;display:flex;flex-direction:column;justify-content:space-between"><div style="display:grid;grid-template-columns:1fr 31mm;gap:8mm"><div><div style="font-size:calc(16.5pt*var(--q,1));font-weight:700;color:var(--o);margin-bottom:2.5mm">꼭 알아 두세요</div>${tops.map(n=>`<div style="margin-bottom:3mm"><div style="font-size:calc(20.5pt*var(--q,1));color:var(--g);font-weight:700;line-height:1.3">${esc(n.t)}</div><div style="font-size:max(14.5pt,calc(17.5pt*var(--q,1)));line-height:1.35">${esc(n.f)}</div></div>`).join('')||`<div style="font-size:14pt">자세한 소식은 3면에 있어요.</div>`}</div>${c.site&&qr(c.site)?`<div style="text-align:center;font-size:14.5pt;font-weight:600;line-height:1.35;padding-top:2mm"><div style="width:31mm;height:31mm;margin-bottom:1.5mm">${qr(c.site)}</div><b>홈페이지</b><br>말씀 듣기</div>`:''}</div>
+<div style="margin-top:3mm;border-top:.25mm solid #c9cfc8;padding-top:3mm;display:flex;justify-content:space-between;align-items:baseline;font-size:14.5pt"><span>늘좋은교회</span><b style="font-size:15.5pt;font-weight:600;white-space:nowrap">담임목사 ${esc(c.pastor)}</b></div></div></section>`;
  const cover=coverOf(d)=='front'?front()
- :x?drawn(d,x):t.bg?`<section class="pg" data-sec="s1" style="padding:16mm 12mm;background:${t.bg};color:${t.fg}"><svg class="art" viewBox="0 0 210 190" style="width:210mm;height:190mm">${t.art(candles(d.date))}${t.band?`<rect y="158" width="210" height="32" fill="${t.band}"/>`:""}</svg><div style="position:relative">${top}<div style="font-size:17pt;font-weight:600;margin-top:12mm">${t.n}</div><div class="s" style="font-size:42pt;line-height:1.28;margin-top:2mm">${say}</div></div>${bot(t.ff)}</section>`
- :`<section class="pg" data-sec="s1" style="padding:16mm 12mm">${top}<div class="s" style="font-size:39pt;line-height:1.3;margin-top:13mm">${say}</div><div style="font-size:14pt;margin:4mm 0 0;color:var(--o);font-weight:600">${esc(c.mottoRef)}</div><svg viewBox="0 -18 176 150" style="position:absolute;left:12mm;bottom:38mm;width:186mm;height:150mm">${t.art()}</svg>${bot('inherit')}</section>`;
+ :x?drawn(d,x):t.bg?`<section class="pg" data-sec="s1" style="padding:16mm var(--r) 16mm var(--l);background:${t.bg};color:${t.fg}"><svg class="art" viewBox="0 0 210 190" style="width:210mm;height:190mm">${t.art(candles(d.date))}${t.band?`<rect y="158" width="210" height="32" fill="${t.band}"/>`:""}</svg><div style="position:relative">${top}<div style="font-size:17pt;font-weight:600;margin-top:12mm">${t.n}</div><div class="s" style="font-size:42pt;line-height:1.28;margin-top:2mm">${say}</div></div>${bot(t.ff)}</section>`
+ :`<section class="pg" data-sec="s1" style="padding:16mm var(--r) 16mm var(--l)">${top}<div class="s" style="font-size:39pt;line-height:1.3;margin-top:13mm">${say}</div><div style="font-size:14pt;margin:4mm 0 0;color:var(--o);font-weight:600">${esc(c.mottoRef)}</div><svg viewBox="0 -18 176 150" style="position:absolute;left:var(--l);bottom:38mm;width:186mm;height:150mm">${t.art()}</svg>${bot('inherit')}</section>`;
  const ev=d.events.filter(e=>okDate(e.s)&&e.t&&(okDate(e.e)?e.e:e.s)>=d.date).sort((a,b)=>a.s<b.s?-1:1);
  const N=d.next,M=nx.getMonth()+1,j=a=>a.filter(x=>x[1]).map(x=>`<span style="display:inline-block;max-width:100%;margin-right:5mm"><span class="pt">${x[0]}</span>${esc(x[1])}</span>`).join(' ');
  const hp=[['다음 주 기도',j([['1부',N.p1],['2부',N.p2],['3부',N.p3]])],['다음 주 특송',N.choirOff?'':esc(N.choir)],[M+'월 헌금',j([['1부',d.month.o1],['2부',d.month.o2],['3부',d.month.o3]])],[M+'월 안내',esc(d.month.guide)]].filter(x=>x[1]);
  const nb=v=>v.replace(/\([^)]*\)/g,'<span style="white-space:nowrap">$&</span>');
  const bl=['하나님의 자녀 (요 1:12)','성령의 내주, 성령인도<br>(고전 3:16, 요 16:13)','기도응답, 성령충만<br>(요 16:24)','영생 얻음, 천국시민<br>(요 5:24, 빌 3:20)','천사도움, 보좌의 축복 (히 1:14)','흑암세력 꺾는 권세, 성도의 권세<br>(눅 10:19-20, 막 3:15)','세계복음화, 전도의 축복<br>(마 28:18-20, 행 1:8)'],un=['마귀의 자녀 (요 8:44)','마귀의 종노릇 (엡 2:2)','정신, 영이 시달림 (엡 2:3)','육신의 고통 (행 8:4-8)','내세의 문제 (눅 16:19-31)','영적유산, 저주의 대물림<br>(출 20:4-5, 고전 10:20)'];
  if(only)return[cover];
- const first=coverOf(d)=='front'||!c.site||!qr(c.site)?cover:cover.replace(/<\/section>$/,()=>`<div style="position:absolute;right:12mm;bottom:26mm;width:27mm;background:#fff;color:#1a1d1b;padding:2mm 2mm 1mm;text-align:center;font-size:13.5pt;font-weight:700;line-height:1.35">${qr(c.site,23)}홈페이지</div></section>`);
+ const first=coverOf(d)=='front'||!c.site||!qr(c.site)?cover:cover.replace(/<\/section>$/,()=>`<div style="position:absolute;right:var(--r);bottom:26mm;width:27mm;background:#fff;color:#1a1d1b;padding:2mm 2mm 1mm;text-align:center;font-size:13.5pt;font-weight:700;line-height:1.35">${qr(c.site,23)}홈페이지</div></section>`);
  return [first,
  pg(2,'s3',`<div class="wh"><h2>주일 1·2부 예배순서</h2><span>1부 ${tm[0]} &nbsp;·&nbsp; 2부 ${tm[1]}</span></div>${rows(d.o12)}<div class="wh" style="margin-top:3mm"><h2>주일 3부 예배순서</h2><span>${tm[2]}</span></div>${rows(d.o3)}`,'data-min=".83"'),
  pg(3,'s4',`${hd('교회소식',0)}<div>${d.news.filter(n=>n.t||n.b).map(n=>`<div class="nw"><b>${esc(n.t)}</b><span>${br(n.b)}</span></div>`).join('')}</div>`).replace('<i class="end"></i>',()=>`<i class="end"></i>${hp.length?`<div class="btm sv" data-go="s6"><h1>섬기는 분들</h1>${hp.map(h=>`<div class="od" style="grid-template-columns:34mm 1fr;padding:1.1mm 0;font-size:15.4pt;line-height:1.35"><span>${h[0]}</span><span style="text-align:left;font-weight:400">${h[1]}</span></div>`).join('')}</div>`:''}`),
@@ -321,12 +322,12 @@ ${ev.length?`<div data-go="s5"><div class="svc" style="margin-top:4mm"><h2>다�
 <div class="dj"><b>4. </b><b>어떻게 구원받아야 하는가?</b><br>영접 (요 1:12) · 시인 (롬 10:9) · 언제-지금 (잠 27:1)</div><div style="background:var(--p);padding:3.5mm 5mm;margin-top:4mm"><h2 style="font-size:14pt">영접기도</h2><div>사랑의 하나님, 하나님의 놀라운 사랑과 구원의 계획에 감사드립니다. 이제 나는 죄인인 것을 깨닫고 회개합니다. 지금 나는 내 마음의 문을 열고 예수님을 나의 구주, 나의 하나님으로 영접합니다. 나의 죄를 용서해 주시고, 나를 구원해 주셔서 감사합니다. 이제부터 하나님의 뜻에 순종하며 살게 하여 주옵소서. 예수님의 이름으로 기도합니다. 아멘.</div></div>
 <div style="margin-top:4mm;letter-spacing:-.045em"><b>기억해야 할 성경구절</b><br>${['구원 (요일 5:10-13)','사죄 (요일 1:9)','승리 (고전 10:13)','기도응답 (렘 33:1-3)','성령인도 (잠 3:5-6)'].map(x=>`<span style="white-space:nowrap">${x}</span>`).join(' · ')}</div>
 </div>`,'data-k="1.16"'),
- `<section class="pg" data-sec="s9"><div class="fit"><div data-go="s10" style="padding:0 13mm"><div class="hd" style="margin-bottom:1.2mm"><h1 style="font-size:15.6pt">평일예배와 기관예배</h1><span style="font-size:11.6pt">기관예배는 주일에 드려요</span></div>${sky}<div class="wk">${[...d.weekday].sort((a,b)=>ord(a)-ord(b)).map(w=>{const [a,p]=lead(w.v);return `<div><div class="s">${esc(w.k)}</div><div class="tm">${esc(w.t)}</div><p>${br(w.m)}</p><div class="by">${[a&&esc(a),p&&esc(p)].filter(Boolean).join(' · ')}</div></div>`}).join('')}</div>
+ `<section class="pg" data-sec="s9"><div class="fit"><div data-go="s10" style="padding:2mm 0 0"><div class="hd" style="margin-bottom:1.2mm"><h1 style="font-size:15.6pt">평일예배와 기관예배</h1><span style="font-size:11.6pt">기관예배는 주일에 드려요</span></div>${sky}<div class="wk">${[...d.weekday].sort((a,b)=>ord(a)-ord(b)).map(w=>{const [a,p]=lead(w.v);return `<div><div class="s">${esc(w.k)}</div><div class="tm">${esc(w.t)}</div><p>${br(w.m)}</p><div class="by">${[a&&esc(a),p&&esc(p)].filter(Boolean).join(' · ')}</div></div>`}).join('')}</div>
 <div style="margin-top:1mm">${grow}</div><div class="sc">${d.schools.map(q=>`<div><div class="s">${esc(q.k)}</div><div class="tm">${esc(q.t).replace(/^주일 /,'')}</div>${q.p?`<p style="color:#3d443f">${br(q.p)}</p>`:''}</div>`).join('')}</div>${d.schoolNote?`<div style="background:var(--p);text-align:center;font-weight:600;font-size:12.7pt;line-height:1.35;padding:1mm 4mm;margin-top:1.6mm">${br(d.schoolNote)}</div>`:''}</div></div><i class="end"></i>
-<div class="btm" style="position:absolute;left:0;right:0;bottom:0"><div class="opt"><div class="s mt">${br(c.motto)}</div><div style="font-size:16pt;color:var(--o);font-weight:700;margin-top:4mm">${esc(c.mottoRef)}</div></div>
-${F?MAY.fam.replace('margin-bottom:-14mm','margin:0 0 -12mm'):''}<svg viewBox="0 0 210 20" preserveAspectRatio="none" style="display:block;width:210mm;height:14mm;margin-bottom:-.2mm"><path d="M0 9C40 0 78 2 112 8S178 13 210 5V20H0Z" fill="var(--g)" opacity=".35"/><path d="M0 14C50 5 90 9 125 13S185 15 210 11V20H0Z" fill="var(--g)"/></svg>
-<div style="background:var(--g);color:#fff;padding:1mm 12mm 8mm;font-size:14.8pt;line-height:1.36"><div style="display:grid;grid-template-columns:1fr 41mm;gap:8mm"><div><div style="white-space:nowrap;letter-spacing:-.04em"><span class="s" style="font-size:21pt;line-height:1.3;letter-spacing:0">늘좋은교회</span> &nbsp;오직 예수 그리스도만 높이는 교회</div><div style="font-size:15pt;font-weight:700;margin:.8mm 0;letter-spacing:-.04em">${esc(c.address)}</div>${lines(c.contact).map(l=>l.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')).join('<br>')}<div style="margin-top:2mm"><b>온라인 헌금</b> ${br(c.bank)}</div></div>${[[c.map,'오시는 길',41]].map(q=>`<div style="text-align:center;font-weight:700">${q[0]&&qr(q[0])?`<div style="background:#fff;padding:2mm;width:${q[2]}mm;height:${q[2]}mm;margin-bottom:1.5mm">${qr(q[0],q[2]-4)}</div>${q[1]}`:''}</div>`).join('')}</div>
-<div style="border-top:.25mm solid #ffffff80;margin-top:2.4mm;padding-top:2mm">담임목사 ${esc(c.pastor)} · 부목사 ${esc(c.assistant)}<br>장로 ${esc(c.elders)}<br>파송선교사 ${esc(c.missionaries)}<br><span style="font-size:13.5pt;letter-spacing:-.03em">한국기독교총연합회(한기총) 회원교단 대한예수교장로회 총회(개혁) 소속</span></div></div></div></section>`]};
+<div class="btm" style="position:absolute;left:var(--l);right:var(--r);bottom:13mm"><div class="opt"><div class="s mt">${br(c.motto)}</div><div style="font-size:16pt;color:var(--o);font-weight:700;margin-top:4mm">${esc(c.mottoRef)}</div></div>
+${F?MAY.fam.replace('width:210mm;height:34mm;margin-bottom:-14mm','width:190mm;height:30.8mm;margin:0 0 -1.6mm'):''}
+<div style="border-top:.8mm solid var(--g);padding:3.5mm 0 0;font-size:15.2pt;line-height:1.36"><div style="display:grid;grid-template-columns:1fr 41mm;gap:8mm"><div><div style="white-space:nowrap;letter-spacing:-.04em"><span class="s" style="color:var(--g);font-size:22pt;line-height:1.3;letter-spacing:0">늘좋은교회</span> &nbsp;오직 예수 그리스도만 높이는 교회</div><div style="font-size:15pt;font-weight:700;margin:.8mm 0;letter-spacing:-.04em">${esc(c.address)}</div>${lines(c.contact).map(l=>l.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')).join('<br>')}<div style="margin-top:2mm"><b>온라인 헌금</b> ${br(c.bank)}</div></div>${[[c.map,'오시는 길',41]].map(q=>`<div style="text-align:center;font-weight:700">${q[0]&&qr(q[0])?`<div style="width:${q[2]}mm;height:${q[2]}mm;margin-bottom:1.5mm">${qr(q[0],q[2]-4)}</div>${q[1]}`:''}</div>`).join('')}</div>
+<div style="border-top:.25mm solid #c9cfc8;margin-top:2.4mm;padding-top:2mm">담임목사 ${esc(c.pastor)} · 부목사 ${esc(c.assistant)}<br>장로 ${esc(c.elders)}<br>파송선교사 ${esc(c.missionaries)}<br><span style="font-size:13.5pt;letter-spacing:-.03em">한국기독교총연합회(한기총) 회원교단 대한예수교장로회 총회(개혁) 소속</span></div></div></div></section>`]};
 
 /* ---------- 영어 주보 ---------- */
 // 순서: 직접 고친 영어 → 정해 둔 영어(고정 영어 목록은 홈페이지와 같은 것) → 날짜·성경·이름 규칙 → 나머지만 자동 번역
@@ -795,28 +796,28 @@ const SZ=[
 "font-size:18pt;white-space:nowrap;font-weight:700\">"
 ],
 [
-"font-size:24pt;line-height:1.3;text-wrap:balance",
-"font-size:18.5pt;line-height:1.3;text-wrap:balance"
+"font-size:calc(25pt*var(--q,1));line-height:1.3;text-wrap:balance",
+"font-size:calc(18.5pt*var(--q,1));line-height:1.3;text-wrap:balance"
 ],
 [
-"font-size:27pt;line-height:1.3;text-wrap:balance",
-"font-size:23pt;line-height:1.3;text-wrap:balance"
+"font-size:calc(31pt*var(--q,1));line-height:1.3;text-wrap:balance",
+"font-size:calc(25pt*var(--q,1));line-height:1.3;text-wrap:balance"
 ],
 [
-"padding:5.6mm 0;",
-"padding:4.6mm 0;"
+"padding:calc(5.6mm*var(--q,1)) 0;",
+"padding:calc(4.6mm*var(--q,1)) 0;"
 ],
 [
-"font-size:17pt;margin-top:.6mm",
-"font-size:15.5pt;margin-top:.4mm"
+"font-size:calc(19pt*var(--q,1));margin-top:1mm",
+"font-size:calc(17pt*var(--q,1));margin-top:.6mm"
 ],
 [
-"font-size:18.5pt;font-weight:700;line-height:1.3\">",
-"font-size:17pt;font-weight:700;line-height:1.3\">"
+"font-size:calc(20.5pt*var(--q,1));color:var(--g);font-weight:700;line-height:1.3\">",
+"font-size:calc(18.5pt*var(--q,1));color:var(--g);font-weight:700;line-height:1.3\">"
 ],
 [
-"font-size:16pt;line-height:1.35\">",
-"font-size:14.8pt;line-height:1.35\">"
+"font-size:max(14.5pt,calc(17.5pt*var(--q,1)));line-height:1.35\">",
+"font-size:max(14.5pt,calc(16pt*var(--q,1)));line-height:1.35\">"
 ],
 [
 "align-items:baseline;font-size:14.5pt\">\u003cspan>",
@@ -848,7 +849,7 @@ const SZ=[
 ],
 [
 "display:grid;grid-template-columns:30mm 1fr;",
-"display:grid;grid-template-columns:35mm 1fr;"
+"display:grid;grid-template-columns:38mm 1fr;"
 ],
 [
 "style=\"grid-template-columns:34mm 1fr;padding:1.1mm 0;font-size:15.4pt",
@@ -985,7 +986,7 @@ const checks=()=>{const out=[];talks(doc).forEach(s=>{if(!s.title)out.push([`${s
  const base=D(doc.date),re=/(\d{1,2})월\s*(\d{1,2})일\s*\((주일|[일월화수목금토])\)/g;
  for(const m of JSON.stringify([doc.schoolNote,doc.news,doc.o12,doc.o3,doc.prayer]).matchAll(re)){const c=[-1,0,1].map(k=>new Date(base.getFullYear()+k,m[1]-1,+m[2])).sort((a,b)=>Math.abs(a-base)-Math.abs(b-base))[0];if(c.getDate()!=+m[2])out.push([`"${m[0]}"은 없는 날짜예요.`,1]);else if(WD[c.getDay()]!=(m[3]=='주일'?'일':m[3]))out.push([`"${m[0]}"의 요일이 달라요. ${WD[c.getDay()]}요일이에요.`,1])}
  return out};
-const fit=()=>{const out=[];document.querySelectorAll('#sheets .pg').forEach((p,i)=>{const f=p.querySelector('.fit');if(!f)return;const end=p.querySelector('.end'),foot=p.querySelector('.foot,.btm'),ads=[...p.querySelectorAll('.nw')],W=703;let k=1.3;
+const fit=()=>{const out=[];document.querySelectorAll('#sheets .pg').forEach((p,i)=>{const f1=p.querySelector('.f1');if(f1)for(let q=1;q>=.7;q-=.02){p.style.setProperty('--q',q.toFixed(2));if(f1.getBoundingClientRect().bottom+6<=f1.nextElementSibling.getBoundingClientRect().top)break}const f=p.querySelector('.fit');if(!f)return;const end=p.querySelector('.end'),foot=p.querySelector('.foot,.btm'),ads=[...p.querySelectorAll('.nw')],W=718;let k=1.3;
  const ok=()=>{f.style.zoom=k;f.style.setProperty('--z',k);f.style.width=W/k+'px';return end.offsetTop<=foot.offsetTop-(foot.classList.contains('sv')?18:6)};
  if(ads.length&&!p.querySelector('.more')){ // 광고는 12포인트보다 작아지지 않게 하고, 넘치면 맨 뒷면으로 이어서 실음
   const more=$('#sheets .more'),n=ads.length;for(;;){for(k=1.2;k>1&&!ok();k-=.0125);if(ok()||!ads.length)break;{if(!p.querySelector('.to6'))ads[ads.length-1].insertAdjacentHTML('afterend',`<div class="to6" style="text-align:right;font-weight:600;font-size:13.6pt;color:var(--o);padding-top:.6mm">${enOn?'More news on page 4':'이어지는 소식은 4면에 있어요'}</div>`);more.prepend(ads.pop())}}
@@ -1251,12 +1252,12 @@ const motto=c=>e.motto&&c.motto?`<div class="mo" data-go="ev-foot"><p>${esc(c.mo
 const pageOf=(b,c,f)=>`<section class="pg evp"><div class="fit">${b}</div><i class="end"></i>${f?foot(c):'<div class="btm" style="position:absolute;bottom:12mm;height:0"></div>'}</section>`;
 const size=(s,max,mm)=>Math.min(max,mm*2.835/Math.max(1,...lines(s).map(ems))).toFixed(1);
 const cover=(t,k,c)=>{const b=box(k),h=210*b[3]/b[2],bg=t.bg||'#e6ece6',fg=t.bg?t.fg:'var(--g)';
- return `<section class="pg" data-go="ev-main" style="padding:0;background:${bg};color:${fg}"><svg class="art" viewBox="${b.join(' ')}" style="width:210mm;height:${h.toFixed(2)}mm">${art(t,k)}${t.band?`<rect y="158" width="210" height="32" fill="${t.band}"/>`:''}</svg>
-<div class="ct" style="position:absolute;left:16mm;right:16mm;top:20mm">${e.host?`<div style="font-size:19pt;font-weight:600;margin-bottom:3mm">${esc(e.host)}</div>`:''}<div class="s" style="font-size:${size(e.title||' ',50,170)}pt;line-height:1.25">${br(e.title)||'&nbsp;'}</div>${e.sub?`<div style="font-size:20pt;font-weight:600;line-height:1.4;margin-top:3mm">${br(e.sub)}</div>`:''}<div style="font-size:20pt;line-height:1.45;margin-top:6mm">${dayTime()}${S(e.place).trim()?`<br>${esc(e.place)}`:''}</div></div>
-<div style="position:absolute;left:16mm;right:16mm;bottom:14mm;font-size:20pt;font-weight:700;color:${k=='plain'?'#fff':t.ff||'inherit'}" class="s">늘좋은교회</div></section>`};
+ return `<section class="pg" data-go="ev-main" style="padding:0;color:${fg}"><div style="position:absolute;left:8mm;right:8mm;top:9mm;bottom:9mm;overflow:hidden;background:${bg}"><svg class="art" viewBox="${b.join(' ')}" style="width:194mm;height:${(h*194/210).toFixed(2)}mm">${art(t,k)}${t.band?`<rect y="158" width="210" height="32" fill="${t.band}"/>`:''}</svg></div>
+<div class="ct" style="position:absolute;left:16mm;right:14mm;top:20mm">${e.host?`<div style="font-size:19pt;font-weight:600;margin-bottom:3mm">${esc(e.host)}</div>`:''}<div class="s" style="font-size:${size(e.title||' ',60,178)}pt;line-height:1.25">${br(e.title)||'&nbsp;'}</div>${e.sub?`<div style="font-size:21pt;font-weight:600;line-height:1.4;margin-top:3mm">${br(e.sub)}</div>`:''}<div style="font-size:21pt;line-height:1.45;margin-top:6mm">${dayTime()}${S(e.place).trim()?`<br>${esc(e.place)}`:''}</div></div>
+<div style="position:absolute;left:16mm;right:16mm;bottom:17mm;font-size:21pt;font-weight:700;color:${k=='plain'?'#fff':t.ff||'inherit'}" class="s">늘좋은교회</div></section>`};
 const band=(t,k)=>{const b=box(k),cy={plain:18,newyear:80,passion:38,easter:62,barley:70,harvest:12,advent:56,xmas:84,family:70}[k]??60;
  return `<div data-go="ev-main" class="bd"><div style="font-size:14.5pt;font-weight:600;color:var(--o)">${esc(e.host||'늘좋은교회')}</div><div class="s" style="font-size:${size(e.title||' ',32,180)}pt;line-height:1.25;color:var(--g)">${br(e.title)||'&nbsp;'}</div>${e.sub?`<div style="font-size:15pt;line-height:1.4">${br(e.sub)}</div>`:''}<div style="font-size:15pt;line-height:1.5">${dayTime()}${S(e.place).trim()?` &nbsp;·&nbsp; ${nw(e.place)}`:''}</div>
-<svg viewBox="${b[0]} ${cy} ${b[2]} ${(b[2]*30/186).toFixed(2)}" style="display:block;width:186mm;height:30mm;margin-top:4mm"><rect x="${b[0]}" y="-40" width="${b[2]}" height="260" fill="${t.bg||'#e6ece6'}"/>${art(t,k)}</svg></div>`};
+<svg viewBox="${b[0]} ${cy} ${b[2]} ${(b[2]*30/186).toFixed(2)}" style="display:block;width:190mm;height:30.65mm;margin-top:4mm"><rect x="${b[0]}" y="-40" width="${b[2]}" height="260" fill="${t.bg||'#e6ece6'}"/>${art(t,k)}</svg></div>`};
 const sheet=()=>{const k=e.look,t=T[k],c=doc.church;
  if(e.paper=='one')return[`<section class="pg evp a4"><div class="top">${band(t,k)}</div><div class="fit">${order()}${songs()}${notes()}${motto(c)}${memos()}</div><i class="end"></i>${foot(c)}</section>`];
  if(e.paper=='two')return[`<section class="pg evp a4"><div class="top">${band(t,k)}</div><div class="fit">${order()}</div><i class="end"></i><div class="btm" style="position:absolute;bottom:12mm;height:0"></div></section>`,pageOf(songs()+notes()+motto(c)+memos(),c,1).replace('evp"','evp a4"')];
@@ -1264,12 +1265,12 @@ const sheet=()=>{const k=e.look,t=T[k],c=doc.church;
 // 글자는 자리에 맞는 한 크게, 메모 줄과 순서 사이 간격은 남는 자리를 채움
 const fitEv=()=>{const out=[],fold=e.paper=='fold',N=fold?['표지','2면','3면','4면']:['앞면','뒷면'];document.querySelectorAll('#evsheets .pg').forEach((p,i)=>{const f=p.querySelector('.fit');
  if(!f){const q=p.querySelector('.ct');if(q&&q.offsetHeight>400)out.push(['표지 글이 길어 그림과 겹쳐요. 행사 이름이나 주제를 줄여 주세요.',1]);return}
- const end=p.querySelector('.end'),foot=p.querySelector('.btm'),me=[...p.querySelectorAll('.me')],W=703;let k=fold?1.32:1.15;const big=k;
+ const end=p.querySelector('.end'),foot=p.querySelector('.btm'),me=[...p.querySelectorAll('.me')],W=718;let k=fold?1.32:1.15;const big=k;
  const room=()=>foot.offsetTop-end.offsetTop-14,set=()=>{f.style.zoom=k;f.style.setProperty('--z',k);f.style.width=W/k+'px';return room()>=0};
  const cut=[];for(;;){for(k=big;k>.6&&!set();k-=.0125);const x=e.paper=='one'&&k<.85&&(me.length?me.pop():p.querySelector('.mo'));if(!x)break;cut.push(x.classList.contains('mo')?'표어':x.querySelector('h1').textContent);x.remove()}
  if(cut.length)out.push([`한 면에 다 들어가지 않아 ${cut.join(', ')} 칸은 뺐어요. 모두 실으려면 다른 종이를 골라 주세요.`]);
  if(me.length&&set()){for(let n=0;n<30;n++){const m=me[n%me.length],l=m.querySelector('.ln').cloneNode();m.append(l);if(room()<0){l.remove();break}}}
- else{const r=[...p.querySelectorAll('.er')],h=r.length?Math.min(fold?24:18,Math.max(0,room()/(2*r.length)))/k:0;r.forEach(x=>{x.style.paddingTop=x.style.paddingBottom=`calc(1mm + ${h}px)`});const m=p.querySelector('.mo'),g=room();if(m&&g>40){m.style.marginTop=`calc(7mm + ${g*.45/k}px)`}}
+ else{const r=[...p.querySelectorAll('.er')],h=r.length?Math.min(fold?40:18,Math.max(0,room()/(2*r.length)))/k:0;r.forEach(x=>{x.style.paddingTop=x.style.paddingBottom=`calc(1mm + ${h}px)`});const m=p.querySelector('.mo'),g=room();if(m&&g>40){m.style.marginTop=`calc(7mm + ${g*.45/k}px)`}}
  if(k<=.6125)out.push([`${N[i]} 내용이 너무 많아 잘려요. 줄이거나 다른 종이를 골라 주세요.`,1]);else if(k<(fold?.92:.72))out.push([`${N[i]} 내용이 많아 글자가 작아졌어요. 조금 줄이면 더 크게 보여요.`,1])});return out};
 const drawEv=()=>{clearTimeout(dt);if(!on||!e)return;const t=T[e.look],s=$('#evsheets');document.documentElement.style.setProperty('--tm',t.g);['g','o','p'].forEach(q=>s.style.setProperty('--'+q,t[q]));size2();
  s.innerHTML=sheet().map((p,i)=>`<div class="shell" tabindex="0" role="button" aria-label="${i+1}면, 누르면 입력할 곳으로 이동">${p}</div>`).join('');
