@@ -103,6 +103,8 @@ const SAFE = { 'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'n
 const json = (b, s = 200, h = {}) => new Response(JSON.stringify(b), { status: s, headers: { ...SAFE, 'Content-Type': 'application/json; charset=utf-8', ...h } });
 const go = (to) => new Response(null, { status: 302, headers: { ...SAFE, Location: to } });
 const csp = (n) => `default-src 'none'; script-src 'nonce-${n}' https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net data:; img-src 'self' data: blob:; connect-src 'self' https://gocaleb.github.io; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`;
+// 화면의 판. 열어 둔 예전 화면으로 올리지 않도록, 화면이 보낸 판(X-Jubo-Version)과 견줌
+const version = (env) => (env.APP ? ['index.html', 'store.js', 'publish.js', 'pdf.js'].map((n) => env.APP.files[n].sha.slice(0, 8)).join('') : '');
 const html = (body, n) => new Response(body, { headers: { ...SAFE, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': csp(n) } });
 const COOKIE = '__Host-jubo', cookie = (t, age) => ({ 'Set-Cookie': `${COOKIE}=${t}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}` });
 const embed = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, (c) => (c === '\u2028' ? '\\u2028' : '\\u2029'));
@@ -219,22 +221,26 @@ export default {
     if (!get && req.headers.get('Origin') !== url.origin) return json({ error: 'origin' }, 403);
     const read = async (max = MAX_DOC) => { const t = await req.text(); if (t.length > max) throw json({ error: 'long' }, 413); try { return JSON.parse(t) || {}; } catch { throw json({ error: 'json' }, 400); } };
     try {
-      if (get && (path === 'login' || path === 'start')) { const n = random(16); return html(page(path, n), n); }
+      if (get && path === 'start') { const n = random(16); return html(page(path, n), n); }
       if (path === 'api/login' && !get) { const b = await read(), r = await office.login(b.name, b.pw, ip); return r.token ? json({ ok: 1 }, 200, cookie(r.token, SESSION / 1000)) : json(r, r.error === 'wait' ? 429 : 401); }
       if (path === 'api/peek' && !get) { const r = await office.peek((await read()).token, ip); return json(r, r.error ? 400 : 200); }
       if (path === 'api/claim' && !get) { const b = await read(), r = await office.claim(b.token, b.name, b.pw, (await first())?.docs); return r.token ? json({ ok: 1 }, 200, cookie(r.token, SESSION / 1000)) : json(r, 400); }
       const me = token ? await office.who(token) : null;
+      if (get && path === 'login') { if (me) return go('/admin/'); const n = random(16); return html(page(path, n), n); }
       if (path === 'api/logout' && !get) { if (token) await office.logout(token); return json({ ok: 1 }, 200, cookie('', 0)); }
       if (!me) return path.startsWith('api/') || !get ? json({ error: 'login' }, 401) : go('/admin/login');
 
       if (get && path === '') {
         const seed = await first(); if (!seed?.sample) return me.owner ? go('/admin/people#first') : new Response('관리자가 아직 주보 내용을 넣지 않았어요. 잠시 뒤에 다시 열어 주세요.', { headers: { ...SAFE, 'Content-Type': 'text/plain; charset=utf-8' } });
         const n = random(16), t = new TextDecoder().decode(await file(env, 'index.html'));
-        const put = { __NONCE__: n, '"__SAMPLE__"': embed(seed.sample), '"__OWN__"': embed(seed.own || {}), '"__ME__"': embed({ name: me.name, owner: !!me.owner, site: !!(env.KV && env.SITE_REF) }) };
+        const put = { __NONCE__: n, '"__SAMPLE__"': embed(seed.sample), '"__OWN__"': embed(seed.own || {}), '"__ME__"': embed({ name: me.name, owner: !!me.owner, site: !!(env.KV && env.SITE_REF), v: version(env) }) };
         return html(t.replace(/__NONCE__|"__(?:SAMPLE|OWN|ME)__"/g, (k) => put[k]), n);
       }
-      if (get && NAMES.includes(path)) return new Response(await file(env, path), { headers: { ...SAFE, 'Content-Type': TYPES[path.split('.').pop()], 'Cache-Control': 'private, max-age=' + (path.startsWith('fonts/') ? 604800 : 0) } });
+      if (get && NAMES.includes(path)) return new Response(await file(env, path), { headers: { ...SAFE, 'Content-Type': TYPES[path.split('.').pop()], 'Cache-Control': path.startsWith('fonts/') ? 'private, max-age=604800' : 'no-store' } });
       if (get && path === 'people') { if (!me.owner) return go('/admin/'); const n = random(16); return html(page(path, n), n); }
+      if (path === 'api/version' && get) return json({ v: version(env) });
+      // 판을 보내지 않는 옛 화면(2027-01-02 이전)은 모르는 오류를 못 다루므로, '다시 로그인' 단추로 새 화면에 오게 함
+      if (path === 'api/publish' && version(env) && req.headers.get('X-Jubo-Version') !== version(env)) return json({ error: req.headers.has('X-Jubo-Version') ? 'old' : 'login' }, 409);
       if (path === 'api/publish' && (get || req.method === 'POST')) return publish(req, env, me.name, get);
       if (path === 'api/revs' && get) return json(await office.revs());
       if (path === 'api/people') {

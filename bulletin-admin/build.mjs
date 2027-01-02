@@ -35,6 +35,7 @@ export const build = () => {
   R('body.ev :is(#bmain,#pickdoc,#new,#print,#book,#mk-en)', 'body.ev :is(#bmain,#pickdoc,#new,#print,#book,#mk-en,#mk-pub)');
   R('if(ONE){startOne();', `adminPublish({doc:()=>doc,late:()=>adminLate(doc.date),same,issue,checks,ready:()=>ready,pdf:async()=>{enOff();flush();if(!$('#sheets').offsetParent)tab('view');else draw();await document.fonts.ready;await new Promise(r=>setTimeout(r,60));return makePDF({pages:[...document.querySelectorAll('#sheets .pg')],title:'늘좋은교회 주보 '+doc.date,sheets:Array.from({length:8},(_,n)=>({w:W4,h:H4,cells:[{n,x:0,y:0,s:1}]}))})}});
 if(ONE){startOne();`);
+  R('clearTimeout(slow);ready=true;if(touched)flush()};', 'clearTimeout(slow);ready=true;if(touched)flush();adminAgain(k=>{if(docs[k]&&doc.date!=k)open(docs[k]);return doc.date==k})};');
 
   // 홈페이지에서 펼쳐 보는 성경 내용 (2027-01-02 사용자 요청): 직접 적고, 비워 두면 홈페이지에 성경구절만 나옴. 주보에는 싣지 않음
   R("{ph:'예: 히브리서 4장 14–16절'})).join('')}],", "{ph:'예: 히브리서 4장 14–16절'})+F(`sermons.${x.i}.text`,`${x.p} 성경 내용 (홈페이지용)`,{area:5,ph:'한 절마다 줄을 바꿔 적어 주세요'})).join('')+'<p class=\"hint\">성경 내용은 홈페이지에서 성경구절을 누르면 펼쳐져요. 비워 두면 성경구절만 나오고, 주보에는 실리지 않아요.</p>'}],");

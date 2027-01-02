@@ -29,8 +29,8 @@ const toSite=(d,base,{same,issue})=>{const pastor=(one(d.church?.pastor)||'김�
 const lost=({scripture,verses})=>{const m=/^\D+\d+\s*(?:[장편:])\s*(\d+)\s*절?\s*[–—~-]\s*(\d+)\s*절?$/.exec(scripture);if(!m||!verses.length)return[];const has=new Set((verses.join(' ').match(/\d+/g)||[]).map(Number)),all=Array.from({length:Math.min(200,Math.max(0,m[2]-m[1]+1))},(_,i)=>+m[1]+i),no=all.filter(n=>!has.has(n));return no.length==all.length?[]:no};
 self.adminToSite=toSite;self.adminLost=lost;
 
-const WHY={stale:'다른 기기나 다른 창에서 이 주보를 더 나중에 고쳤어요. 새 내용을 불러온 뒤 다시 눌러 주세요.',unsaved:'이 주보의 마지막 내용을 아직 저장하지 못했어요. 닫고, 화면에 안내가 있으면 그대로 한 뒤 다시 눌러 주세요.',login:'로그인이 풀렸어요. 다시 로그인한 뒤에 눌러 주세요.',nosite:'이 주소에는 연결된 홈페이지가 없어요.',site:'홈페이지 내용을 읽지 못했어요. 잠시 뒤에 다시 해 주세요.',pdf:'주보 PDF를 만들지 못해 올리지 않았어요. 다시 해 주세요.',long:'주보 PDF가 너무 커서 올리지 못했어요.'};
-const ask=async o=>{let r;try{r=await fetch('/admin/api/publish',o)}catch(e){throw Error('인터넷에 연결되지 않았어요. 연결을 확인하고 다시 눌러 주세요.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(WHY[j.error]||'올리지 못했어요. 잠시 뒤에 다시 해 주세요.'),{code:j.error});return j};
+const WHY={old:'주보 관리자가 새로워졌어요. 새 화면을 연 뒤 다시 눌러 주세요.',stale:'다른 기기나 다른 창에서 이 주보를 더 나중에 고쳤어요. 새 내용을 불러온 뒤 다시 눌러 주세요.',unsaved:'이 주보의 마지막 내용을 아직 저장하지 못했어요. 닫고, 화면에 안내가 있으면 그대로 한 뒤 다시 눌러 주세요.',login:'로그인이 풀렸어요. 다시 로그인한 뒤에 눌러 주세요.',nosite:'이 주소에는 연결된 홈페이지가 없어요.',site:'홈페이지 내용을 읽지 못했어요. 잠시 뒤에 다시 해 주세요.',pdf:'주보 PDF를 만들지 못해 올리지 않았어요. 다시 해 주세요.',long:'주보 PDF가 너무 커서 올리지 못했어요.'};
+const ask=async o=>{let r;try{r=await fetch('/admin/api/publish',{...o,headers:{'X-Jubo-Version':self.adminV||''}})}catch(e){throw Error('인터넷에 연결되지 않았어요. 연결을 확인하고 다시 눌러 주세요.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(WHY[j.error]||'올리지 못했어요. 잠시 뒤에 다시 해 주세요.'),{code:j.error});return j};
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 const btn=(x,c,f)=>{const b=el('button',x,'btn'+(c?' '+c:''));b.type='button';b.onclick=f;return b};
 const part=(h,items,none)=>{const s=el('section');s.append(el('h3',h));if(items.length){const u=el('ul');u.append(...items);s.append(u)}else s.append(el('p',none,'none'));return s};
@@ -38,11 +38,16 @@ const item=(b,...p)=>{const l=el('li');l.append(el('b',b));p.filter(Boolean).for
 self.adminPublish=a=>{const go=document.querySelector('#mk-pub'),box=el('dialog'),v=el('div');let url='',lock=false;box.id='pub';box.setAttribute('aria-labelledby','pub-h');box.append(v);document.body.append(box);
  const head=()=>{const h=el('h2','홈페이지에 올리기');h.id='pub-h';return h},shut=()=>box.close(),bar=(...b)=>{const d=el('div','','do');d.append(...b);return d};
  box.addEventListener('cancel',e=>{if(lock)e.preventDefault()});box.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url);url='';v.replaceChildren()});
- const fail=e=>v.replaceChildren(head(),el('p',e.message,'err'),bar(...(e.code=='login'?[btn('다시 로그인','main',()=>location.href='/admin/login')]:e.code=='stale'?[btn('새 내용 불러오기','main',()=>location.reload())]:[]),btn('닫기','',shut)));
+ const fail=e=>v.replaceChildren(head(),el('p',e.message,'err'),bar(...(e.code=='login'?[btn('다시 로그인','main',()=>location.href='/admin/login')]:e.code=='stale'||e.code=='old'?[btn(e.code=='old'?'새 화면 열기':'새 내용 불러오기','main',()=>location.reload())]:[]),btn('닫기','',shut)));
  go.addEventListener('click',async()=>{if(!a.ready()||box.open)return;const wait=el('p','올릴 내용과 주보 PDF를 준비하고 있어요.');wait.setAttribute('role','status');v.replaceChildren(head(),wait);box.showModal();lock=true;
   try{let pdf;const base=await ask();try{pdf=new Blob([await a.pdf()],{type:'application/pdf'})}catch(e){console.error(e);throw Error(WHY.pdf)}
    const late=await a.late();if(late)throw Object.assign(Error(WHY[late]),{code:late});
-   show(toSite(JSON.parse(JSON.stringify(a.doc())),base,a),base,pdf)}catch(e){fail(e)}lock=false});
+   show(toSite(JSON.parse(JSON.stringify(a.doc())),base,a),base,pdf)}catch(e){
+   // 열어 둔 예전 화면이면 한 번만 저절로 새 화면을 열고, 보던 주보에서 이 단추를 다시 누른 것처럼 이어감
+   if(e.code=='old'&&!again&&await a.late().catch(()=>1)==''){wait.textContent='새 화면을 여는 중이에요.';try{sessionStorage.setItem('jubo-pub',a.doc().date);location.reload();return}catch(x){}}
+   fail(e)}lock=false});
+ let again='';try{again=sessionStorage.getItem('jubo-pub')||'';sessionStorage.removeItem('jubo-pub')}catch(e){}
+ self.adminAgain=open=>{if(again&&open(again))go.click()};
  const show=(s,base,pdf)=>{const now=base['data/news.json'].bulletin?.date||'',day=md(s.date),empty=!s.services.some(x=>x.title),old=s.date<now,warn=a.checks().map(x=>x[0]);s.services.forEach((x,i)=>{const n=lost(x);if(n.length)warn.push(`${i+1}부 성경 내용에 ${n.join(', ')}절이 보이지 않아요.`)});if(old)warn.unshift(`홈페이지에는 더 새로운 ${md(now)} 주보가 있어요. 올리면 ${day} 주보로 바뀌어요.`);
   url=URL.createObjectURL(pdf);const link=el('a','주보 PDF 열어 보기','btn');link.href=url;link.target='_blank';link.rel='noopener';
   const err=el('p','','err'),send=btn(empty?'설교 제목을 먼저 적어 주세요':old?'그래도 올리기':'홈페이지에 올리기','main',()=>put(s,pdf,send,err,old));send.disabled=empty;err.setAttribute('role','alert');
@@ -58,5 +63,5 @@ self.adminPublish=a=>{const go=document.querySelector('#mk-pub'),box=el('dialog'
  const put=async(s,pdf,b,err,older)=>{const t=b.textContent;b.disabled=lock=true;b.textContent='올리는 중이에요';err.textContent='';const {gone,renamed,...data}=s,f=new FormData();f.set('data',JSON.stringify({...data,older}));f.set('pdf',pdf,s.date+'.pdf');
   try{await ask({method:'POST',body:f});const l=el('a','홈페이지에서 보기','btn main');l.href='/news';l.target='_blank';l.rel='noopener';l.style.cssText='display:inline-flex;align-items:center;justify-content:center;text-decoration:none';const p=el('p',`${md(s.date)} 주보를 올렸어요. 1~2분 뒤에 홈페이지에 나와요.`);p.setAttribute('role','status');
    v.replaceChildren(head(),p,el('p','고칠 것이 있으면 주보에서 고친 뒤 다시 올리면 돼요. 영어 화면은 조금 더 늦게 바뀌어요.'),bar(l,btn('닫기','',shut)))}
-  catch(e){lock=false;if(e.code=='login')return fail(e);err.textContent=e.message;b.disabled=false;b.textContent=t}lock=false}};
+  catch(e){lock=false;if(e.code=='login'||e.code=='old')return fail(e);err.textContent=e.message;b.disabled=false;b.textContent=t}lock=false}};
 }
