@@ -1289,7 +1289,7 @@ const start=async back=>{docs=local.read();const f=latest();if(back?.doc){doc=up
  try{const x=await claude.use('db');if(x){const s=await x.collection('bulletins').get();const mine=touched||ready&&docs[doc.date]&&!f?doc:null;const got={};s.docs.forEach(q=>got[q.id]=clone(q.data()));
   const up=[];for(const k in docs)if(!got[k]||(docs[k].savedAt||0)>(got[k].savedAt||0)){got[k]=docs[k];up.push(k)}docs=got;db=x;ready=true;up.forEach(k=>store(k,docs[k]));EV.db(x).catch(()=>{});DR.db(x).catch(()=>{});
   if(!mine&&!back?.doc){const l=latest();if(l)open(l)}list();st(Object.keys(docs).length?'저장됨':'')}else st('이 컴퓨터에 저장됨')}catch(e){st('저장소에 연결하지 못했어요. 이 컴퓨터에 저장할게요')}
- clearTimeout(slow);ready=true;if(touched)flush()};
+ clearTimeout(slow);ready=true;if(touched)flush();adminAgain(k=>{if(docs[k]&&doc.date!=k)open(docs[k]);return doc.date==k})};
 adminPublish({doc:()=>doc,late:()=>adminLate(doc.date),same,issue,checks,ready:()=>ready,pdf:async()=>{enOff();flush();if(!$('#sheets').offsetParent)tab('view');else draw();await document.fonts.ready;await new Promise(r=>setTimeout(r,60));return makePDF({pages:[...document.querySelectorAll('#sheets .pg')],title:'늘좋은교회 주보 '+doc.date,sheets:Array.from({length:8},(_,n)=>({w:W4,h:H4,cells:[{n,x:0,y:0,s:1}]}))})}});
 if(ONE){startOne();addEventListener('hashchange',()=>location.hash.length>1&&location.reload())}else{
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({doc,opened,touched,ev:EV.snap()}));
