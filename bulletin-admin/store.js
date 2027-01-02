@@ -36,6 +36,8 @@ self.claude={use:async k=>k=='db'?db:null};
 const left=()=>['bulletins','events'].some(c=>Object.keys(read(c)).length);let last=Date.now();
 const look=async()=>{if(document.hidden||asked||fly.size||left()||Date.now()-last<5000)return;last=Date.now();const a=await call('revs'),now={};a.forEach(x=>now[at(x.col,x.id)]=x.rev);if(asked||fly.size||left())return;
  const mine=Object.keys(rev).filter(k=>!k.startsWith('drafts/'));if(a.length!=mine.length||mine.some(k=>now[k]!=rev[k]))bar('다른 기기에서 고친 내용이 있어요.',[['새 내용 불러오기',()=>location.reload()]])};
+// 홈페이지에 올리기 전에, 지금 화면의 주보가 저장된 마지막 내용인지 봄
+self.adminLate=async date=>{while(fly.size)await Promise.allSettled([...fly]);if(asked||read('bulletins')[date])return'unsaved';const x=(await call('revs')).find(x=>x.col=='bulletins'&&x.id==date);return(x?.rev||0)==(rev[at('bulletins',date)]||0)?'':'stale'};
 document.addEventListener('visibilitychange',()=>look().catch(()=>{}));addEventListener('focus',()=>look().catch(()=>{}));
 self.adminStart=me=>{const p=document.querySelector('#ad-p'),o=document.querySelector('#ad-o');p.hidden=!me.owner;document.querySelector('#mk-pub').hidden=!me.site;
  const out=async()=>{try{await call('logout','POST',{})}catch(e){bar('로그아웃하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.',[['닫기',hide]]);return}for(const c of ['bulletins','events','drafts'])localStorage.removeItem(LS+c);skip=true;location.replace('/admin/login')};
