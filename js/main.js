@@ -236,34 +236,12 @@ function initNavbar() {
 /* ==========================================================================
    Sermons Renderer (Home & sermons.html)
    ========================================================================== */
-// 대한성서공회 성경 읽기(개역개정) 주소에 쓰는 66권 코드입니다.
-const BIBLE_BOOK_CODES = Object.fromEntries(
-  (
-    '창세기 gen 출애굽기 exo 레위기 lev 민수기 num 신명기 deu 여호수아 jos 사사기 jdg 룻기 rut ' +
-    '사무엘상 1sa 사무엘하 2sa 열왕기상 1ki 열왕기하 2ki 역대상 1ch 역대하 2ch 에스라 ezr 느헤미야 neh ' +
-    '에스더 est 욥기 job 시편 psa 잠언 pro 전도서 ecc 아가 sng 이사야 isa 예레미야 jer 예레미야애가 lam ' +
-    '에스겔 ezk 다니엘 dan 호세아 hos 요엘 jol 아모스 amo 오바댜 oba 요나 jnh 미가 mic 나훔 nam 하박국 hab ' +
-    '스바냐 zep 학개 hag 스가랴 zec 말라기 mal 마태복음 mat 마가복음 mrk 누가복음 luk 요한복음 jhn ' +
-    '사도행전 act 로마서 rom 고린도전서 1co 고린도후서 2co 갈라디아서 gal 에베소서 eph 빌립보서 php ' +
-    '골로새서 col 데살로니가전서 1th 데살로니가후서 2th 디모데전서 1ti 디모데후서 2ti 디도서 tit 빌레몬서 phm ' +
-    '히브리서 heb 야고보서 jas 베드로전서 1pe 베드로후서 2pe 요한일서 1jn 요한이서 2jn 요한삼서 3jn 유다서 jud ' +
-    '요한계시록 rev'
-  )
-    .match(/\S+ \S+/g)
-    .map((pair) => pair.split(' '))
-);
-
-function bibleUrl(scripture) {
-  if (isEnglish) {
-    const passage = translateScripture(scripture || '');
-    return passage
-      ? `https://www.biblegateway.com/passage/?search=${encodeURIComponent(passage.replace('–', '-'))}&version=NIV`
-      : '';
-  }
-  const match = /^(\S+) (\d+)[장편](?: (\d+))?/.exec(scripture || '');
-  const code = match && BIBLE_BOOK_CODES[match[1]];
-  if (!code) return '';
-  return `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${code}&chap=${match[2]}&sec=${match[3] || 1}`;
+// 영어로 볼 때 여는 영어 성경 주소
+function englishBibleUrl(scripture) {
+  const passage = translateScripture(scripture || '');
+  return passage
+    ? `https://www.biblegateway.com/passage/?search=${encodeURIComponent(passage.replace('–', '-'))}&version=NIV`
+    : '';
 }
 
 function formatMonthDay(date) {
@@ -271,28 +249,29 @@ function formatMonthDay(date) {
   return `${month}월 ${day}일`;
 }
 
-// 주보에 본문 글이 있으면 펼쳐 보고, 없으면 성경 본문으로 바로 연결합니다.
+// 담당자가 적은 본문이 있으면 성경 구절을 눌러 펼치고 접습니다. 적지 않았으면 성경 구절만 보여 줍니다.
 function renderScripture(service, linkText) {
+  const { scripture, previewVerses: verses = [] } = service;
+  const reference = scripture ? `<p class="sermon-scripture">${escapeHtml(scripture)}</p>` : '';
   // 성경 본문은 자동 번역하지 않습니다. 영어로 볼 때는 영어 성경으로 연결합니다.
-  const verses = isEnglish ? [] : service.previewVerses || [];
-  if (verses.length) {
-    return `
+  if (isEnglish) {
+    const url = englishBibleUrl(scripture);
+    return `${reference}
+        ${url ? `<a class="btn btn--outline" href="${url}" target="_blank" rel="noopener noreferrer">${linkText} ↗</a>` : ''}`;
+  }
+  if (!scripture || !verses.length) return reference;
+  return `
         <details class="scripture-accordion">
-          <summary>말씀 보기</summary>
+          <summary>
+            <span class="sermon-scripture">${escapeHtml(scripture)}</span>
+            <span class="scripture-hint scripture-hint--closed">본문 보기</span>
+            <span class="scripture-hint scripture-hint--open">본문 접기</span>
+          </summary>
           <div class="scripture-body">
             ${verses.map((verse) => `<p>${escapeHtml(verse)}</p>`).join('')}
-            ${
-              service.meditation
-                ? `<p class="scripture-meditation">${escapeHtml(service.meditation)}</p>`
-                : ''
-            }
+            ${service.meditation ? `<p class="scripture-meditation">${escapeHtml(service.meditation)}</p>` : ''}
           </div>
         </details>`;
-  }
-  const url = bibleUrl(service.scripture);
-  return url
-    ? `<a class="btn btn--outline" href="${url}" target="_blank" rel="noopener noreferrer">${linkText} ↗</a>`
-    : '';
 }
 
 const DAWN_PART = '새벽예배';
@@ -341,7 +320,6 @@ function renderSermonCards(container, services, { youtubeUrl = '', linkText }) {
           <span class="sermon-time">${escapeHtml(service.time)}</span>
         </div>
         <h3>${escapeHtml(service.title || '설교 제목은 주보에서 확인해 주세요')}</h3>
-        ${service.scripture ? `<p class="sermon-scripture">${escapeHtml(service.scripture)}</p>` : ''}
         ${renderScripture(service, linkText)}
         <div class="sermon-card-actions">
           <span>${escapeHtml(service.preacher)}</span>

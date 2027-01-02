@@ -573,7 +573,7 @@ def merge_sermons_data(existing: dict, entries: list[dict], channel_id: str | No
                         "youtubeUrl": matched["youtubeUrl"],
                         "previewVerses": prev.get("previewVerses", [])
                         if keep_prev_notes
-                        else [f"{matched['scripture']} 말씀을 본문으로 예배를 함께 묵상해 보세요."],
+                        else [],
                         "meditation": prev.get("meditation", "") if keep_prev_notes else matched["summary"],
                     }
                 )
