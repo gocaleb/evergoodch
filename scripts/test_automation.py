@@ -626,10 +626,10 @@ class AutomationTests(unittest.TestCase):
             put("sermons.json", {"currentSunday": {"date": "2020-01-12", "services": [{**new, "youtubeUrl": "영상"}]}, "archive": []})
             for name in ("news", "preview", "events"):
                 site[f"data/{name}.json"]["publishId"] = 6
-            site["data/preview.json"]["services"] = [{**new, "title": "고친 말씀"}]
+            site["data/preview.json"]["services"] = [{**new, "title": "고친 말씀", "previewVerses": ["1. 본문"]}]
             import_published.import_published(root, fetch)
             fixed = get("sermons.json")["currentSunday"]["services"][0]
-            self.assertEqual((fixed["title"], fixed["youtubeUrl"]), ("고친 말씀", "영상"))
+            self.assertEqual((fixed["title"], fixed["youtubeUrl"], fixed["previewVerses"]), ("고친 말씀", "영상", ["1. 본문"]))
 
 
 if __name__ == "__main__":

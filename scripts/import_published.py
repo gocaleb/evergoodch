@@ -47,10 +47,10 @@ def update_current_sunday(sermons: dict, preview: dict) -> dict:
         if not new:
             continue
         if service.get("scripture") != new["scripture"]:
-            # 본문이 바뀌면 예전 본문에 붙어 있던 구절과 묵상 글은 맞지 않습니다.
-            service.pop("previewVerses", None)
+            # 본문이 바뀌면 예전 본문에 붙어 있던 묵상 글은 맞지 않습니다.
             service.pop("meditation", None)
-        service.update(title=new["title"], scripture=new["scripture"])
+        # 성경 내용은 담당자가 적은 그대로 두고, 지웠으면 함께 지웁니다.
+        service.update(title=new["title"], scripture=new["scripture"], previewVerses=new.get("previewVerses", []))
     return updated
 
 

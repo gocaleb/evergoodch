@@ -39,12 +39,16 @@ test('홈페이지로 열리는 파일이 정해진 페이지와 폴더뿐입니
 
 test('주보에 적은 내용을 홈페이지 모양으로 바꿉니다', () => {
   const self = {}; runInNewContext(readFileSync(new URL('../bulletin-admin/publish.js', import.meta.url), 'utf8'), { self });
-  const sermons = [{ title: '첫째', ref: '요한복음 1장 1절' }, { title: '둘째', ref: '로마서 1장 1절' }, { title: '셋째', ref: '시편 1편 1절' }];
+  const sermons = [{ title: '첫째', ref: '요한복음 1장 1–2절', text: '1. 첫 절\n\n 2. 둘째 절 \n' }, { title: '둘째', ref: '로마서 1장 1절' }, { title: '셋째', ref: '시편 1편 1절' }];
   const doc = { date: '2027-01-10', sermons, church: { pastor: '홍길동' }, news: [{ t: '새가족 환영', b: '환영합니다.\n3층에서 만나요.' }, { t: '', b: '' }], next: { p1: '가 집사', p2: '나 장로', p3: '', choir: '찬양대', choirOff: true }, month: { o1: '', o2: '다 장로, 라 권사', o3: '', guide: '마 권사' },
     events: [{ t: '수련회(겨울)', s: '2027-01-30', e: '2027-02-02' }, { t: '당회', s: '2027-01-17', e: '' }, { t: '새 모임', s: '2027-01-20', e: '' }, { t: '지난 일', s: '2027-01-01', e: '' }] };
   const base = { 'data/events.json': { pastoralSchedule: [{ id: 'evt-1', date: '2027-01-17', title: '당 회', timeLabel: '오후 1:30', location: '3층', note: '' }, { id: 'evt-2', date: '2027-01-21', dateLabel: '1월 21일 (목)', title: '취소된 모임' }, { id: 'gcal-1', date: '2027-01-22', title: '구글' }] } };
   const run = (same) => JSON.parse(JSON.stringify(self.adminToSite(doc, base, { same: () => same, issue: () => '2027년 2호' }))), s = run(true);
   assert.deepEqual(s.services.map((x) => x.title), ['첫째', '첫째', '셋째']); assert.deepEqual(run(false).services.map((x) => x.title), ['첫째', '둘째', '셋째']);
+  assert.deepEqual(s.services.map((x) => x.verses), [['1. 첫 절', '2. 둘째 절'], ['1. 첫 절', '2. 둘째 절'], []]);
+  const lost = (scripture, ...verses) => [...self.adminLost({ scripture, verses })];
+  assert.deepEqual(lost('사도행전 1장 1–6절', '1. 가', '2 나', '3절 다', '6. 바'), [4, 5]); assert.deepEqual(lost('행 1:1-3', '1 가 2 나 3 다'), []);
+  assert.deepEqual(lost('사도행전 1장 1–6절', '번호 없이 적은 글'), []); assert.deepEqual(lost('사도행전 1장 1–6절'), []);
   assert.equal(s.weekLabel, '2027년 1월 10일 주보 (2027년 2호)'); assert.equal(s.services[0].preacher, '홍길동 담임목사');
   assert.deepEqual(s.announcements, [{ category: '새가족', title: '새가족 환영', summary: '환영합니다.', detail: '3층에서 만나요.' }]);
   assert.deepEqual(s.roles, [{ role: '다음 주 기도', people: '가 집사(1부), 나 장로(2부)' }, { role: '1월 헌금위원', people: '다 장로 · 라 권사(2부)' }, { role: '1월 안내위원', people: '마 권사' }]);

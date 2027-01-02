@@ -938,6 +938,19 @@ button {
   color: var(--ink-secondary);
 }
 
+.scripture-hint {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.scripture-accordion[open] .scripture-hint--closed,
+.scripture-accordion:not([open]) .scripture-hint--open {
+  display: none;
+}
+
 .scripture-meditation {
   padding-block-start: 0.65rem;
   border-block-start: 1px dashed var(--border-strong);

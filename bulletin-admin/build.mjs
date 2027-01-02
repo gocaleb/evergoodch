@@ -36,6 +36,10 @@ export const build = () => {
   R('if(ONE){startOne();', `adminPublish({doc:()=>doc,late:()=>adminLate(doc.date),same,issue,checks,ready:()=>ready,pdf:async()=>{enOff();flush();if(!$('#sheets').offsetParent)tab('view');else draw();await document.fonts.ready;await new Promise(r=>setTimeout(r,60));return makePDF({pages:[...document.querySelectorAll('#sheets .pg')],title:'늘좋은교회 주보 '+doc.date,sheets:Array.from({length:8},(_,n)=>({w:W4,h:H4,cells:[{n,x:0,y:0,s:1}]}))})}});
 if(ONE){startOne();`);
 
+  // 홈페이지에서 펼쳐 보는 성경 내용 (2027-01-02 사용자 요청): 직접 적고, 비워 두면 홈페이지에 성경구절만 나옴. 주보에는 싣지 않음
+  R("{ph:'예: 히브리서 4장 14–16절'})).join('')}],", "{ph:'예: 히브리서 4장 14–16절'})+F(`sermons.${x.i}.text`,`${x.p} 성경 내용 (홈페이지용)`,{area:5,ph:'한 절마다 줄을 바꿔 적어 주세요'})).join('')+'<p class=\"hint\">성경 내용은 홈페이지에서 성경구절을 누르면 펼쳐져요. 비워 두면 성경구절만 나오고, 주보에는 실리지 않아요.</p>'}],");
+  R("q('s2',`sermons.${x.i}.ref`)}", "q('s2',`sermons.${x.i}.ref`);q('s2',`sermons.${x.i}.text`,1)}");
+
   // 표지: 새로 그리기는 준비 중으로 알리고, 그려 둔 표지에서 고름 (2026-12-30 사용자 결정)
   cut('<span>이번 주 표지 샘플</span>', '</div>', '<span>표지 모음</span><p class="hint">그려 둔 표지에서 고르세요. 아래 "절기별 그림"에서 골라도 돼요.</p>');
   R("${F('wish','원하는 느낌 (비워 두어도 돼요)',{area:2,ph:'예: 따뜻한 봄 느낌으로, 아이들과 함께하는 주일'})}\n<div id=\"gen\"></div><div class=\"samples\" id=\"samples\"></div>", '<div class="samples" id="samples"></div><div id="gen"></div>');
