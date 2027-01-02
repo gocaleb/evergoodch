@@ -33,7 +33,7 @@ export const build = () => {
   R('<button class="btn" id="mk-en">영어 주보 만들기</button>', '<button class="btn" id="mk-en">영어 주보 만들기</button><button class="btn go" id="mk-pub" hidden>홈페이지에 올리기</button>');
   R('aria-controls="gt">PDF 받기</button>', 'aria-controls="gt">PDF · 올리기</button>');
   R('body.ev :is(#bmain,#pickdoc,#new,#print,#book,#mk-en)', 'body.ev :is(#bmain,#pickdoc,#new,#print,#book,#mk-en,#mk-pub)');
-  R('if(ONE){startOne();', `adminPublish({doc:()=>doc,same,issue,checks,ready:()=>ready,pdf:async()=>{enOff();flush();if(!$('#sheets').offsetParent)tab('view');else draw();await document.fonts.ready;await new Promise(r=>setTimeout(r,60));return makePDF({pages:[...document.querySelectorAll('#sheets .pg')],title:'늘좋은교회 주보 '+doc.date,sheets:Array.from({length:8},(_,n)=>({w:W4,h:H4,cells:[{n,x:0,y:0,s:1}]}))})}});
+  R('if(ONE){startOne();', `adminPublish({doc:()=>doc,late:()=>adminLate(doc.date),same,issue,checks,ready:()=>ready,pdf:async()=>{enOff();flush();if(!$('#sheets').offsetParent)tab('view');else draw();await document.fonts.ready;await new Promise(r=>setTimeout(r,60));return makePDF({pages:[...document.querySelectorAll('#sheets .pg')],title:'늘좋은교회 주보 '+doc.date,sheets:Array.from({length:8},(_,n)=>({w:W4,h:H4,cells:[{n,x:0,y:0,s:1}]}))})}});
 if(ONE){startOne();`);
 
   // 표지: 새로 그리기는 준비 중으로 알리고, 그려 둔 표지에서 고름 (2026-12-30 사용자 결정)

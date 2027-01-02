@@ -49,5 +49,10 @@ test('주보에 적은 내용을 홈페이지 모양으로 바꿉니다', () => 
   assert.deepEqual(s.announcements, [{ category: '새가족', title: '새가족 환영', summary: '환영합니다.', detail: '3층에서 만나요.' }]);
   assert.deepEqual(s.roles, [{ role: '다음 주 기도', people: '가 집사(1부), 나 장로(2부)' }, { role: '1월 헌금위원', people: '다 장로 · 라 권사(2부)' }, { role: '1월 안내위원', people: '마 권사' }]);
   assert.deepEqual(s.events.map((e) => [e.dateLabel, e.timeLabel, e.location]), [['1월 17일 (주일)', '오후 1:30', '3층'], ['1월 20일 (수)', '시간 추후 안내', ''], ['1월 30일 (토) – 2월 2일 (화)', '4일간', '']]);
-  assert.deepEqual(s.gone, ['1월 21일 (목) 취소된 모임']);
+  assert.deepEqual(s.gone, ['1월 21일 (목) 취소된 모임']); assert.deepEqual(s.renamed, []);
+  // 이름을 고친 일정은 새 이름으로 올라가고, 시간과 장소는 이어받음. 날짜만 같은 다른 일정은 이어받지 않음
+  base['data/events.json'].pastoralSchedule.push({ id: 'evt-3', date: '2027-01-30', endDate: '2027-02-02', title: '겨울 수련회', timeLabel: '3박 4일', location: '수양관' }, { id: 'evt-4', date: '2027-01-20', dateLabel: '1월 20일 (수)', title: '강남시찰', timeLabel: '오후 2:00' });
+  const r = run(true); assert.deepEqual(r.renamed, [{ from: '겨울 수련회', to: '수련회(겨울)' }]);
+  assert.deepEqual(r.events.map((e) => [e.title, e.timeLabel, e.location]), [['당회', '오후 1:30', '3층'], ['새 모임', '시간 추후 안내', ''], ['수련회(겨울)', '3박 4일', '수양관']]);
+  assert.deepEqual(r.gone, ['1월 21일 (목) 취소된 모임', '1월 20일 (수) 강남시찰']);
 });
